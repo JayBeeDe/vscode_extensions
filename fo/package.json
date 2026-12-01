@@ -1,8 +1,8 @@
 {
 	"name": "foss-office",
 	"publisher": "JayBeeDe",
-	"displayName": "foss-office",
-	"description": "FOSS editor for Markdown, document, spreadsheet, Parquet, presentation, PDF, eBook and xMind",
+	"displayName": "foss-office: Word, Excel, PowerPoint, PDF, eBook, XMind & Markdown Editor",
+	"description": "Open, view and edit Word (.docx), Excel (.xlsx), CSV, PowerPoint (.pptx), PDF, ePub, Parquet, XMind and Markdown files in VS Code. Free and open source.",
 	"license": "GPL-3.0-or-later",
 	"icon": "icon.png",
 	"galleryBanner": {
@@ -11,27 +11,42 @@
 	},
 	"categories": [
 		"Visualization",
+		"Data Science",
 		"Other"
 	],
 	"keywords": [
-		"calc",
-		"ebook",
-		"excel",
-		"foss",
-		"impress",
-		"LibreOffice",
-		"markdown",
-		"office",
-		"OpenOffice",
+		"docx",
+		"xlsx",
+		"pptx",
+		"csv",
 		"pdf",
-		"powerpoint",
+		"epub",
+		"ebook",
+		"parquet",
+		"xmind",
+		"mindmap",
+		"markdown",
+		"wysiwyg",
 		"word",
-		"writer",
-		"xMind"
+		"excel",
+		"powerpoint",
+		"office",
+		"LibreOffice",
+		"OpenOffice",
+		"viewer",
+		"editor",
+		"reader",
+		"foss"
 	],
+	"homepage": "https://github.com/JayBeeDe/vscode_extensions/tree/main/fo#readme",
+	"bugs": {
+		"url": "https://github.com/JayBeeDe/vscode_extensions/issues"
+	},
+	"qna": "https://github.com/JayBeeDe/vscode_extensions/issues",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/JayBeeDe/vscode_extensions.git"
+		"url": "https://github.com/JayBeeDe/vscode_extensions.git",
+		"directory": "fo"
 	},
 	"version": "0.0.0",
 	"engines": {

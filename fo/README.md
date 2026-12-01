@@ -1,7 +1,7 @@
 # foss-office
 
 <p align="center">
-  <img src="images/logo.png" title="foss-office" alt="FOSS editor for Markdown, document, spreadsheet, Parquet, presentation, PDF, eBook and xMind" width="256" height="256" />
+  <img src="images/logo.png" title="foss-office" alt="foss-office: Word, Excel, CSV, PowerPoint, PDF, eBook, Parquet, XMind and Markdown editor for VS Code" width="256" height="256" />
 </p>
 
 <p align="center">
