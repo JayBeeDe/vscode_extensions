@@ -105,3 +105,39 @@ function checkPublication() {
     echo "An error has occured while publishing package ${EXTENSION_FQDN}: version $EXTENSION_VERSION not found after $TTL attempts with an interval of ${INTERVAL}s"
     exit 6
 }
+
+function publishOpenVSX() {
+    if [ -z "$OVSX_PAT" ]; then
+        echo "::warning::Missing PAT for ovsx: ${EXTENSION_FQDN} is not published to Open VSX. Please declare a GitHub secret named OVSX_PAT"
+        exit 0
+    fi
+    if ! [ -f "$PACKAGE_PATH" ]; then
+        echo "Missing package $PACKAGE_PATH to publish"
+        exit 7
+    fi
+    if ! ovsx verify-pat "$EXTENSION_PUBLISHER" --pat "$OVSX_PAT"; then
+        echo "Creating Open VSX namespace $EXTENSION_PUBLISHER"
+        ovsx create-namespace "$EXTENSION_PUBLISHER" --pat "$OVSX_PAT"
+    fi
+    (cd "${GIT_ROOT_PATH}/${EXTENSION_SHORT}" && ovsx publish --packagePath "$PACKAGE_PATH" --pat "$OVSX_PAT")
+}
+
+function checkOpenVSXPublication() {
+    if [ -z "$OVSX_PAT" ]; then
+        echo "Open VSX publication was skipped: nothing to check"
+        exit 0
+    fi
+    TTL=10
+    INTERVAL=30
+    while [ $TTL -gt 0 ]; do
+        if curl -sf "https://open-vsx.org/api/${EXTENSION_PUBLISHER}/${EXTENSION_NAME}/${EXTENSION_VERSION}" >/dev/null; then
+            echo "Package version $EXTENSION_VERSION published successfully to Open VSX $EXTENSION_FQDN"
+            exit 0
+        fi
+        echo "Waiting ${INTERVAL}s for Open VSX API to check package $EXTENSION_FQDN version $EXTENSION_VERSION publication ($TTL attempt(s) left)..."
+        sleep $INTERVAL
+        TTL=$((TTL - 1))
+    done
+    echo "An error has occured while publishing package ${EXTENSION_FQDN} to Open VSX: version $EXTENSION_VERSION not found"
+    exit 8
+}

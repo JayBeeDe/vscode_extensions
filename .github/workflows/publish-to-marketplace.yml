@@ -23,8 +23,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install vsce
-        run: npm install -g @vscode/vsce
+      - name: Install vsce and ovsx
+        run: npm install -g @vscode/vsce ovsx
       - name: Check out repository
         uses: actions/checkout@v2
         with:
@@ -63,6 +63,20 @@ jobs:
           set -euo pipefail
           source "${GITHUB_WORKSPACE}/.github/workflows/vscode_marketplace_libs.sh"
           checkPublication
+      - name: Publish to Open VSX
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: |
+          set -euo pipefail
+          source "${GITHUB_WORKSPACE}/.github/workflows/vscode_marketplace_libs.sh"
+          publishOpenVSX
+      - name: Check Open VSX Publication
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+        run: |
+          set -euo pipefail
+          source "${GITHUB_WORKSPACE}/.github/workflows/vscode_marketplace_libs.sh"
+          checkOpenVSXPublication
       - name: Release
         if: github.ref_type == 'tag'
         uses: action-pack/github-release@v2
@@ -76,3 +90,5 @@ jobs:
             `code --install-extension ${{ env.EXTENSION_FQDN }}@${{ env.EXTENSION_VERSION }}`
 
             **Visual Studio Marketplace**: https://marketplace.visualstudio.com/items?itemName=${{ env.EXTENSION_FQDN }}
+
+            **Open VSX Registry**: https://open-vsx.org/extension/${{ env.EXTENSION_PUBLISHER }}/${{ env.EXTENSION_NAME }}
