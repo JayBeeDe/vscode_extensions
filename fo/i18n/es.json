@@ -240,13 +240,13 @@
     },
     "parquet": {
       "readOnly": "Solo lectura — los cambios no se guardan en disco",
-      "totalRows": "{count} filas",
       "save": "Guardar",
       "saveSuccess": "Archivo Parquet guardado",
       "unsaved": "Cambios sin guardar",
       "invalidValue": "\"{value}\" no es un valor {type} válido",
       "failedLoad": "No se pudo cargar el archivo Parquet",
-      "failedSave": "No se pudo guardar el archivo Parquet"
+      "failedSave": "No se pudo guardar el archivo Parquet",
+      "pageNumber": "Número de página"
     }
   },
   "document": {

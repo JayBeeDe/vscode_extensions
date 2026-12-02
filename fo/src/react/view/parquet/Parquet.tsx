@@ -29,6 +29,9 @@ function ParquetViewer() {
     const [fileInfo, setFileInfo] = useState<ParquetFileInfo | null>(null);
     const [allRows, setAllRows] = useState<Record<string, unknown>[]>([]);
     const [page, setPage] = useState(0);
+    // the page number being typed (null: the field shows the current page), applied on Enter or
+    // when the field is left
+    const [pageDraft, setPageDraft] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
     useDocumentLoading(loading);
     const [error, setError] = useState<string | null>(null);
@@ -67,6 +70,17 @@ function ParquetViewer() {
         setEditingColumn(null);
         setEditValue('');
     }, []);
+
+    const goToPage = useCallback((text: string) => {
+        setPageDraft(null);
+        const wanted = Number.parseInt(text, 10);
+        if (Number.isNaN(wanted)) return;
+        const next = Math.min(totalPages, Math.max(1, wanted)) - 1;
+        if (next !== page) {
+            cancelEdit();
+            setPage(next);
+        }
+    }, [cancelEdit, page, totalPages]);
 
     const markDirty = useCallback(() => {
         if (dirtyRef.current) return;
@@ -277,7 +291,7 @@ function ParquetViewer() {
             .emit('init');
     }, [loadParquet, message]);
 
-    const tableHeight = 'calc(100vh - 132px)';
+    const tableHeight = 'calc(100vh - 87px)';
 
     return (
         <div className={`parquet-viewer${vscodeTheme ? '' : ' parquet-viewer--light'}`}>
@@ -304,12 +318,50 @@ function ParquetViewer() {
                                         type="button"
                                         className="parquet-viewer__save-btn"
                                         title={withShortcut($t('parquet.save'), 'Ctrl+S')}
+                                        aria-label={$t('parquet.save')}
                                         disabled={!dirty || saving || readOnly}
                                         onClick={() => handleSave()}
                                     >
                                         <span className={`codicon ${saving ? 'codicon-loading codicon-modifier-spin' : 'codicon-save'}`} />
-                                        {$t('parquet.save')}
                                     </button>
+                                    <div className="parquet-viewer__pager">
+                                        <button
+                                            type="button"
+                                            className="parquet-viewer__pager-btn"
+                                            disabled={page <= 0}
+                                            onClick={() => { cancelEdit(); setPage((p) => Math.max(0, p - 1)); }}
+                                            aria-label={$t('common.previousPage')}
+                                        >
+                                            <span className="codicon codicon-chevron-left" />
+                                        </button>
+                                        <span className="parquet-viewer__pager-info">
+                                            <input
+                                                type="number"
+                                                className="parquet-viewer__page-input"
+                                                min={1}
+                                                max={totalPages}
+                                                step={1}
+                                                value={pageDraft ?? `${page + 1}`}
+                                                aria-label={$t('parquet.pageNumber')}
+                                                onChange={(e) => setPageDraft(e.target.value)}
+                                                onBlur={(e) => goToPage(e.target.value)}
+                                                onKeyDown={(e) => {
+                                                    if (e.key === 'Enter') goToPage(e.currentTarget.value);
+                                                    if (e.key === 'Escape') setPageDraft(null);
+                                                }}
+                                            />
+                                            / {totalPages}
+                                        </span>
+                                        <button
+                                            type="button"
+                                            className="parquet-viewer__pager-btn"
+                                            disabled={page >= totalPages - 1}
+                                            onClick={() => { cancelEdit(); setPage((p) => Math.min(totalPages - 1, p + 1)); }}
+                                            aria-label={$t('common.nextPage')}
+                                        >
+                                            <span className="codicon codicon-chevron-right" />
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                             <div className="parquet-viewer__table-wrap">
@@ -321,32 +373,6 @@ function ParquetViewer() {
                                     size="small"
                                     scroll={{ y: tableHeight, x: 'max-content' }}
                                 />
-                            </div>
-                            <div className="parquet-viewer__footer">
-                                <span className="parquet-viewer__footer-total">
-                                    {$t('parquet.totalRows', { count: fileInfo.rowCount.toLocaleString() })}
-                                </span>
-                                <div className="parquet-viewer__pager">
-                                    <button
-                                        type="button"
-                                        className="parquet-viewer__pager-btn"
-                                        disabled={page <= 0}
-                                        onClick={() => { cancelEdit(); setPage((p) => Math.max(0, p - 1)); }}
-                                        aria-label={$t('common.previousPage')}
-                                    >
-                                        <span className="codicon codicon-chevron-left" />
-                                    </button>
-                                    <span className="parquet-viewer__pager-info">{page + 1} / {totalPages}</span>
-                                    <button
-                                        type="button"
-                                        className="parquet-viewer__pager-btn"
-                                        disabled={page >= totalPages - 1}
-                                        onClick={() => { cancelEdit(); setPage((p) => Math.min(totalPages - 1, p + 1)); }}
-                                        aria-label={$t('common.nextPage')}
-                                    >
-                                        <span className="codicon codicon-chevron-right" />
-                                    </button>
-                                </div>
                             </div>
                         </>
                     ) : null}

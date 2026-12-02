@@ -241,13 +241,13 @@
     },
     "parquet": {
       "readOnly": "Только чтение — изменения не сохраняются на диск",
-      "totalRows": "Строк: {count}",
       "save": "Сохранить",
       "saveSuccess": "Файл Parquet сохранён",
       "unsaved": "Несохранённые изменения",
       "invalidValue": "«{value}» — недопустимое значение типа {type}",
       "failedLoad": "Не удалось загрузить файл Parquet",
-      "failedSave": "Не удалось сохранить файл Parquet"
+      "failedSave": "Не удалось сохранить файл Parquet",
+      "pageNumber": "Номер страницы"
     }
   },
   "markdown": {

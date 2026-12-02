@@ -238,13 +238,13 @@
     },
     "parquet": {
       "readOnly": "只读 — 更改不会保存到磁盘",
-      "totalRows": "共 {count} 行",
       "save": "保存",
       "saveSuccess": "Parquet 文件已保存",
       "unsaved": "有未保存的更改",
       "invalidValue": "“{value}”不是有效的 {type} 值",
       "failedLoad": "加载 Parquet 文件失败",
-      "failedSave": "保存 Parquet 文件失败"
+      "failedSave": "保存 Parquet 文件失败",
+      "pageNumber": "页码"
     }
   },
   "document": {

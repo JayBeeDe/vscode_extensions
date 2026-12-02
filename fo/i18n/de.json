@@ -241,11 +241,11 @@
       "readOnly": "Schreibgeschützt — Änderungen werden nicht auf der Festplatte gespeichert",
       "failedLoad": "Parquet-Datei konnte nicht geladen werden",
       "failedSave": "Parquet-Datei konnte nicht gespeichert werden",
-      "totalRows": "{count} Zeilen",
       "save": "Speichern",
       "saveSuccess": "Parquet-Datei gespeichert",
       "unsaved": "Ungespeicherte Änderungen",
-      "invalidValue": "„{value}“ ist kein gültiger Wert vom Typ {type}"
+      "invalidValue": "„{value}“ ist kein gültiger Wert vom Typ {type}",
+      "pageNumber": "Seitenzahl"
     }
   },
   "document": {

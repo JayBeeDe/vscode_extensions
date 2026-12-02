@@ -242,13 +242,13 @@
     },
     "parquet": {
       "readOnly": "Read-only — changes are not saved to disk",
-      "totalRows": "{count} rows",
       "save": "Save",
       "saveSuccess": "Parquet file saved",
       "unsaved": "Unsaved changes",
       "invalidValue": "\"{value}\" is not a valid {type} value",
       "failedLoad": "Failed to load parquet file",
-      "failedSave": "Failed to save the Parquet file"
+      "failedSave": "Failed to save the Parquet file",
+      "pageNumber": "Page number"
     }
   },
   "document": {

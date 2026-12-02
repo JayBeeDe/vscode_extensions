@@ -238,13 +238,13 @@
     },
     "parquet": {
       "readOnly": "読み取り専用 — 変更はディスクに保存されません",
-      "totalRows": "{count} 行",
       "save": "保存",
       "saveSuccess": "Parquet ファイルを保存しました",
       "unsaved": "未保存の変更",
       "invalidValue": "「{value}」は {type} の値として正しくありません",
       "failedLoad": "Parquet ファイルを読み込めませんでした",
-      "failedSave": "Parquet ファイルを保存できませんでした"
+      "failedSave": "Parquet ファイルを保存できませんでした",
+      "pageNumber": "ページ番号"
     }
   },
   "markdown": {

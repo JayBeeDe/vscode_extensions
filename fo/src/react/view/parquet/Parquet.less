@@ -37,6 +37,11 @@ body:has(.parquet-app) {
     overflow: hidden;
 }
 
+// selected text (the page number field, a cell being edited): VS Code's accent color
+.parquet-viewer ::selection {
+    background: color-mix(in srgb, var(--vscode-focusBorder, var(--pv-accent)) 45%, transparent);
+}
+
 .parquet-viewer--light {
     --pv-bg: #ffffff;
     --pv-header-bg: #f3f4f6;
@@ -107,15 +112,14 @@ body:has(.parquet-app) {
 .parquet-viewer__save-btn {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    justify-content: center;
+    width: 28px;
     height: 28px;
-    padding: 0 12px;
+    padding: 0;
     border: 1px solid transparent;
     border-radius: var(--pv-radius);
     background: var(--pv-accent);
     color: var(--vscode-button-foreground, #ffffff);
-    font-size: 12px;
-    font-weight: 500;
     cursor: pointer;
     transition: background 0.12s ease, opacity 0.12s ease;
 
@@ -235,22 +239,6 @@ body:has(.parquet-app) {
     }
 }
 
-.parquet-viewer__footer {
-    flex-shrink: 0;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    padding: 8px 14px;
-    border-top: 1px solid var(--pv-border);
-    background: var(--pv-header-bg);
-}
-
-.parquet-viewer__footer-total {
-    font-size: 12px;
-    color: var(--pv-muted);
-}
-
 .parquet-viewer__pager {
     display: flex;
     align-items: center;
@@ -286,8 +274,10 @@ body:has(.parquet-app) {
 }
 
 .parquet-viewer__pager-info {
-    min-width: 80px;
-    text-align: center;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    white-space: nowrap;
     font-size: 12px;
     color: var(--pv-fg);
     font-variant-numeric: tabular-nums;
@@ -321,5 +311,33 @@ body:has(.parquet-app) {
         flex-shrink: 0;
         margin-top: 2px;
         font-size: 16px;
+    }
+}
+
+.parquet-viewer__page-input {
+    width: 56px;
+    height: 28px;
+    padding: 0 6px;
+    border: 1px solid var(--pv-input-border);
+    border-radius: var(--pv-radius);
+    background: var(--pv-input-bg);
+    color: var(--pv-fg);
+    font: inherit;
+    font-size: 12px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+    // no spinner arrows: the page is typed, or stepped with the buttons around the field
+    appearance: textfield;
+    -moz-appearance: textfield;
+
+    &::-webkit-inner-spin-button,
+    &::-webkit-outer-spin-button {
+        -webkit-appearance: none;
+        margin: 0;
+    }
+
+    &:focus {
+        outline: none;
+        border-color: var(--vscode-focusBorder, var(--pv-accent));
     }
 }
