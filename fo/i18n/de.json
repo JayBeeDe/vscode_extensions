@@ -80,6 +80,11 @@
     "office": {
       "readFailed": "Datei konnte nicht gelesen werden",
       "gitExited": "git wurde mit Code {code} beendet"
+    },
+    "parquet": {
+      "rows": "Zeilen",
+      "columns": "Spalten",
+      "createdBy": "Erstellt von"
     }
   },
   "viewer": {
@@ -236,9 +241,6 @@
       "readOnly": "Schreibgeschützt — Änderungen werden nicht auf der Festplatte gespeichert",
       "failedLoad": "Parquet-Datei konnte nicht geladen werden",
       "failedSave": "Parquet-Datei konnte nicht gespeichert werden",
-      "rows": "Zeilen",
-      "columnsLabel": "Spalten",
-      "createdBy": "Erstellt von",
       "totalRows": "{count} Zeilen",
       "save": "Speichern",
       "saveSuccess": "Parquet-Datei gespeichert",

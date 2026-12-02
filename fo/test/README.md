@@ -50,7 +50,7 @@ with the libraries the extension already uses (ExcelJS, SheetJS, hyparquet-write
 
 | File             | What to check |
 | ---------------- | ------------- |
-| `Sample.parquet` | 500 rows of INT32, INT64, DOUBLE, FLOAT, STRING (with Unicode), BOOLEAN and TIMESTAMP columns, with null values. Edit a cell, save, reopen. |
+| `Sample.parquet` | 500 rows of INT32, INT64, DOUBLE, FLOAT, STRING (with Unicode), BOOLEAN and TIMESTAMP columns, with null values. The **Schema** section of the Explorer: 500 rows, `hyparquet` as author, the 9 columns with their types and icons; it goes away on another editor and comes back on this one. Edit a cell, save, reopen. |
 
 ## Presentation
 

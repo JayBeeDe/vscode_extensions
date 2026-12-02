@@ -79,6 +79,11 @@
     "office": {
       "readFailed": "ファイルを読み込めませんでした",
       "gitExited": "git がコード {code} で終了しました"
+    },
+    "parquet": {
+      "rows": "行数",
+      "columns": "列数",
+      "createdBy": "作成元"
     }
   },
   "viewer": {
@@ -233,10 +238,6 @@
     },
     "parquet": {
       "readOnly": "読み取り専用 — 変更はディスクに保存されません",
-      "schema": "スキーマ",
-      "rows": "行数",
-      "columnsLabel": "列数",
-      "createdBy": "作成元",
       "totalRows": "{count} 行",
       "save": "保存",
       "saveSuccess": "Parquet ファイルを保存しました",

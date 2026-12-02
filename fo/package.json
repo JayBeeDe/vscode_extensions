@@ -322,6 +322,17 @@
 				"icon": "$(list-tree)"
 			}
 		],
+		"views": {
+			"explorer": [
+				{
+					"id": "foss-office.parquetSchema",
+					"name": "Schema",
+					"icon": "$(symbol-structure)",
+					"visibility": "visible",
+					"when": "foss-office.parquetActive"
+				}
+			]
+		},
 		"menus": {
 			"explorer/context": [
 				{

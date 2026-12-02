@@ -22,26 +22,6 @@ import './Parquet.less';
 
 const PAGE_SIZE = getPageSize();
 
-type ColumnIconKind = 'bool' | 'numeric' | 'string' | 'datetime' | 'structure' | 'field';
-
-function resolveColumnIcon(type: string): { icon: string; kind: ColumnIconKind } {
-    const upper = `${type}`.toUpperCase();
-    if (upper.includes('BOOL')) return { icon: 'codicon-symbol-boolean', kind: 'bool' };
-    if (upper.includes('INT') || upper.includes('FLOAT') || upper.includes('DOUBLE') || upper.includes('DECIMAL') || upper.includes('NUM')) {
-        return { icon: 'codicon-symbol-numeric', kind: 'numeric' };
-    }
-    if (upper.includes('STRING') || upper.includes('BYTE') || upper.includes('UTF8')) {
-        return { icon: 'codicon-symbol-string', kind: 'string' };
-    }
-    if (upper.includes('TIME') || upper.includes('DATE')) {
-        return { icon: 'codicon-symbol-event', kind: 'datetime' };
-    }
-    if (upper.includes('JSON') || upper.includes('STRUCT') || upper.includes('MAP') || upper.includes('LIST')) {
-        return { icon: 'codicon-symbol-structure', kind: 'structure' };
-    }
-    return { icon: 'codicon-symbol-field', kind: 'field' };
-}
-
 type TableRow = Record<string, unknown> & { key: string };
 
 function ParquetViewer() {
@@ -264,6 +244,15 @@ function ParquetViewer() {
     }, [cancelEdit, commitEdit, editValue, editingColumn, editingRow, fileInfo, page, readOnly, startEdit]);
 
     useEffect(() => {
+        // the schema shows in the "Schema" section of VS Code's Explorer (parquetSchemaView.ts)
+        handler.emit('parquetSchema', fileInfo ? {
+            rowCount: fileInfo.rowCount,
+            createdBy: fileInfo.createdBy,
+            columns: fileInfo.columns.map(({ name, type }) => ({ name, type })),
+        } : undefined);
+    }, [fileInfo]);
+
+    useEffect(() => {
         // Ctrl+S goes through VS Code, which asks for the content
         onSaveRequest((backup) => handleSave(backup));
     }, [handleSave]);
@@ -293,55 +282,6 @@ function ParquetViewer() {
     return (
         <div className={`parquet-viewer${vscodeTheme ? '' : ' parquet-viewer--light'}`}>
             <div className="parquet-viewer__body">
-                <aside className="parquet-viewer__sider">
-                    <div className="parquet-viewer__sider-inner">
-                        <div className="parquet-viewer__sider-header">
-                            <span className="codicon codicon-symbol-structure parquet-icon parquet-icon--schema" />
-                            {$t('parquet.schema')}
-                        </div>
-                        {fileInfo && (
-                            <div className="parquet-viewer__meta">
-                                <div className="parquet-viewer__stat">
-                                    <span className="parquet-viewer__stat-label">
-                                        <span className="codicon codicon-list-flat parquet-icon parquet-icon--rows" />
-                                        {$t('parquet.rows')}
-                                    </span>
-                                    <span className="parquet-viewer__stat-value">{fileInfo.rowCount.toLocaleString()}</span>
-                                </div>
-                                <div className="parquet-viewer__stat">
-                                    <span className="parquet-viewer__stat-label">
-                                        <span className="codicon codicon-symbol-field parquet-icon parquet-icon--columns" />
-                                        {$t('parquet.columnsLabel')}
-                                    </span>
-                                    <span className="parquet-viewer__stat-value">{fileInfo.columns.length}</span>
-                                </div>
-                                {fileInfo.createdBy && (
-                                    <div className="parquet-viewer__stat parquet-viewer__stat--wide" title={fileInfo.createdBy}>
-                                        <span className="parquet-viewer__stat-label">
-                                            <span className="codicon codicon-account parquet-icon parquet-icon--author" />
-                                            {$t('parquet.createdBy')}
-                                        </span>
-                                        <span className="parquet-viewer__stat-value">
-                                            {fileInfo.createdBy.length > 48 ? `${fileInfo.createdBy.slice(0, 48)}…` : fileInfo.createdBy}
-                                        </span>
-                                    </div>
-                                )}
-                            </div>
-                        )}
-                        <div className="parquet-viewer__list">
-                            {fileInfo?.columns.map((column) => {
-                                const { icon, kind } = resolveColumnIcon(column.type);
-                                return (
-                                <div key={column.name} className="parquet-viewer__list-item">
-                                    <span className={`codicon parquet-viewer__list-icon parquet-viewer__list-icon--${kind} ${icon}`} />
-                                    <span className="parquet-viewer__list-name" title={column.name}>{column.name}</span>
-                                    <span className="parquet-viewer__list-type">{column.type}</span>
-                                </div>
-                                );
-                            })}
-                        </div>
-                    </div>
-                </aside>
                 <main className="parquet-viewer__main">
                     {readOnly && !loading && !error && fileInfo && (
                         <div className="parquet-viewer__readonly-banner">

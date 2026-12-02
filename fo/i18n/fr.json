@@ -81,6 +81,11 @@
     "office": {
       "readFailed": "Impossible de lire le fichier",
       "gitExited": "git s'est arrêté avec le code {code}"
+    },
+    "parquet": {
+      "rows": "Lignes",
+      "columns": "Colonnes",
+      "createdBy": "Créé par"
     }
   },
   "viewer": {
@@ -235,10 +240,6 @@
     },
     "parquet": {
       "readOnly": "Lecture seule — les modifications ne sont pas enregistrées sur le disque",
-      "schema": "Schéma",
-      "rows": "Lignes",
-      "columnsLabel": "Colonnes",
-      "createdBy": "Créé par",
       "totalRows": "{count} lignes",
       "save": "Enregistrer",
       "saveSuccess": "Fichier Parquet enregistré",

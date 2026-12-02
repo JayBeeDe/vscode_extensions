@@ -6,7 +6,6 @@ body:has(.parquet-app) {
 
 .parquet-viewer {
     --pv-bg: var(--vscode-editor-background, #1e1e1e);
-    --pv-sider-bg: var(--vscode-sideBar-background, #252526);
     --pv-header-bg: var(--vscode-editorGroupHeader-tabsBackground, var(--vscode-tab-inactiveBackground, #2d2d2d));
     --pv-border: var(--vscode-panel-border, var(--vscode-widget-border, rgba(128, 128, 128, 0.35)));
     --pv-fg: var(--vscode-foreground, #cccccc);
@@ -21,22 +20,10 @@ body:has(.parquet-app) {
     --pv-input-border: var(--vscode-input-border, rgba(128, 128, 128, 0.35));
     --pv-shadow: none;
     --pv-radius: 6px;
-    --pv-type-bg: color-mix(in srgb, var(--pv-fg) 10%, transparent);
-    --pv-type-fg: var(--pv-muted);
     --pv-banner-bg: color-mix(in srgb, var(--vscode-inputValidation-warningBackground, #cca700) 22%, transparent);
     --pv-banner-fg: var(--vscode-editorWarning-foreground, #e8d48b);
     --pv-scrollbar-thumb: var(--vscode-scrollbarSlider-background, #79797966);
     --pv-scrollbar-track: var(--pv-bg);
-    --pv-icon-rows: var(--vscode-charts-blue, #3794ff);
-    --pv-icon-columns: var(--vscode-charts-yellow, #cca700);
-    --pv-icon-author: var(--vscode-charts-purple, #b180d7);
-    --pv-icon-schema: var(--vscode-charts-teal, #4db6ac);
-    --pv-icon-bool: var(--vscode-charts-red, #f14c4c);
-    --pv-icon-numeric: var(--vscode-charts-blue, #3794ff);
-    --pv-icon-string: var(--vscode-charts-green, #89d185);
-    --pv-icon-datetime: var(--vscode-charts-purple, #b180d7);
-    --pv-icon-structure: var(--vscode-charts-teal, #4db6ac);
-    --pv-icon-field: var(--vscode-charts-orange, #d18616);
 
     position: relative;
     display: flex;
@@ -52,7 +39,6 @@ body:has(.parquet-app) {
 
 .parquet-viewer--light {
     --pv-bg: #ffffff;
-    --pv-sider-bg: #f6f8fa;
     --pv-header-bg: #f3f4f6;
     --pv-border: #d8dee4;
     --pv-fg: #1f2328;
@@ -66,33 +52,10 @@ body:has(.parquet-app) {
     --pv-input-bg: #ffffff;
     --pv-input-border: #d0d7de;
     --pv-shadow: 0 1px 0 rgba(27, 31, 36, 0.04);
-    --pv-type-bg: #eaeef2;
-    --pv-type-fg: #57606a;
     --pv-banner-bg: #fff8c5;
     --pv-banner-fg: #5c4b00;
     --pv-scrollbar-thumb: #c7cad1;
     --pv-scrollbar-track: #f3f4f6;
-    --pv-icon-rows: #0969da;
-    --pv-icon-columns: #bf8700;
-    --pv-icon-author: #8250df;
-    --pv-icon-schema: #0e8a87;
-    --pv-icon-bool: #cf222e;
-    --pv-icon-numeric: #0969da;
-    --pv-icon-string: #1a7f37;
-    --pv-icon-datetime: #8250df;
-    --pv-icon-structure: #0e8a87;
-    --pv-icon-field: #bf8700;
-}
-
-.parquet-icon {
-    flex-shrink: 0;
-    font-size: 13px;
-    line-height: 1;
-
-    &--rows { color: var(--pv-icon-rows); }
-    &--columns { color: var(--pv-icon-columns); }
-    &--author { color: var(--pv-icon-author); }
-    &--schema { color: var(--pv-icon-schema); }
 }
 
 .parquet-viewer__body {
@@ -100,155 +63,6 @@ body:has(.parquet-app) {
     flex: 1;
     min-height: 0;
     height: 100%;
-}
-
-.parquet-viewer__sider {
-    width: 272px;
-    flex-shrink: 0;
-    border-right: 1px solid var(--pv-border);
-    background: var(--pv-sider-bg);
-    overflow: hidden;
-}
-
-.parquet-viewer__sider-inner {
-    display: flex;
-    flex-direction: column;
-    height: 100%;
-    min-height: 0;
-}
-
-.parquet-viewer__sider-header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 14px;
-    font-size: 11px;
-    font-weight: 600;
-    color: var(--pv-muted);
-    border-bottom: 1px solid var(--pv-border);
-    background: var(--pv-header-bg);
-    flex-shrink: 0;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-
-    .parquet-icon--schema {
-        font-size: 15px;
-    }
-}
-
-.parquet-viewer__meta {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    padding: 12px;
-    border-bottom: 1px solid var(--pv-border);
-    flex-shrink: 0;
-}
-
-.parquet-viewer__stat {
-    padding: 8px 10px;
-    border: 1px solid var(--pv-border);
-    border-radius: var(--pv-radius);
-    background: var(--pv-bg);
-    box-shadow: var(--pv-shadow);
-    min-width: 0;
-}
-
-.parquet-viewer__stat-label {
-    display: flex;
-    align-items: center;
-    gap: 5px;
-    font-size: 10px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.04em;
-    color: var(--pv-muted);
-    margin-bottom: 4px;
-}
-
-.parquet-viewer__stat-value {
-    display: block;
-    font-size: 15px;
-    font-weight: 600;
-    color: var(--pv-fg);
-    font-variant-numeric: tabular-nums;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.parquet-viewer__stat--wide {
-    grid-column: 1 / -1;
-}
-
-.parquet-viewer__list {
-    flex: 1;
-    min-height: 0;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-    padding: 6px 0;
-    scrollbar-color: var(--pv-scrollbar-thumb) var(--pv-scrollbar-track);
-
-    &::-webkit-scrollbar {
-        width: 8px;
-    }
-
-    &::-webkit-scrollbar-thumb {
-        background: var(--pv-scrollbar-thumb);
-        border-radius: 4px;
-    }
-}
-
-.parquet-viewer__list-item {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0 8px 2px;
-    padding: 7px 10px;
-    font-size: 12px;
-    border-radius: var(--pv-radius);
-    transition: background 0.12s ease;
-
-    &:hover {
-        background: var(--pv-hover);
-    }
-}
-
-.parquet-viewer__list-icon {
-    flex-shrink: 0;
-    font-size: 14px;
-
-    &--bool { color: var(--pv-icon-bool); }
-    &--numeric { color: var(--pv-icon-numeric); }
-    &--string { color: var(--pv-icon-string); }
-    &--datetime { color: var(--pv-icon-datetime); }
-    &--structure { color: var(--pv-icon-structure); }
-    &--field { color: var(--pv-icon-field); }
-}
-
-.parquet-viewer__list-name {
-    flex: 1;
-    min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: var(--pv-fg);
-    font-weight: 500;
-}
-
-.parquet-viewer__list-type {
-    flex-shrink: 0;
-    max-width: 88px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    padding: 1px 6px;
-    border-radius: 10px;
-    font-size: 10px;
-    font-weight: 500;
-    color: var(--pv-type-fg);
-    background: var(--pv-type-bg);
-    font-family: var(--vscode-editor-font-family, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace);
 }
 
 .parquet-viewer__main {
@@ -507,11 +321,5 @@ body:has(.parquet-app) {
         flex-shrink: 0;
         margin-top: 2px;
         font-size: 16px;
-    }
-}
-
-@media (max-width: 720px) {
-    .parquet-viewer__sider {
-        width: 220px;
     }
 }

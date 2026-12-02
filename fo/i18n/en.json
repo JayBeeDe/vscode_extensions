@@ -83,6 +83,11 @@
     "office": {
       "readFailed": "Failed to read file",
       "gitExited": "git exited with code {code}"
+    },
+    "parquet": {
+      "rows": "Rows",
+      "columns": "Columns",
+      "createdBy": "Created by"
     }
   },
   "viewer": {
@@ -237,10 +242,6 @@
     },
     "parquet": {
       "readOnly": "Read-only — changes are not saved to disk",
-      "schema": "Schema",
-      "rows": "Rows",
-      "columnsLabel": "Columns",
-      "createdBy": "Created by",
       "totalRows": "{count} rows",
       "save": "Save",
       "saveSuccess": "Parquet file saved",

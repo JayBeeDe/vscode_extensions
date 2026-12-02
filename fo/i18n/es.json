@@ -81,6 +81,11 @@
     "office": {
       "readFailed": "No se pudo leer el archivo",
       "gitExited": "git terminó con el código {code}"
+    },
+    "parquet": {
+      "rows": "Filas",
+      "columns": "Columnas",
+      "createdBy": "Creado con"
     }
   },
   "viewer": {
@@ -235,10 +240,6 @@
     },
     "parquet": {
       "readOnly": "Solo lectura — los cambios no se guardan en disco",
-      "schema": "Esquema",
-      "rows": "Filas",
-      "columnsLabel": "Columnas",
-      "createdBy": "Creado con",
       "totalRows": "{count} filas",
       "save": "Guardar",
       "saveSuccess": "Archivo Parquet guardado",

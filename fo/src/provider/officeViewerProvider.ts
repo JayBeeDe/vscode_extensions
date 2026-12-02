@@ -10,6 +10,7 @@ import { resolveLanguage } from '@/i18n';
 import { getPdfViewerStrings } from './pdfViewerStrings';
 import { bindEpubSettings } from './epubSettings';
 import { bindPresentationSettings } from './presentationSettings';
+import { bindParquetSchema } from './parquetSchemaView';
 import { bindPdfSidebar, getPdfScrolling, getPdfSidebar, getPdfSpread, getPdfTool, getPdfZoom } from './pdfSettings';
 import { bindDocumentTheme, bindEpubTheme, bindPdfTheme, bindTheme, getPdfTheme, getTheme } from '@/common/theme';
 import { trackDocumentLoading, withLoadingOverlay } from '@/common/loadingStatus';
@@ -116,6 +117,7 @@ export class OfficeViewerProvider implements vscode.CustomEditorProvider<OfficeD
 				break;
 			case '.parquet':
 				route = 'parquet';
+				bindParquetSchema(handler, uri);
 				break;
 			default:
 				if (route) break;

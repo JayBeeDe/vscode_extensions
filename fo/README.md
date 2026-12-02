@@ -57,7 +57,7 @@ Excel workbooks, OpenDocument spreadsheets and CSV/TSV files in a grid with form
 
 ### Parquet
 
-Parquet files with their schema, row count and column types; edit cells and save.
+Parquet files as a table; edit cells and save. The file's schema, in the **Schema** section of the Explorer side bar while the Parquet file is the active editor: its row count, the tool that wrote it and its columns with their types.
 
 ![The Parquet viewer](images/screenshot-parquet-light.png)
 

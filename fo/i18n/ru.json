@@ -82,6 +82,11 @@
     "office": {
       "readFailed": "Не удалось прочитать файл",
       "gitExited": "git завершился с кодом {code}"
+    },
+    "parquet": {
+      "rows": "Строки",
+      "columns": "Столбцы",
+      "createdBy": "Создано в"
     }
   },
   "viewer": {
@@ -236,10 +241,6 @@
     },
     "parquet": {
       "readOnly": "Только чтение — изменения не сохраняются на диск",
-      "schema": "Схема",
-      "rows": "Строки",
-      "columnsLabel": "Столбцы",
-      "createdBy": "Создано в",
       "totalRows": "Строк: {count}",
       "save": "Сохранить",
       "saveSuccess": "Файл Parquet сохранён",

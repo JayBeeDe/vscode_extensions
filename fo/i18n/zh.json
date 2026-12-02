@@ -79,6 +79,11 @@
     "office": {
       "readFailed": "读取文件失败",
       "gitExited": "git 已退出，退出码 {code}"
+    },
+    "parquet": {
+      "rows": "行数",
+      "columns": "列数",
+      "createdBy": "创建者"
     }
   },
   "viewer": {
@@ -233,10 +238,6 @@
     },
     "parquet": {
       "readOnly": "只读 — 更改不会保存到磁盘",
-      "schema": "Schema",
-      "rows": "行数",
-      "columnsLabel": "列数",
-      "createdBy": "创建者",
       "totalRows": "共 {count} 行",
       "save": "保存",
       "saveSuccess": "Parquet 文件已保存",
