@@ -60,6 +60,8 @@ with the libraries the extension already uses (ExcelJS, SheetJS, hyparquet-write
 | `Slideshow.ppsx` | The same deck as a slide show, in 16:9: the slide fills a wide view without bands. |
 | `Template.potx`  | The same deck as a template, dark: white text, bullets and numbers on a black background, the table's cells dark. Every colour is explicit (the master's background, each run, bullet and cell): a theme-based dark deck shows black text in this viewer and in LibreOffice's "automatic" colour. |
 
+With `"foss-office.presentation.sidebar": false`, any of them opens without the slide list, the slide taking the whole width; the arrow keys and the mouse wheel still change slide. Setting it back to `true` while the deck is open brings the list back, its thumbnails drawn then.
+
 ## PDF
 
 | File           | What to check |

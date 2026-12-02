@@ -256,6 +256,11 @@ export default function PowerPoint() {
     const [dragging, setDragging] = useState(false);
     const [siderWidth, setSiderWidth] = useState(SIDER_WIDTH);
     const [resizingSider, setResizingSider] = useState(false);
+    // foss-office.presentation.sidebar: off, no slide side bar and no thumbnails drawn
+    const [sidebar, setSidebar] = useState<boolean>(() => getConfigs()?.presentationSidebar !== false);
+    const sidebarRef = useRef(sidebar);
+    // the load (loadGenerationRef) whose thumbnails were drawn or are being drawn: drawn once per deck
+    const thumbsGenerationRef = useRef(-1);
     const siderResizeRef = useRef<{ startX: number; startWidth: number } | null>(null);
     useEffect(() => {
         zoomRef.current = zoom;
@@ -360,6 +365,22 @@ export default function PowerPoint() {
         await rerenderSlide();
     }, [rerenderSlide, resetView]);
 
+    /** Draws the side bar's thumbnails of the deck loaded, then the slide the user is on again. */
+    const drawThumbnails = useCallback(async (viewer: PPTXViewer, isCurrent: () => boolean) => {
+        if (thumbsGenerationRef.current === loadGenerationRef.current) return;
+        thumbsGenerationRef.current = loadGenerationRef.current;
+        setThumbsLoading(true);
+        try {
+            const urls = await generateThumbnails(viewer, viewer.getSlideCount(), queueRender, isCurrent);
+            if (!isCurrent()) return;
+            setThumbnails(urls);
+            // the slide the user is on now, not the one shown when loading started
+            await rerenderSlide();
+        } finally {
+            if (isCurrent()) setThumbsLoading(false);
+        }
+    }, [queueRender, rerenderSlide]);
+
     const loadPresentation = useCallback(async (payload: { path?: string; buffer?: number[]; error?: string }) => {
         const generation = ++loadGenerationRef.current;
         const isCurrent = () => generation === loadGenerationRef.current;
@@ -416,12 +437,7 @@ export default function PowerPoint() {
             setCurrentIndex(currentIndexRef.current);
             setFirstSlidePending(false);
 
-            setThumbsLoading(true);
-            const urls = await generateThumbnails(viewer, count, queueRender, isCurrent);
-            if (!isCurrent()) return;
-            setThumbnails(urls);
-            // the slide the user is on now, not the one shown when loading started
-            await rerenderSlide();
+            if (sidebarRef.current) await drawThumbnails(viewer, isCurrent);
         } catch (e) {
             // a load replaced by a newer one doesn't report errors over the new deck
             if (!isCurrent()) return;
@@ -431,7 +447,7 @@ export default function PowerPoint() {
         } finally {
             if (isCurrent()) setThumbsLoading(false);
         }
-    }, [resetView, queueRender, rerenderSlide]);
+    }, [resetView, queueRender, drawThumbnails]);
 
     useEffect(() => {
         handler.on('open', (payload) => {
@@ -442,6 +458,19 @@ export default function PowerPoint() {
             if (viewerRef.current) disposeViewer(viewerRef.current);
         };
     }, [loadPresentation]);
+
+    useEffect(() => {
+        handler.on('presentationSidebar', (value: unknown) => setSidebar(value !== false));
+    }, []);
+
+    // turned on after the deck was loaded without it: draw the thumbnails now
+    useEffect(() => {
+        sidebarRef.current = sidebar;
+        const viewer = viewerRef.current;
+        if (!sidebar || !viewer || slideCount === 0) return;
+        const generation = loadGenerationRef.current;
+        void drawThumbnails(viewer, () => generation === loadGenerationRef.current).catch(() => undefined);
+    }, [sidebar, slideCount, drawThumbnails]);
 
     useEffect(() => {
         const onResize = () => setSiderWidth(width => clampSiderWidth(width));
@@ -723,7 +752,7 @@ export default function PowerPoint() {
             <Layout className={`ppt-viewer office-viewer-themed${resizingSider ? ' is-resizing-sider' : ''}`}>
                 <Layout className="ppt-body">
                     {/* no Cut/Copy/Paste menu on a right-click in the thumbnails: nothing there to edit */}
-                    <Sider
+                    {sidebar && <Sider
                         width={siderWidth}
                         className="ppt-thumbnails"
                         data-vscode-context='{"preventDefaultContextMenuItems": true}'
@@ -807,7 +836,7 @@ export default function PowerPoint() {
                                 setSiderWidth(clampSiderWidth(next));
                             }}
                         />
-                    </Sider>
+                    </Sider>}
                     <Content className="ppt-main" ref={mainPanelRef}>
                         <div
                             className={`ppt-main-canvas${zoom > 1 ? ' is-pannable' : ''}${dragging ? ' is-dragging' : ''}`}

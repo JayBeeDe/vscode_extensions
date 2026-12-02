@@ -2,6 +2,7 @@ import { Handler } from '@/common/handler';
 import * as vscode from 'vscode';
 
 const CLOCK_FORMAT = 'presentation.clockFormat';
+const SIDEBAR = 'presentation.sidebar';
 
 /**
  * `foss-office.presentation.clockFormat`: the pattern of the clock under the slide list, or `auto`
@@ -13,11 +14,19 @@ export function getPresentationClockFormat(): string {
     return typeof value === 'string' && value.trim() ? value : 'auto';
 }
 
-/** Sends `presentationClockFormat` to the viewer whenever the setting changes. */
+/** `foss-office.presentation.sidebar`: whether the viewer shows its slide side bar (on unless `false`). */
+export function getPresentationSidebar(): boolean {
+    return vscode.workspace.getConfiguration('foss-office').get(SIDEBAR) !== false;
+}
+
+/** Sends `presentationClockFormat` and `presentationSidebar` to the viewer whenever their setting changes. */
 export function bindPresentationSettings(handler: Handler) {
     const subscription = vscode.workspace.onDidChangeConfiguration((change) => {
         if (change.affectsConfiguration(`foss-office.${CLOCK_FORMAT}`)) {
             handler.emit('presentationClockFormat', getPresentationClockFormat());
+        }
+        if (change.affectsConfiguration(`foss-office.${SIDEBAR}`)) {
+            handler.emit('presentationSidebar', getPresentationSidebar());
         }
     });
     handler.panel.onDidDispose(() => subscription.dispose());

@@ -990,7 +990,12 @@
 					"foss-office.presentation.clockFormat": {
 						"type": "string",
 						"default": "auto",
-						"markdownDescription": "Format of the clock under the presentation viewer's slide list. `auto`: hours and minutes as the VS Code display language writes them (VS Code does not let a webview read the system's regional format). Otherwise a pattern: `HH` hours 00–23, `H` 0–23, `hh` hours 01–12, `h` 1–12, `mm` minutes, `ss` seconds, `A` AM/PM, `a` am/pm; any other character, or text in `[brackets]`, is kept as is. Examples: `HH:mm`, `h:mm A`, `HH:mm:ss`."
+						"markdownDescription": "Format of the clock under the presentation viewer's slide list (shown with `#foss-office.presentation.sidebar#`). `auto`: hours and minutes as the VS Code display language writes them (VS Code does not let a webview read the system's regional format). Otherwise a pattern: `HH` hours 00–23, `H` 0–23, `hh` hours 01–12, `h` 1–12, `mm` minutes, `ss` seconds, `A` AM/PM, `a` am/pm; any other character, or text in `[brackets]`, is kept as is. Examples: `HH:mm`, `h:mm A`, `HH:mm:ss`."
+					},
+					"foss-office.presentation.sidebar": {
+						"type": "boolean",
+						"default": true,
+						"markdownDescription": "Show the presentation viewer's slide side bar: the slide thumbnails, and under them the slide timer, the clock and \"Slide x / y\". Turned off, the slide takes the whole width; the slides are then changed with the keyboard or the mouse wheel."
 					}
 				}
 			}

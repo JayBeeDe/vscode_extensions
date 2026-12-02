@@ -2,7 +2,7 @@ import axios from 'axios';
 import * as vscode from 'vscode';
 import { extensionResource, getExtensionUri, readExtensionText } from './extensionResource';
 import { getEpubSettings } from '@/provider/epubSettings';
-import { getPresentationClockFormat } from '@/provider/presentationSettings';
+import { getPresentationClockFormat, getPresentationSidebar } from '@/provider/presentationSettings';
 import { getDocumentGoogleFonts, getDocumentTheme, getEpubTheme, getTheme } from './theme';
 import { withLoadingOverlay } from './loadingStatus';
 
@@ -44,6 +44,7 @@ export class ReactApp {
             epubTheme: getEpubTheme(),
             epubSettings: getEpubSettings(),
             presentationClockFormat: getPresentationClockFormat(),
+            presentationSidebar: getPresentationSidebar(),
             documentTheme: getDocumentTheme(),
             documentGoogleFonts: getDocumentGoogleFonts(),
         });
