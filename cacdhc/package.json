@@ -3,6 +3,7 @@
   "publisher": "JayBeeDe",
   "displayName": "Custom Accentuation Color Dark High Contrast",
   "description": "Default Dark High Contrast Theme with customizable accentuation color",
+  "license": "GPL-3.0-or-later",
   "icon": "icon.png",
   "galleryBanner": {
     "color": "#DB7274",
@@ -24,9 +25,15 @@
     "high contrast theme",
     "high contrast"
   ],
+  "homepage": "https://github.com/JayBeeDe/vscode_extensions/tree/main/cacdhc#readme",
+  "bugs": {
+    "url": "https://github.com/JayBeeDe/vscode_extensions/issues"
+  },
+  "qna": "https://github.com/JayBeeDe/vscode_extensions/issues",
   "repository": {
     "type": "git",
-    "url": "git://github.com/JayBeeDe/vscode_extensions.git"
+    "url": "https://github.com/JayBeeDe/vscode_extensions.git",
+    "directory": "cacdhc"
   },
   "version": "0.0.0",
   "engines": {
@@ -43,8 +50,8 @@
     "themes/theme.json"
   ],
   "scripts": {
-    "package": "vsce package",
-    "desktop": "code --wait --extensionDevelopmentPath=${PWD} --disable-extensions",
+    "package": "vsce package --baseContentUrl https://github.com/JayBeeDe/vscode_extensions/blob/main/cacdhc --baseImagesUrl https://raw.githubusercontent.com/JayBeeDe/vscode_extensions/refs/heads/main/cacdhc",
+    "desktop": "code --wait --extensionDevelopmentPath=${PWD} \"${INIT_CWD:-$PWD}\"",
     "web": "npx @vscode/test-web --extensionDevelopmentPath=. --open-devtools"
   },
   "activationEvents": [
