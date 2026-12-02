@@ -9,8 +9,15 @@ on:
       - "fo_v*"
       - "gvo_v*"
 jobs:
-  publish-vscode-extension:
+  build:
     runs-on: ubuntu-latest
+    outputs:
+      EXTENSION_SHORT: ${{ steps.export.outputs.EXTENSION_SHORT }}
+      EXTENSION_NAME: ${{ steps.export.outputs.EXTENSION_NAME }}
+      EXTENSION_PUBLISHER: ${{ steps.export.outputs.EXTENSION_PUBLISHER }}
+      EXTENSION_FQDN: ${{ steps.export.outputs.EXTENSION_FQDN }}
+      EXTENSION_VERSION: ${{ steps.export.outputs.EXTENSION_VERSION }}
+      PACKAGE_NAME: ${{ steps.export.outputs.PACKAGE_NAME }}
     steps:
       - name: Check Initiating User
         if: github.actor != 'JayBeeDe'
@@ -23,8 +30,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install vsce and ovsx
-        run: npm install -g @vscode/vsce ovsx
+      - name: Install vsce
+        run: npm install -g @vscode/vsce
       - name: Check out repository
         uses: actions/checkout@v2
         with:
@@ -51,32 +58,113 @@ jobs:
           set -euo pipefail
           source "${GITHUB_WORKSPACE}/.github/workflows/vscode_marketplace_libs.sh"
           build
+      - name: Upload package
+        uses: actions/upload-artifact@v4
+        with:
+          name: vsix
+          path: ${{ env.PACKAGE_PATH }}
+          if-no-files-found: error
+          retention-days: 7
+      - name: Export variables
+        id: export
+        run: |
+          set -euo pipefail
+          {
+            echo "EXTENSION_SHORT=${EXTENSION_SHORT}"
+            echo "EXTENSION_NAME=${EXTENSION_NAME}"
+            echo "EXTENSION_PUBLISHER=${EXTENSION_PUBLISHER}"
+            echo "EXTENSION_FQDN=${EXTENSION_FQDN}"
+            echo "EXTENSION_VERSION=${EXTENSION_VERSION}"
+            echo "PACKAGE_NAME=$(basename "$PACKAGE_PATH")"
+          } >>"$GITHUB_OUTPUT"
+  publish-vscode-marketplace:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      EXTENSION_SHORT: ${{ needs.build.outputs.EXTENSION_SHORT }}
+      EXTENSION_NAME: ${{ needs.build.outputs.EXTENSION_NAME }}
+      EXTENSION_PUBLISHER: ${{ needs.build.outputs.EXTENSION_PUBLISHER }}
+      EXTENSION_FQDN: ${{ needs.build.outputs.EXTENSION_FQDN }}
+      EXTENSION_VERSION: ${{ needs.build.outputs.EXTENSION_VERSION }}
+    steps:
+      - name: Install packages
+        run: sudo apt-get install -y jq
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install vsce
+        run: npm install -g @vscode/vsce
+      - name: Check out repository
+        uses: actions/checkout@v2
+      - name: Download package
+        uses: actions/download-artifact@v4
+        with:
+          name: vsix
+          path: ${{ env.EXTENSION_SHORT }}
       - name: Publish to vscode marketplace
         env:
           VSCE_PAT: ${{ secrets.VSCE_PAT }}
         run: |
           set -euo pipefail
           source "${GITHUB_WORKSPACE}/.github/workflows/vscode_marketplace_libs.sh"
+          GIT_ROOT_PATH="$GITHUB_WORKSPACE"
+          PACKAGE_PATH="${GITHUB_WORKSPACE}/${EXTENSION_SHORT}/${{ needs.build.outputs.PACKAGE_NAME }}"
           publishVscodeMarketplace
+      - name: Check vscode marketplace Publication
+        run: |
+          set -euo pipefail
+          source "${GITHUB_WORKSPACE}/.github/workflows/vscode_marketplace_libs.sh"
+          checkVscodeMarketplacePublication
+  publish-open-vsx:
+    needs: build
+    runs-on: ubuntu-latest
+    env:
+      EXTENSION_SHORT: ${{ needs.build.outputs.EXTENSION_SHORT }}
+      EXTENSION_NAME: ${{ needs.build.outputs.EXTENSION_NAME }}
+      EXTENSION_PUBLISHER: ${{ needs.build.outputs.EXTENSION_PUBLISHER }}
+      EXTENSION_FQDN: ${{ needs.build.outputs.EXTENSION_FQDN }}
+      EXTENSION_VERSION: ${{ needs.build.outputs.EXTENSION_VERSION }}
+    steps:
+      - name: Install Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install ovsx
+        run: npm install -g ovsx
+      - name: Check out repository
+        uses: actions/checkout@v2
+      - name: Download package
+        uses: actions/download-artifact@v4
+        with:
+          name: vsix
+          path: ${{ env.EXTENSION_SHORT }}
       - name: Publish to Open VSX
         env:
           OVSX_PAT: ${{ secrets.OVSX_PAT }}
         run: |
           set -euo pipefail
           source "${GITHUB_WORKSPACE}/.github/workflows/vscode_marketplace_libs.sh"
+          GIT_ROOT_PATH="$GITHUB_WORKSPACE"
+          PACKAGE_PATH="${GITHUB_WORKSPACE}/${EXTENSION_SHORT}/${{ needs.build.outputs.PACKAGE_NAME }}"
           publishOpenVSX
-      - name: Check vscode marketplace Publication
-        run: |
-          set -euo pipefail
-          source "${GITHUB_WORKSPACE}/.github/workflows/vscode_marketplace_libs.sh"
-          checkVscodeMarketplacePublication
       - name: Check Open VSX Publication
         run: |
           set -euo pipefail
           source "${GITHUB_WORKSPACE}/.github/workflows/vscode_marketplace_libs.sh"
           checkOpenVSXPublication
+  release:
+    needs: [build, publish-vscode-marketplace, publish-open-vsx]
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    env:
+      EXTENSION_SHORT: ${{ needs.build.outputs.EXTENSION_SHORT }}
+      EXTENSION_NAME: ${{ needs.build.outputs.EXTENSION_NAME }}
+      EXTENSION_PUBLISHER: ${{ needs.build.outputs.EXTENSION_PUBLISHER }}
+      EXTENSION_FQDN: ${{ needs.build.outputs.EXTENSION_FQDN }}
+      EXTENSION_VERSION: ${{ needs.build.outputs.EXTENSION_VERSION }}
+    steps:
       - name: Release
-        if: github.ref_type == 'tag'
         uses: action-pack/github-release@v2
         with:
           tag: ${{ github.ref }}
@@ -87,6 +175,8 @@ jobs:
 
             `code --install-extension ${{ env.EXTENSION_FQDN }}@${{ env.EXTENSION_VERSION }}`
 
-            **Visual Studio Marketplace**: https://marketplace.visualstudio.com/items?itemName=${{ env.EXTENSION_FQDN }}
-
-            **Open VSX Registry**: https://open-vsx.org/extension/${{ env.EXTENSION_PUBLISHER }}/${{ env.EXTENSION_NAME }}
+            <p>
+              <a href="https://marketplace.visualstudio.com/items?itemName=${{ env.EXTENSION_FQDN }}" title="Get it on the VS Code Marketplace"><img src="https://github.com/${{ github.repository }}/raw/${{ github.ref_name }}/.github/images/get-it-on-marketplace.png" alt="Get it on the VS Code Marketplace" width="280" height="64" /></a>
+              &nbsp;
+              <a href="https://open-vsx.org/extension/${{ env.EXTENSION_PUBLISHER }}/${{ env.EXTENSION_NAME }}" title="Get it on the Open VSX Registry"><img src="https://github.com/${{ github.repository }}/raw/${{ github.ref_name }}/.github/images/get-it-on-openvsx.png" alt="Get it on the Open VSX Registry" width="280" height="64" /></a>
+            </p>
