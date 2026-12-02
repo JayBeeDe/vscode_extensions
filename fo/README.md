@@ -9,6 +9,12 @@
   Free and open source software: no paid tier, no account, no "pro" version. Ever.
 </p>
 
+<p align="center">
+  <a href="https://marketplace.visualstudio.com/items?itemName=JayBeeDe.foss-office" title="Get it on the VS Code Marketplace"><img src="../.github/images/get-it-on-marketplace.png" alt="Get it on the VS Code Marketplace" width="280" height="64" /></a>
+  &nbsp;
+  <a href="https://open-vsx.org/extension/JayBeeDe/foss-office" title="Get it on the Open VSX Registry"><img src="../.github/images/get-it-on-openvsx.png" alt="Get it on the Open VSX Registry" width="280" height="64" /></a>
+</p>
+
 ## Why foss-office
 
 - **One extension, eight viewers.** Double-click a `.docx`, a `.xlsx`, a `.pptx`, a `.pdf`, an `.epub`, a `.parquet` or an `.xmind` file in the Explorer and it opens in a tab, next to your code.
