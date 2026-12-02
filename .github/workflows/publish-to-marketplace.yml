@@ -11,6 +11,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       EXTENSION_SHORT: ${{ steps.export.outputs.EXTENSION_SHORT }}
       EXTENSION_NAME: ${{ steps.export.outputs.EXTENSION_NAME }}
@@ -80,6 +81,7 @@ jobs:
   publish-vscode-marketplace:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 25
     env:
       EXTENSION_SHORT: ${{ needs.build.outputs.EXTENSION_SHORT }}
       EXTENSION_NAME: ${{ needs.build.outputs.EXTENSION_NAME }}
@@ -119,6 +121,7 @@ jobs:
   publish-open-vsx:
     needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     env:
       EXTENSION_SHORT: ${{ needs.build.outputs.EXTENSION_SHORT }}
       EXTENSION_NAME: ${{ needs.build.outputs.EXTENSION_NAME }}
@@ -157,6 +160,7 @@ jobs:
     needs: [build, publish-vscode-marketplace, publish-open-vsx]
     if: github.ref_type == 'tag'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     env:
       EXTENSION_SHORT: ${{ needs.build.outputs.EXTENSION_SHORT }}
       EXTENSION_NAME: ${{ needs.build.outputs.EXTENSION_NAME }}
