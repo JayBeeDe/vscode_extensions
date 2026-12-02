@@ -8,7 +8,7 @@ This repo contains some vscode extensions & themes:
 |:---:|:---:|:---:|:---:|
 |Theme|:white_check_mark:|[Custom Accentuation Color Dark High Contrast](./cacdhc/)|VS Code's Dark High Contrast theme with the accent color of your choice: pick a preset or any hex color.|
 |Extension|:white_check_mark:|[foss-office](./fo/)|Open, view and edit Word, Excel, CSV, PowerPoint, PDF, ePub, Parquet, XMind and Markdown files in VS Code|
-|Extension|:x:|[Git View Online](./gvo/)|Extension to open or copy the URL to the file of a Git-based Web platform such as GitHub, GitLab, Bitbucket, Forgejo, no matter whether public/private, self hosted/on premise|
+|Extension|:x:|[Git View Online](./gvo/)|Open or copy the web URL of a file and its selected lines on GitHub, GitLab, Bitbucket or Forgejo, public or private, hosted or self-hosted.|
 
 ## Development
 

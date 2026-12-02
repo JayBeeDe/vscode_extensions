@@ -1,8 +1,8 @@
 {
   "name": "git-view-online",
   "publisher": "JayBeeDe",
-  "displayName": "Git View Online",
-  "description": "Extension to open or copy the URL to the file of a Git-based Web platform such as GitHub, GitLab, Bitbucket, Forgejo, no matter whether public/private, self hosted/on premise",
+  "displayName": "Git View Online: Open & Copy GitHub, GitLab, Bitbucket Links",
+  "description": "Open or copy the web URL of a file and its selected lines on GitHub, GitLab, Bitbucket or Forgejo, public or private, hosted or self-hosted.",
   "license": "GPL-3.0-or-later",
   "icon": "icon.png",
   "galleryBanner": {
@@ -14,15 +14,20 @@
     "Other"
   ],
   "keywords": [
-    "Bitbucket",
-    "clipboard",
-    "Forgejo",
-    "Git",
     "GitHub",
     "GitLab",
-    "Markdown URL",
-    "Source Control",
-    "Web Page"
+    "Bitbucket",
+    "Forgejo",
+    "git",
+    "open in github",
+    "permalink",
+    "link",
+    "url",
+    "browser",
+    "share",
+    "clipboard",
+    "markdown link",
+    "Source Control"
   ],
   "homepage": "https://github.com/JayBeeDe/vscode_extensions/tree/main/gvo#readme",
   "bugs": {
