@@ -78,7 +78,7 @@ function build() {
     echo "Package built successfully to $PACKAGE_PATH with sha256sum $PACKAGE_CHECKSUM"
 }
 
-function publish() {
+function publishVscodeMarketplace() {
     if [ -z "$VSCE_PAT" ]; then
         echo "Missing PAT for vsce. Please declare a GitHub secret named VSCE_PAT"
         exit 5
@@ -90,7 +90,7 @@ function publish() {
     (cd "${GIT_ROOT_PATH}/${EXTENSION_SHORT}" && vsce publish --packagePath "$PACKAGE_PATH" --pat "$VSCE_PAT")
 }
 
-function checkPublication() {
+function checkVscodeMarketplacePublication() {
     TTL=10
     INTERVAL=90
     while [ $TTL -gt 0 ]; do
@@ -108,25 +108,17 @@ function checkPublication() {
 
 function publishOpenVSX() {
     if [ -z "$OVSX_PAT" ]; then
-        echo "::warning::Missing PAT for ovsx: ${EXTENSION_FQDN} is not published to Open VSX. Please declare a GitHub secret named OVSX_PAT"
-        exit 0
+        echo "Missing PAT for ovsx. Please declare a GitHub secret named OVSX_PAT"
+        exit 7
     fi
     if ! [ -f "$PACKAGE_PATH" ]; then
         echo "Missing package $PACKAGE_PATH to publish"
         exit 7
     fi
-    if ! ovsx verify-pat "$EXTENSION_PUBLISHER" --pat "$OVSX_PAT"; then
-        echo "Creating Open VSX namespace $EXTENSION_PUBLISHER"
-        ovsx create-namespace "$EXTENSION_PUBLISHER" --pat "$OVSX_PAT"
-    fi
     (cd "${GIT_ROOT_PATH}/${EXTENSION_SHORT}" && ovsx publish --packagePath "$PACKAGE_PATH" --pat "$OVSX_PAT")
 }
 
 function checkOpenVSXPublication() {
-    if [ -z "$OVSX_PAT" ]; then
-        echo "Open VSX publication was skipped: nothing to check"
-        exit 0
-    fi
     TTL=10
     INTERVAL=30
     while [ $TTL -gt 0 ]; do
