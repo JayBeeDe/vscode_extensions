@@ -3,6 +3,7 @@
   "publisher": "JayBeeDe",
   "displayName": "Git View Online",
   "description": "Extension to open or copy the URL to the file of a Git-based Web platform such as GitHub, GitLab, Bitbucket, Forgejo, no matter whether public/private, self hosted/on premise",
+  "license": "GPL-3.0-or-later",
   "icon": "icon.png",
   "galleryBanner": {
     "color": "#DB7274",
@@ -23,9 +24,15 @@
     "Source Control",
     "Web Page"
   ],
+  "homepage": "https://github.com/JayBeeDe/vscode_extensions/tree/main/gvo#readme",
+  "bugs": {
+    "url": "https://github.com/JayBeeDe/vscode_extensions/issues"
+  },
+  "qna": "https://github.com/JayBeeDe/vscode_extensions/issues",
   "repository": {
     "type": "git",
-    "url": "git://github.com/JayBeeDe/vscode_extensions.git"
+    "url": "https://github.com/JayBeeDe/vscode_extensions.git",
+    "directory": "gvo"
   },
   "version": "0.0.0",
   "engines": {
@@ -48,8 +55,8 @@
   ],
   "scripts": {
     "prepackage": "npm install",
-    "package": "npm run prepackage && vsce package",
-    "desktop": "npm run prepackage && code --wait --extensionDevelopmentPath=${PWD} --disable-extensions"
+    "package": "npm run prepackage && vsce package --baseContentUrl https://github.com/JayBeeDe/vscode_extensions/blob/main/gvo --baseImagesUrl https://raw.githubusercontent.com/JayBeeDe/vscode_extensions/refs/heads/main/gvo",
+    "desktop": "npm run prepackage && code --wait --extensionDevelopmentPath=${PWD} \"${INIT_CWD:-$PWD}\""
   },
   "activationEvents": [
     "onStartupFinished"

@@ -1,14 +1,23 @@
 # Git View Online (GVO)
 
-<div style="text-align: center;">
-    <img src="https://raw.githubusercontent.com/JayBeeDe/vscode_extensions/refs/heads/main/gvo/images/logo.png" title="Git View Online (GVO)" alt="Git View Online (GVO)" width="256" height="256" />
-</div>
+<p align="center">
+  <img src="images/logo.png" title="Git View Online (GVO)" alt="Git View Online (GVO)" width="256" height="256" />
+</p>
 
-This vscode extension can be used to open or copy the URL to the file of a Git-based Web platform such as GitHub, GitLab, Bitbucket, Forgejo, no matter whether public/private, self hosted/on premise.
+<p align="center">
+  <b>Open or copy the web URL of a file on its Git platform: GitHub, GitLab, Bitbucket or Forgejo, public or private, hosted or self-hosted.</b><br>
+  Free and open source software.
+</p>
 
-<div style="text-align: center;">
-    <img src="https://raw.githubusercontent.com/JayBeeDe/vscode_extensions/refs/heads/main/gvo/images/screenshots.png" title="Screenshots" alt="Screenshots" />
-</div>
+<p align="center">
+  <a href="https://marketplace.visualstudio.com/items?itemName=JayBeeDe.git-view-online" title="Get it on the VS Code Marketplace"><img src="../.github/images/get-it-on-marketplace.png" alt="Get it on the VS Code Marketplace" width="280" height="64" /></a>
+  &nbsp;
+  <a href="https://open-vsx.org/extension/JayBeeDe/git-view-online" title="Get it on the Open VSX Registry"><img src="../.github/images/get-it-on-openvsx.png" alt="Get it on the Open VSX Registry" width="280" height="64" /></a>
+</p>
+
+<p align="center">
+  <img src="images/screenshots.png" title="Screenshots" alt="Screenshots" />
+</p>
 
 ## Installation
 
