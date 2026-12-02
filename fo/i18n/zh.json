@@ -84,6 +84,10 @@
       "rows": "行数",
       "columns": "列数",
       "createdBy": "创建者"
+    },
+    "outline": {
+      "none": "活动编辑器没有大纲。",
+      "empty": "此文件中没有标题。"
     }
   },
   "viewer": {

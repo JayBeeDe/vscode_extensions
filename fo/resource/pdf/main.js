@@ -65,6 +65,53 @@
   }
 
   // foss-office.pdf.tool: 'hand' (1) scrolls by dragging the pages, 'selection' (0) selects text
+  /**
+   * The "File Outlines" section of VS Code's Explorer (src/provider/outlineView.ts): the PDF's outline
+   * (its bookmarks), sent once each document is loaded, empty when it has none; a click on one
+   * there goes to its destination, as in the sidebar's outline. A bookmark's id is its number.
+   */
+  function setupOutline() {
+    const app = PDFViewerApplication;
+    let bookmarks = [];
+    app.eventBus.on('documentloaded', async () => {
+      const pdfDocument = app.pdfDocument;
+      let outline = null;
+      try {
+        outline = await pdfDocument.getOutline();
+      } catch (error) {
+        console.error(error);
+      }
+      // another PDF opened meanwhile
+      if (pdfDocument !== app.pdfDocument) return;
+      const headings = [];
+      bookmarks = [];
+      const walk = (items, level) => {
+        for (const item of items || []) {
+          headings.push({ id: String(bookmarks.length), title: (item.title || '').replace(/\s+/g, ' ').trim() || '…', level });
+          bookmarks.push(item);
+          walk(item.items, level + 1);
+        }
+      };
+      walk(outline, 1);
+      handler.emit('outline', headings);
+    });
+    handler.on('outlineReveal', (id) => {
+      const bookmark = bookmarks[Number(id)];
+      if (!bookmark) return;
+      if (bookmark.dest) {
+        // the zoom stays the same, as with the sidebar's outline (viewer.js _bindLink)
+        const linkService = app.pdfLinkService;
+        const scale = app.pdfViewer.currentScaleValue;
+        linkService.navigateTo(bookmark.dest);
+        setTimeout(() => {
+          app.pdfViewer.currentScaleValue = scale;
+        }, 1);
+      } else if (bookmark.url) {
+        vscodeEvent.emit('openExternal', bookmark.url);
+      }
+    });
+  }
+
   function cursorTools(name) {
     return name === 'selection' ? 0 : 1
   }
@@ -517,6 +564,7 @@
       initSidebarResize();
       setupSidebar();
       setupFindBar();
+      setupOutline();
       // foss-office.pdf.zoom: the zoom every PDF opens with (rather than the one it was last
       // viewed with), and the one Ctrl/Cmd+0 goes back to
       PDFViewerApplicationOptions.set('defaultZoomValue', window.officePdfZoom || 'page-width');

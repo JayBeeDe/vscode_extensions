@@ -88,6 +88,10 @@
       "rows": "Rows",
       "columns": "Columns",
       "createdBy": "Created by"
+    },
+    "outline": {
+      "none": "The active editor has no outline.",
+      "empty": "No headings in this file."
     }
   },
   "viewer": {

@@ -1,6 +1,11 @@
 // Takes the README screenshots again (fo/images/screenshot-*.png), as listed in screenshots.json:
 // each sample file opened in a VS Code of its own (a throwaway profile per theme), the viewer
-// waited for, the steps played, then the viewer area captured at 1280x760.
+// waited for, the steps played, then captured with VS Code's side bar: the viewer at 1280x760, the
+// side bar 300 px wide on its left. The side bar shows the Explorer's file tree, the file alone in
+// its folder (its other files excluded), then, for a viewer with an outline (`outline`), the
+// extension's "File Outlines" section under it, or for the Parquet viewer (`schema`) its "Schema"
+// section, taking the rest of the height. Every other section is hidden, VS Code's own Outline
+// always: two outlines would show otherwise.
 //
 //   npm run screenshots [-- <name|name-profile>…] [--update] [--threshold <percent>]
 //
@@ -12,8 +17,12 @@
 // repository's theme), and `screenshots`, each with its `name`, sample `file` (relative to fo/),
 // `profiles`, and optionally: `image` (default screenshot-<name>-<profile>.png), `steps` in the
 // viewer ({"click": [x, y]}, {"key": "ArrowRight"}, {"type": "text"}, each with a "wait" in ms),
-// `ready` (a selector to wait for in the viewer), `ignore` (areas [x, y, width, height] left out of
-// the comparison), `openFolder`, `keepLayout` (side bar and panel left as they are) and `clip` +
+// `settings` (VS Code settings added to the profile's, such as a viewer's own outline closed:
+// the Explorer's File Outlines section shows it), `ready` (a selector to wait for in the viewer), `outline` (the viewer fills the Explorer's
+// "File Outlines" section: shown, and waited for until it lists headings), `schema` (the same for the
+// Parquet viewer's "Schema" section), `ignore` (areas [x, y, width,
+// height] of the viewer left out of the comparison), `keepLayout` (side bar and panel left as they
+// are, the file's folder shown whole) and `clip` +
 // `box` (a part of the workbench instead of the viewer, with a yellow box around the elements).
 //
 // Needs Linux with an X server or XWayland, `code`, `xdotool` and `python3`. The VS Code windows
@@ -32,6 +41,16 @@ const OUT = path.join(WORK, 'out');
 const PORT = 9333;
 const WIDTH = 1280;
 const HEIGHT = 760;
+const SIDEBAR_WIDTH = 300;
+// the side bar's sections, by view id: hidden by id, never by title
+const VIEWS = {
+    builtinOutline: 'outline',
+    timeline: 'timeline',
+    outline: 'foss-office.outline',
+    parquetSchema: 'foss-office.parquetSchema',
+};
+// a key per section, bound in the profile to `<view id>.removeView` (hides it, by id)
+const HIDE_KEYS = Object.fromEntries(Object.keys(VIEWS).map((name, i) => [name, `F${i + 1}`]));
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // VERBOSE=1: each stage printed
 const trace = (message) => { if (process.env.VERBOSE) console.error(`  ${message}`); };
@@ -137,14 +156,24 @@ const profileSettings = (name) => {
  * A profile's folder, made anew for every screenshot: nothing remembered from an earlier run (a
  * viewer's last position, a toggled setting) changes what it shows
  */
-const prepareProfile = (name) => {
+const prepareProfile = (name, extraSettings = {}) => {
     const dir = path.join(WORK, 'profiles', name);
-    const { settings, cacdhc } = profileSettings(name);
+    const { settings: own, cacdhc } = profileSettings(name);
+    const settings = { ...own, ...extraSettings };
     fs.rmSync(dir, { recursive: true, force: true });
     fs.mkdirSync(path.join(dir, 'User'), { recursive: true });
     fs.writeFileSync(path.join(dir, 'User', 'settings.json'), JSON.stringify(settings, null, 2));
+    fs.writeFileSync(path.join(dir, 'User', 'keybindings.json'), JSON.stringify(Object.entries(HIDE_KEYS).map(([view, key]) => ({
+        key: `ctrl+alt+shift+${key.toLowerCase()}`, command: `${VIEWS[view]}.removeView`,
+    })), null, 2));
     return { dir, settings, cacdhc };
 };
+
+/** the sample's folder showing the sample alone: every other file and folder in it excluded */
+const aloneInFolder = (file) => Object.fromEntries(fs.readdirSync(path.dirname(file))
+    .filter((name) => name !== path.basename(file))
+    // a name taken as a glob pattern: its special characters escaped
+    .map((name) => [name.replace(/[[\]{}*?]/g, '[$&]'), true]));
 
 /**
  * A copy of the repository's cacdhc theme (the extension writes its theme file in place), with the
@@ -206,11 +235,14 @@ async function capture(job) {
     for (let i = 0; i < 20 && portTaken(); i++) await sleep(500);
     if (portTaken()) throw new Error(`port ${PORT} taken by another program`);
 
-    const profile = prepareProfile(job.profile);
+    const file = path.join(FO, job.file);
+    const withSidebar = !job.keepLayout && !job.clip;
+    // the section shown under the file tree, filled by the viewer
+    const section = job.outline ? 'File Outlines' : job.schema ? 'Schema' : null;
+    const profile = prepareProfile(job.profile, { ...(withSidebar ? { 'files.exclude': aloneInFolder(file) } : {}), ...job.settings });
     const extensionsDir = path.join(WORK, 'extensions');
     fs.mkdirSync(extensionsDir, { recursive: true });
     const devPaths = [FO, ...(profile.cacdhc ? [prepareCacdhc(profile.settings['cacdhc.accentuationColor'])] : [])];
-    const file = path.join(FO, job.file);
 
     const codeArgs = [
         `--user-data-dir=${profile.dir}`, `--extensions-dir=${extensionsDir}`,
@@ -222,8 +254,8 @@ async function capture(job) {
     ];
     spawn('code', [
         ...codeArgs, '--new-window',
-        // the file's folder opened (openFolder): breadcrumbs showing the file name only, not its path
-        ...(job.openFolder ? [path.dirname(file)] : []), file,
+        // the file's folder opened: the Explorer's file tree, breadcrumbs showing the file name only
+        path.dirname(file), file,
     ], { detached: true, stdio: 'ignore' }).unref();
 
     trace('VS Code started');
@@ -305,16 +337,59 @@ async function capture(job) {
         await waitLoaded();
         trace('loaded');
 
-        // the editor alone: side bar and panel closed, each focused first so that the shortcut
-        // goes to VS Code, not to the viewer (Ctrl+B is bold in the Markdown editor)
+        const partBox = (sel) => page.evaluate((sel) => { const e = document.querySelector(sel); if (!e || !e.offsetWidth || !e.offsetHeight) return null; const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, width: b.width, height: b.height }; }, sel);
+        /** a drag with the mouse, from one point to the other (a sash) */
+        const drag = async (from, to) => {
+            await page.mouse.move(from.x, from.y);
+            await page.mouse.down();
+            await page.mouse.move(to.x, to.y, { steps: 10 });
+            await page.mouse.up();
+            await sleep(500);
+        };
+        /** the side bar SIDEBAR_WIDTH wide: the sash on its right edge dragged, again by what it missed */
+        const sizeSidebar = async () => {
+            for (let i = 0; i < 4; i++) {
+                const sidebar = await partBox('.part.sidebar');
+                const missing = SIDEBAR_WIDTH - Math.round(sidebar.width);
+                if (!missing) return;
+                const sash = await page.evaluate((right) => {
+                    const found = [...document.querySelectorAll('.monaco-sash.vertical')].map((s) => s.getBoundingClientRect())
+                        .find((b) => b.height > 100 && Math.abs(b.x + b.width / 2 - right) < 6);
+                    return found && { x: found.x + found.width / 2, y: found.y + found.height / 2 };
+                }, sidebar.x + sidebar.width);
+                if (!sash) throw new Error('the side bar\'s sash was not found');
+                await drag(sash, { x: sash.x + missing, y: sash.y });
+            }
+        };
         if (!job.keepLayout) {
-            for (const [part, key] of [['.part.sidebar', 'b'], ['.part.panel', 'j']]) {
-                const box = await page.evaluate((sel) => { const e = document.querySelector(sel); if (!e || !e.offsetWidth || !e.offsetHeight) return null; const b = e.getBoundingClientRect(); return { x: b.x + b.width / 2, y: b.y + b.height - 5 }; }, part);
-                if (!box) continue;
-                await page.mouse.click(box.x, box.y);
-                await page.keyboard.down('Control'); await page.keyboard.press(key); await page.keyboard.up('Control');
+            // the panel closed, focused first so that the shortcut goes to VS Code, not to the viewer
+            const panel = await partBox('.part.panel');
+            if (panel) {
+                await page.mouse.click(panel.x + panel.width / 2, panel.y + panel.height - 5);
+                await page.keyboard.down('Control'); await page.keyboard.press('j'); await page.keyboard.up('Control');
                 await sleep(500);
             }
+        }
+        if (withSidebar) {
+            if (!await partBox('.part.sidebar')) throw new Error('no side bar');
+            // the sections other than the file tree and the extension's Outline hidden (by id, with
+            // the profile's keybindings), from a section's header: the keys go to VS Code
+            const hidden = ['builtinOutline', 'timeline', ...(job.schema ? [] : ['parquetSchema']), ...(job.outline ? [] : ['outline'])];
+            await page.evaluate(() => document.querySelector('.part.sidebar .pane-header')?.focus());
+            for (const view of hidden) {
+                await page.keyboard.down('Control'); await page.keyboard.down('Alt'); await page.keyboard.down('Shift');
+                await page.keyboard.press(HIDE_KEYS[view]);
+                await page.keyboard.up('Shift'); await page.keyboard.up('Alt'); await page.keyboard.up('Control');
+                await sleep(400);
+            }
+            const sections = await page.evaluate(() => [...document.querySelectorAll('.part.sidebar .pane-header .title')].map((t) => t.textContent.trim()));
+            if (sections.length !== (section ? 2 : 1) || (section && sections[1].toLowerCase() !== section.toLowerCase())) {
+                throw new Error(`the side bar shows ${sections.join(', ')}`);
+            }
+            await sizeSidebar();
+            // every section expanded
+            await page.evaluate(() => document.querySelectorAll('.part.sidebar .pane-header[aria-expanded="false"]').forEach((h) => h.click()));
+            await sleep(500);
         }
 
         // the window sized so that the viewer is 1280x760 (unmaximized first)
@@ -330,6 +405,7 @@ async function capture(job) {
             if (!ids.length) throw new Error('the VS Code window was not found (xdotool)');
             for (const id of ids) execSync(`python3 "${path.join(HERE, 'xunmax.py')}" ${id} ${size.width} ${size.height}`);
             await sleep(1500);
+            if (withSidebar) await sizeSidebar();
             rect = await viewerRect();
             const dw = WIDTH - Math.round(rect.width);
             const dh = HEIGHT - Math.round(rect.height);
@@ -341,6 +417,32 @@ async function capture(job) {
             throw new Error(`the viewer is ${Math.round(rect.width)}x${Math.round(rect.height)}, not ${WIDTH}x${HEIGHT}`);
         }
         if (!job.clip) fs.writeFileSync(sizeFile, JSON.stringify(size));
+
+        if (withSidebar) {
+            const width = Math.round((await partBox('.part.sidebar')).width);
+            if (width !== SIDEBAR_WIDTH) throw new Error(`the side bar is ${width} px wide, not ${SIDEBAR_WIDTH}`);
+        }
+        if (withSidebar && section) {
+            // the file tree as small as its rows allow without a scrollbar, the section under it
+            // taking the rest: the sash between them dragged up
+            const target = await page.evaluate(() => {
+                const pane = document.querySelector('.part.sidebar .pane');
+                const header = pane.querySelector('.pane-header').getBoundingClientRect();
+                const rows = pane.querySelectorAll('.monaco-list-row');
+                const last = rows.length ? rows[rows.length - 1].getBoundingClientRect().bottom : header.bottom;
+                const sash = [...document.querySelectorAll('.part.sidebar .monaco-sash.horizontal')].map((s) => s.getBoundingClientRect())
+                    .filter((b) => b.width > 0 && b.y > header.bottom).sort((a, b) => a.y - b.y)[0];
+                return sash && { from: { x: sash.x + sash.width / 2, y: sash.y + sash.height / 2 }, toY: last + 2 };
+            });
+            if (!target) throw new Error('the sash between the side bar\'s sections was not found');
+            await drag(target.from, { x: target.from.x, y: target.toY });
+            const scrolls = await page.evaluate(() => {
+                const list = document.querySelector('.part.sidebar .pane .monaco-list');
+                const scrollable = list?.querySelector('.monaco-scrollable-element');
+                return !!scrollable && scrollable.scrollHeight > scrollable.clientHeight + 1;
+            });
+            if (scrolls) throw new Error('the file tree has a scrollbar');
+        }
 
         // the viewer loaded again at that size (Developer: Reload Webviews): some fit their content
         // to the size they open at (the xMind editor's zoom)
@@ -363,6 +465,19 @@ async function capture(job) {
         await sleep(2000);
         await waitLoaded();
         trace('loaded again');
+        if (withSidebar && section) {
+            // the section filled by the viewer: an outline's sample must have headings
+            let rows = 0;
+            for (let i = 0; i < 40 && !rows; i++) {
+                rows = await page.evaluate(() => {
+                    const panes = [...document.querySelectorAll('.part.sidebar .pane')];
+                    return panes.length === 2 ? panes[1].querySelectorAll('.monaco-list-row').length : 0;
+                });
+                if (!rows) await sleep(500);
+            }
+            if (!rows) throw new Error(`the ${section} section is empty${job.outline ? ': the sample needs headings' : ''}`);
+            trace(`${section}: ${rows} rows shown`);
+        }
         const dpr = await page.evaluate(() => window.devicePixelRatio);
         if (dpr !== 1) throw new Error(`devicePixelRatio ${dpr}: the screenshots are taken at 1`);
         await sleep(1000);
@@ -388,11 +503,15 @@ async function capture(job) {
                 });
             } catch { /* a frame going away */ }
         }
+        // nothing focused in the side bar (the keys that hid its sections left it on a header: a
+        // focus ring and its actions shown)
+        await page.evaluate(() => { if (document.activeElement?.closest('.part.sidebar')) document.activeElement.blur(); });
         // the mouse out of the way (no hover state)
         await page.mouse.move(rect.x + rect.width + 50, rect.y + rect.height + 50);
         await sleep(500);
 
         const output = path.join(OUT, job.image);
+        let shift = { x: 0, y: 0 };
         fs.mkdirSync(OUT, { recursive: true });
         if (job.clip) {
             // a part of the workbench, from its top left corner
@@ -415,11 +534,19 @@ async function capture(job) {
             }
             fs.writeFileSync(output, png);
         } else {
-            await page.screenshot({ path: output, clip: rect });
+            // the side bar and the viewer, side by side
+            const sidebar = withSidebar ? await partBox('.part.sidebar') : null;
+            const left = sidebar ? sidebar.x : rect.x;
+            const top = sidebar ? Math.min(sidebar.y, rect.y) : rect.y;
+            const bottom = sidebar ? Math.max(sidebar.y + sidebar.height, rect.y + rect.height) : rect.y + rect.height;
+            shift = { x: rect.x - left, y: rect.y - top };
+            await page.screenshot({ path: output, clip: { x: left, y: top, width: rect.x + rect.width - left, height: bottom - top } });
         }
 
         const current = path.join(IMAGES, job.image);
-        const same = fs.existsSync(current) ? await similarity(page, current, output, job.ignore) : null;
+        // the ignored areas are the viewer's: moved by the side bar on its left
+        const ignore = (job.ignore ?? []).map(([x, y, w, h]) => [x + shift.x, y + shift.y, w, h]);
+        const same = fs.existsSync(current) ? await similarity(page, current, output, ignore) : null;
         return { output, current, same };
     } catch (e) {
         // what the window showed, for the failure's cause

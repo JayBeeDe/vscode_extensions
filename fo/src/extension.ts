@@ -6,6 +6,7 @@ import { MarkdownService } from './service/markdownService';
 import { bindMarkdownSearchReveal } from './service/markdown/searchReveal';
 import { registerFolderView } from './service/markdown/folderView';
 import { registerParquetSchemaView } from './provider/parquetSchemaView';
+import { registerOutlineView } from './provider/outlineView';
 import { switchCsvEditor } from './service/csvService';
 import { FileUtil } from './common/fileUtil';
 import { ReactApp } from './common/reactApp';
@@ -15,6 +16,7 @@ export async function activate(context: vscode.ExtensionContext) {
 	const viewOption = { webviewOptions: { retainContextWhenHidden: true } };
 	bindMarkdownSearchReveal(context);
 	registerFolderView(context);
+	registerOutlineView(context);
 	registerParquetSchemaView(context);
 	FileUtil.init(context)
 	ReactApp.init(context)

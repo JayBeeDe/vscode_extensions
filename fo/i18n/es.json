@@ -86,6 +86,10 @@
       "rows": "Filas",
       "columns": "Columnas",
       "createdBy": "Creado con"
+    },
+    "outline": {
+      "none": "El editor activo no tiene esquema.",
+      "empty": "No hay encabezados en este archivo."
     }
   },
   "viewer": {

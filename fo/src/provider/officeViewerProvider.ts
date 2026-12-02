@@ -11,6 +11,7 @@ import { getPdfViewerStrings } from './pdfViewerStrings';
 import { bindEpubSettings } from './epubSettings';
 import { bindPresentationSettings } from './presentationSettings';
 import { bindParquetSchema } from './parquetSchemaView';
+import { bindOutline } from './outlineView';
 import { bindPdfSidebar, getPdfScrolling, getPdfSidebar, getPdfSpread, getPdfTool, getPdfZoom } from './pdfSettings';
 import { bindDocumentTheme, bindEpubTheme, bindPdfTheme, bindTheme, getPdfTheme, getTheme } from '@/common/theme';
 import { trackDocumentLoading, withLoadingOverlay } from '@/common/loadingStatus';
@@ -91,6 +92,7 @@ export class OfficeViewerProvider implements vscode.CustomEditorProvider<OfficeD
 			case '.dotx':
 				route = 'word';
 				bindDocumentTheme(handler);
+				bindOutline(handler, uri);
 				break;
 			case '.pptx':
 			case '.pptm':
@@ -104,6 +106,7 @@ export class OfficeViewerProvider implements vscode.CustomEditorProvider<OfficeD
 			case '.pdf':
 				bindPdfTheme(handler);
 				bindPdfSidebar(handler);
+				bindOutline(handler, uri);
 				trackDocumentLoading(handler, uri);
 				void this.loadPdfViewer(webview, uri);
 				break;
@@ -111,6 +114,7 @@ export class OfficeViewerProvider implements vscode.CustomEditorProvider<OfficeD
 				route = 'epub';
 				bindEpubTheme(handler);
 				bindEpubSettings(handler);
+				bindOutline(handler, uri);
 				break;
 			case '.xmind':
 				route = 'xmind';

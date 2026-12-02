@@ -113,6 +113,56 @@ function openOutlineIfHeadings(editor, sidebar) {
   vditor.outline.toggle(vditor, true);
 }
 
+/** The editor's headings, in the current mode: the top-level h1-h6, as its own outline lists them */
+function editorHeadings(vditor) {
+  const content = vditor[vditor.currentMode]?.element;
+  return content ? Array.from(content.children).filter((element) => /^H[1-6]$/.test(element.tagName)) : [];
+}
+
+/** A heading's text, without the IR mode's `## ` marker */
+function headingTitle(heading) {
+  const clone = heading.cloneNode(true);
+  clone.querySelectorAll('.vditor-ir__marker, wbr').forEach((node) => node.remove());
+  return clone.textContent.replace(/\s+/g, ' ').trim();
+}
+
+/**
+ * The "File Outlines" section of VS Code's Explorer (src/provider/outlineView.ts): the headings are sent
+ * when the file opens and again whenever they change (an edit, the edit mode switched); a click on
+ * one there scrolls the editor to it. A heading's id is its number in the document.
+ */
+function trackOutline(editor) {
+  const vditor = editor?.vditor;
+  if (!vditor) return;
+  let sent = null;
+  let timer = null;
+  const send = () => {
+    timer = null;
+    const headings = editorHeadings(vditor).map((heading, index) => ({
+      id: String(index),
+      title: headingTitle(heading) || '…',
+      level: Number(heading.tagName[1]),
+    }));
+    const json = JSON.stringify(headings);
+    if (json === sent) return;
+    sent = json;
+    handler.emit('outline', headings);
+  };
+  // after the edits of a keystroke settle: the headings are not read at each change
+  new MutationObserver(() => {
+    if (!timer) timer = setTimeout(send, 300);
+  }).observe(vditor.element, { subtree: true, childList: true, characterData: true });
+  send();
+  handler.on('outlineReveal', (id) => {
+    const content = vditor[vditor.currentMode]?.element;
+    const heading = editorHeadings(vditor)[Number(id)];
+    if (!content || !heading) return;
+    // as the editor's own outline: the search ends, the heading a little below the top
+    vditor.hideFindBar?.();
+    content.scrollTop += heading.getBoundingClientRect().top - content.getBoundingClientRect().top - 15;
+  });
+}
+
 async function openMarkdown(md) {
   /**
    * Shows a search result: the find bar on the match. The match's number among the source's
@@ -294,6 +344,7 @@ async function openMarkdown(md) {
         editor.disabled(['insert-mermaid', 'exportPdf', 'exportDocx', 'exportHtml']);
       }
       openOutlineIfHeadings(editor, sidebar);
+      trackOutline(editor);
       // the file shows once its diagrams are drawn, or at once, each diagram with its own spinner
       const root = document.getElementById('vditor');
       if (waitForAllMermaidDiagrams) {

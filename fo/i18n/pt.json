@@ -86,6 +86,10 @@
       "rows": "Linhas",
       "columns": "Colunas",
       "createdBy": "Criado por"
+    },
+    "outline": {
+      "none": "O editor ativo não tem estrutura de tópicos.",
+      "empty": "Nenhum título neste arquivo."
     }
   },
   "viewer": {

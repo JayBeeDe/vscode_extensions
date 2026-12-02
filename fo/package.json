@@ -325,6 +325,12 @@
 		"views": {
 			"explorer": [
 				{
+					"id": "foss-office.outline",
+					"name": "File Outlines",
+					"icon": "$(list-tree)",
+					"visibility": "visible"
+				},
+				{
 					"id": "foss-office.parquetSchema",
 					"name": "Schema",
 					"icon": "$(symbol-structure)",

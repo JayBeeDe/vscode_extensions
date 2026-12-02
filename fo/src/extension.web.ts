@@ -13,6 +13,7 @@ import { MarkdownService } from './service/markdownService';
 import { bindMarkdownSearchReveal } from './service/markdown/searchReveal';
 import { registerFolderView } from './service/markdown/folderView';
 import { registerParquetSchemaView } from './provider/parquetSchemaView';
+import { registerOutlineView } from './provider/outlineView';
 import { switchCsvEditor } from './service/csvService';
 
 export async function activate(context: vscode.ExtensionContext) {
@@ -24,6 +25,7 @@ export async function activate(context: vscode.ExtensionContext) {
 	const viewOption = { webviewOptions: { retainContextWhenHidden: true } };
 	bindMarkdownSearchReveal(context);
 	registerFolderView(context);
+	registerOutlineView(context);
 	registerParquetSchemaView(context);
 	const markdownService = new MarkdownService(context);
 	const markdownEditorProvider = new MarkdownEditorProvider(context, { isWeb: true });

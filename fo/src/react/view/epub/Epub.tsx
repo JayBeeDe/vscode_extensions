@@ -334,6 +334,31 @@ export default function Epub() {
         });
     }, [bindWheel, onRelocated, openSidebar]);
 
+    // the "File Outlines" section of VS Code's Explorer (src/provider/outlineView.ts): the book's table of
+    // contents, sent once it is loaded; a click on an entry there goes to it. An entry's id is its number
+    const outlineHrefsRef = useRef<string[]>([]);
+    const sendOutline = useCallback((items: NavItem[]) => {
+        const hrefs: string[] = [];
+        const outline: { id: string; title: string; level: number }[] = [];
+        const walk = (entries: NavItem[] | undefined, level: number) => {
+            for (const entry of entries ?? []) {
+                outline.push({ id: String(hrefs.length), title: entry.label.replace(/\s+/g, ' ').trim() || '…', level });
+                hrefs.push(entry.href);
+                walk(entry.subitems, level + 1);
+            }
+        };
+        walk(items, 1);
+        outlineHrefsRef.current = hrefs;
+        handler.emit('outline', outline);
+    }, []);
+
+    useEffect(() => {
+        handler.on('outlineReveal', (id: string) => {
+            const href = outlineHrefsRef.current[Number(id)];
+            if (href) renditionRef.current?.display(href).catch(() => undefined);
+        });
+    }, []);
+
     const loadDocument = useCallback(async (payload: { path?: string; buffer?: number[]; error?: string; documentCacheId?: string }) => {
         const host = readerRef.current;
         if (!host) {
@@ -383,6 +408,7 @@ export default function Epub() {
                 coverUrl,
             });
             setToc(navigation.toc ?? []);
+            sendOutline(navigation.toc ?? []);
 
             const rendition = book.renderTo(host, {
                 width: '100%',
@@ -410,10 +436,11 @@ export default function Epub() {
         } catch (e) {
             if (!isCurrent()) return;
             setError(e instanceof Error ? e.message : $t('epub.failedLoad'));
+            sendOutline([]);
         } finally {
             if (isCurrent()) setLoading(false);
         }
-    }, [bindRendition, destroyBook, onRelocated]);
+    }, [bindRendition, destroyBook, onRelocated, sendOutline]);
 
     const goPrev = useCallback(() => {
         renditionRef.current?.prev();

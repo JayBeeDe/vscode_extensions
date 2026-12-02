@@ -1,5 +1,6 @@
 import { Alert } from "antd";
 import { setGoogleFontsEnabled } from "@eigenpal/docx-editor-core";
+import { collectHeadings, type HeadingInfo } from "@eigenpal/docx-editor-core/utils";
 import { DocxEditor, type DocxEditorRef } from "@eigenpal/docx-editor-react";
 import "@eigenpal/docx-editor-react/styles.css";
 import { useCallback, useEffect, useRef, useState } from "react";
@@ -43,6 +44,9 @@ interface WordOpenPayload {
 // superscript, still in the toolbar) and Ctrl+Shift+Z (redo is Ctrl+Y)
 const isBlockedShortcut = (e: KeyboardEvent) =>
     isAlternativeRedo(e) || ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === "=" || e.key === "+"));
+
+/** how long after the last edit the headings are read again */
+const OUTLINE_DELAY_MS = 300;
 
 export default function Word() {
     const editorRef = useRef<DocxEditorRef>(null);
@@ -97,6 +101,42 @@ export default function Word() {
 
     const loadGenerationRef = useRef(0);
 
+    // the "File Outlines" section of VS Code's Explorer (src/provider/outlineView.ts): the headings, as
+    // the editor's own outline finds them, sent once the pages are drawn and after each edit; a
+    // heading's id is its number in the document
+    const headingsRef = useRef<HeadingInfo[]>([]);
+    const sentOutlineRef = useRef<string | null>(null);
+    const outlineTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+    const sendOutline = useCallback((headings: HeadingInfo[]) => {
+        headingsRef.current = headings;
+        const outline = headings.map((heading, index) => ({
+            id: String(index),
+            title: heading.text.replace(/\s+/g, " ").trim() || "…",
+            level: heading.level + 1,
+        }));
+        const json = JSON.stringify(outline);
+        if (json === sentOutlineRef.current) return;
+        sentOutlineRef.current = json;
+        handler.emit("outline", outline);
+    }, []);
+    const readOutline = useCallback(() => {
+        clearTimeout(outlineTimerRef.current);
+        const view = editorRef.current?.getEditorRef()?.getView();
+        if (view) sendOutline(collectHeadings(view.state.doc));
+    }, [sendOutline]);
+    const scheduleOutline = useCallback(() => {
+        clearTimeout(outlineTimerRef.current);
+        outlineTimerRef.current = setTimeout(readOutline, OUTLINE_DELAY_MS);
+    }, [readOutline]);
+
+    useEffect(() => {
+        handler.on("outlineReveal", (id: string) => {
+            const heading = headingsRef.current[Number(id)];
+            if (heading) editorRef.current?.scrollToPosition(heading.pmPos);
+        });
+        return () => clearTimeout(outlineTimerRef.current);
+    }, []);
+
     const loadDocument = useCallback(async (payload: WordOpenPayload) => {
         // `open` can arrive again while a load is running: only the latest one is applied
         const generation = ++loadGenerationRef.current;
@@ -120,12 +160,13 @@ export default function Word() {
         } catch (e) {
             if (generation !== loadGenerationRef.current) return;
             setError(e instanceof Error ? e.message : $t("document.failedLoad"));
+            sendOutline([]);
         } finally {
             if (generation === loadGenerationRef.current) {
                 setLoading(false);
             }
         }
-    }, []);
+    }, [sendOutline]);
 
     useEffect(() => {
         handler
@@ -186,9 +227,13 @@ export default function Word() {
                             if (!readOnlyRef.current) {
                                 handler.emit("change");
                             }
+                            scheduleOutline();
                         }}
                         onSave={emitSave}
-                        onRenderedDomContextReady={() => setRendering(false)}
+                        onRenderedDomContextReady={() => {
+                            setRendering(false);
+                            readOutline();
+                        }}
                         onError={() => setRendering(false)}
                     />
                 </>

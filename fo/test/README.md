@@ -14,6 +14,21 @@ and check what the tables below list.
 | [`ebook/`](ebook/)               | eBook        | Yes |
 | [`xmind/`](xmind/)               | xMind        | Yes |
 
+## File Outlines section
+
+The Explorer's **File Outlines** section (under the file tree) lists the headings of these samples, a click
+on one scrolling the viewer to it:
+
+| File | What to check |
+| ---- | ------------- |
+| `markdown/Showcase.md` | "Release Notes", then its five sections under it; a heading typed or removed shows in the section a moment later. |
+| `document/Sample.docx` | "Text Formatting" and "Long Section" with their parts, "Part Three" with its third-level heading. |
+| `pdf/Document.pdf` | The same tree, from the PDF's bookmarks (the ones in the viewer's own sidebar). |
+| `ebook/Sample.epub` | The four chapters, "A Section of Chapter Two" under the second one. |
+
+Any other file, `presentation/Sample.pptx` or a text file, shows "The active editor has no outline." VS Code's
+own Outline section stays empty for all of them.
+
 ## Regenerating
 
 ```sh

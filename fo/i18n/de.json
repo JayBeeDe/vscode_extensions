@@ -85,6 +85,10 @@
       "rows": "Zeilen",
       "columns": "Spalten",
       "createdBy": "Erstellt von"
+    },
+    "outline": {
+      "none": "Der aktive Editor hat keine Gliederung.",
+      "empty": "Keine Überschriften in dieser Datei."
     }
   },
   "viewer": {

@@ -86,6 +86,10 @@
       "rows": "Lignes",
       "columns": "Colonnes",
       "createdBy": "Créé par"
+    },
+    "outline": {
+      "none": "L'éditeur actif n'a pas de plan.",
+      "empty": "Aucun titre dans ce fichier."
     }
   },
   "viewer": {

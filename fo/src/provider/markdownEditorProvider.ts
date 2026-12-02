@@ -9,6 +9,7 @@ import { Holder } from '../service/markdown/holder';
 import { MarkdownService } from '../service/markdownService';
 import { Global, i18n } from '@/common/global';
 import { bindTheme, getTheme } from '@/common/theme';
+import { bindOutline } from './outlineView';
 import { trackDocumentLoading, trackMermaidLoading, trackTextDocumentSaving, withLoadingOverlay } from '@/common/loadingStatus';
 import { getMessages, resolveLanguage } from '@/i18n';
 import { openWikiLink } from '@/service/markdown/wikilink';
@@ -178,6 +179,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
         const handler = Handler.bind(webviewPanel, uri);
         trackDocumentLoading(handler, uri);
         trackMermaidLoading(handler, uri);
+        bindOutline(handler, uri);
         const savingTracker = trackTextDocumentSaving(handler, uri);
         webviewPanel.onDidDispose(() => savingTracker.dispose());
         void this.handleMarkdown(document, handler, folderPath);

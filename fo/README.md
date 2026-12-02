@@ -31,6 +31,8 @@ Each viewer is shown twice: in a light theme, then in a dark high contrast theme
 
 So a dark interface can show white pages: in the dark screenshots, the document has black pages and the PDF white ones.
 
+Each screenshot shows VS Code's Explorer next to the viewer: the file in its folder, then, for the Markdown editor and the document, PDF and eBook viewers, the **File Outlines** section with the file's headings, and for the Parquet viewer the **Schema** section. The Markdown editor's and the PDF viewer's own outline are closed there (`foss-office.markdown.sidebar`, `foss-office.pdf.sidebar`).
+
 ### Markdown
 
 A WYSIWYG editor with an outline, callouts, tables, highlighted code, task lists, math and Mermaid diagrams, which exports to PDF, DOCX and HTML.
@@ -135,6 +137,7 @@ Notes:
 - In the presentation viewer, the slide list can be widened by dragging its right edge (or with the arrow keys once the edge is focused), from its default width up to 480 px; a double-click on the edge brings it back to the default.
 - In the presentation viewer, the bottom of the slide list shows how long the current slide has been shown (`m:ss`, from `0:00` again at each slide change), the time of day (its format: `foss-office.presentation.clockFormat`) and "Slide x / y".
 - The presentation viewer's slide list can be turned off with `foss-office.presentation.sidebar`: the slide then takes the whole width (its thumbnails are not drawn), and the slides are changed with the keyboard or the mouse wheel.
+- The **File Outlines** section of the Explorer side bar lists the headings of the file in the active editor, as a tree: the Markdown editor's headings and the document's (updated as you edit), the PDF's outline (its bookmarks) and the eBook's table of contents. A click on one scrolls the viewer to it. The section is always there: for any other editor it says that the active editor has no outline. VS Code's own **Outline** section stays empty for these files (it only lists a text editor's symbols): you can hide it from its header's context menu.
 - While a file opens, every viewer shows the same loading spinner with the file's kind and name ("Loading spreadsheet data.csv..."), and the VS Code status bar shows the same message until the file is displayed.
 - The interface is translated into eight languages: see [Languages](#languages).
 - [Keyboard shortcuts](#keyboard-shortcuts) lists the keyboard shortcuts of every viewer.
