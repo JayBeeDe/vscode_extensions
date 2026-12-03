@@ -49,6 +49,7 @@
     "extension.js",
     "icon.png",
     "images",
+    "CHANGELOG.md",
     "LICENSE",
     "README.md",
     "themes/theme.json"
