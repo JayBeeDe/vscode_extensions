@@ -54,6 +54,11 @@ jobs:
           set -euo pipefail
           source "${GITHUB_WORKSPACE}/.github/workflows/vscode_marketplace_libs.sh"
           setVersion
+      - name: Generate change log
+        run: |
+          set -euo pipefail
+          source "${GITHUB_WORKSPACE}/.github/workflows/vscode_marketplace_libs.sh"
+          changelog
       - name: Build
         run: |
           set -euo pipefail
@@ -172,6 +177,12 @@ jobs:
         uses: actions/checkout@v2
         with:
           fetch-depth: 0
+      - name: Release notes
+        run: |
+          set -euo pipefail
+          source "${GITHUB_WORKSPACE}/.github/workflows/vscode_marketplace_libs.sh"
+          GIT_ROOT_PATH="$GITHUB_WORKSPACE"
+          releaseNotes
       - name: Release
         uses: action-pack/github-release@v2
         with:
@@ -188,3 +199,5 @@ jobs:
               &nbsp;
               <a href="https://open-vsx.org/extension/${{ env.EXTENSION_PUBLISHER }}/${{ env.EXTENSION_NAME }}" title="Get it on the Open VSX Registry"><img src="https://github.com/${{ github.repository }}/raw/${{ github.ref_name }}/.github/images/get-it-on-openvsx.png" alt="Get it on the Open VSX Registry" width="280" height="64" /></a>
             </p>
+
+            ${{ env.RELEASE_NOTES }}

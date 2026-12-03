@@ -133,3 +133,109 @@ function checkOpenVSXPublication() {
     echo "An error has occured while publishing package ${EXTENSION_FQDN} to Open VSX: version $EXTENSION_VERSION not found"
     exit 8
 }
+
+# Prints the git refs whose changes make the change log, newest first: the tag of
+# the version being released (or HEAD when that tag does not exist yet, as on the ci
+# branch), then every earlier tag of the extension.
+function _changelogRefs() {
+    local current_tag tag started=0
+    current_tag="${EXTENSION_SHORT}_v${EXTENSION_VERSION}"
+    if [ -z "$(git -C "$GIT_ROOT_PATH" tag -l "$current_tag")" ]; then
+        echo "HEAD"
+        started=1
+    fi
+    while read -r tag; do
+        if [ "$tag" == "$current_tag" ]; then
+            started=1
+        fi
+        if [ "$started" -eq 1 ]; then
+            echo "$tag"
+        fi
+    done < <(git -C "$GIT_ROOT_PATH" tag -l "${EXTENSION_SHORT}_v*" --sort=-v:refname)
+}
+
+# Prints the changes between two refs ($2 empty: since the beginning) as Markdown
+# lists, from the commits whose component lists the extension, e.g. "feat(fo): ..."
+# or "fix(ci,fo): ...". Other types (test, specs...) are left out: not user-facing.
+function _changelogBody() {
+    local ref="$1" previous="$2" range repo_url
+    range="$ref"
+    if [ -n "$previous" ]; then
+        range="${previous}..${ref}"
+    fi
+    repo_url="$(jq -r '.repository.url // empty' "${GIT_ROOT_PATH}/${EXTENSION_SHORT}/package.json")"
+    repo_url="${repo_url%.git}"
+    git -C "$GIT_ROOT_PATH" log --no-merges --format='%H%x09%s' "$range" | awk -F '\t' -v component="$EXTENSION_SHORT" -v url="$repo_url" '
+        {
+            if (match($2, /^[a-z]*\([^)]*\): */) == 0) next
+            head = substr($2, 1, RLENGTH)
+            subject = substr($2, RLENGTH + 1)
+            type = head
+            sub(/\(.*/, "", type)
+            components = head
+            sub(/^[^(]*\(/, "", components)
+            sub(/\).*/, "", components)
+            n = split(components, list, ",")
+            found = 0
+            for (i = 1; i <= n; i++) if (list[i] == component) found = 1
+            if (!found || subject == "") next
+            line = "- " toupper(substr(subject, 1, 1)) substr(subject, 2)
+            if (url != "") line = line " ([" substr($1, 1, 7) "](" url "/commit/" $1 "))"
+            if (type == "feat") feat = feat line "\n"
+            else if (type == "fix" || type == "") fix = fix line "\n"
+            else if (type == "docs") docs = docs line "\n"
+        }
+        END {
+            if (feat != "") printf "### Features\n\n%s\n", feat
+            if (fix != "") printf "### Fixes\n\n%s\n", fix
+            if (docs != "") printf "### Documentation\n\n%s\n", docs
+        }'
+}
+
+# Writes the extension's CHANGELOG.md, packaged in the vsix: the VS Code Marketplace
+# shows it in its Changelog tab, Open VSX in its Changes tab.
+function changelog() {
+    local refs i ref previous version date body
+    mapfile -t refs < <(_changelogRefs)
+    {
+        echo "# Change Log"
+        echo
+        echo "All notable changes to $(jq -r '.displayName // .name' "${GIT_ROOT_PATH}/${EXTENSION_SHORT}/package.json"), generated from the git history."
+        for i in "${!refs[@]}"; do
+            ref="${refs[$i]}"
+            previous="${refs[$((i + 1))]:-}"
+            if [ "$ref" == "HEAD" ]; then
+                version="$EXTENSION_VERSION"
+                date="$(date +%Y-%m-%d)"
+            else
+                version="${ref#"${EXTENSION_SHORT}"_v}"
+                date="$(git -C "$GIT_ROOT_PATH" log -1 --format=%cs "$ref")"
+            fi
+            body="$(_changelogBody "$ref" "$previous")"
+            echo
+            echo "## ${version} (${date})"
+            echo
+            echo "${body:-No user-facing changes.}"
+        done
+    } >"${GIT_ROOT_PATH}/${EXTENSION_SHORT}/CHANGELOG.md"
+    echo "Change log written to ${GIT_ROOT_PATH}/${EXTENSION_SHORT}/CHANGELOG.md"
+    cat "${GIT_ROOT_PATH}/${EXTENSION_SHORT}/CHANGELOG.md"
+}
+
+# Exports RELEASE_NOTES, the changes of the version being released, for the GitHub release.
+function releaseNotes() {
+    local refs notes delimiter
+    mapfile -t refs < <(_changelogRefs)
+    notes="$(_changelogBody "${refs[0]}" "${refs[1]:-}")"
+    notes="${notes:-No user-facing changes.}"
+    if [ -n "$GITHUB_ENV" ]; then
+        delimiter="RELEASE_NOTES_$(date +%s%N)"
+        {
+            echo "RELEASE_NOTES<<${delimiter}"
+            echo "$notes"
+            echo "$delimiter"
+        } >>"$GITHUB_ENV"
+    fi
+    export RELEASE_NOTES="$notes"
+    echo "$RELEASE_NOTES"
+}
