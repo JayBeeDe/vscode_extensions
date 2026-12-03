@@ -19,8 +19,11 @@
 
 - **One extension, eight viewers.** Double-click a `.docx`, a `.xlsx`, a `.pptx`, a `.pdf`, an `.epub`, a `.parquet` or an `.xmind` file in the Explorer and it opens in a tab, next to your code.
 - **Edit, not only view.** Write Markdown in a WYSIWYG editor, change Word documents, spreadsheets, CSV files, Parquet tables and mind maps, and save them back in their own format.
-- **At home in VS Code.** Every viewer follows your light or dark theme and your display language, opens files from a git diff read-only, and works in [vscode.dev](https://vscode.dev) too.
-- **Free, for real.** foss-office is released under the [GPL-3.0](LICENSE) and built on open source libraries ([credits](#credits)). It will never ask you for money: if it helps you, a star, a bug report, a translation or a pull request is the best thanks.
+- **Standalone and offline.** Every library ships inside the extension: no Office, no Python, no command-line tool to install, nothing to download, and every viewer works without a network connection. Only the Markdown export to PDF (and the math and diagrams of the DOCX export) uses the Chromium already on your machine.
+- **Markdown as you write it.** The WYSIWYG editor saves Markdown that passes [markdownlint](https://github.com/DavidAnson/markdownlint), keeps Obsidian tags, callouts and emoji shortcodes as written, exports to PDF, DOCX and HTML, and shows any folder as a page with **Browse Folder** ([Quick start](#quick-start)).
+- **At home in VS Code.** Every viewer follows your light or dark theme and your display language, opens files from a git diff read-only, lists its headings and pages in the Explorer's **File Outlines** and **Navigation** sections, and works in [vscode.dev](https://vscode.dev) too.
+- **Private.** No telemetry, no analytics, no account: your documents stay on your machine. The few optional extras that use the internet when it is there (open equivalents of Office fonts, YouTube thumbnails, remote images) are listed, with how to avoid each, in [Privacy and internet access](#privacy-and-internet-access).
+- **Free, for real.** foss-office is released under the [GPL-3.0](LICENSE), which keeps it and its forks open, and built on open source libraries ([credits](#credits)). It will never ask you for money: if it helps you, a star, a bug report, a translation or a pull request is the best thanks.
 
 ## Screenshots
 

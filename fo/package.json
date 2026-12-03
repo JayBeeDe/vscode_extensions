@@ -2,7 +2,7 @@
 	"name": "foss-office",
 	"publisher": "JayBeeDe",
 	"displayName": "foss-office: Word, Excel, PowerPoint, PDF, eBook, XMind & Markdown Editor",
-	"description": "Open, view and edit Word (.docx), Excel (.xlsx), CSV, PowerPoint (.pptx), PDF, ePub, Parquet, XMind and Markdown files in VS Code. Free and open source.",
+	"description": "Open, view and edit Word (.docx), Excel (.xlsx), CSV, PowerPoint (.pptx), PDF, ePub, Parquet, XMind and Markdown files in VS Code. Standalone, works offline, no telemetry. Free and open source.",
 	"license": "GPL-3.0-or-later",
 	"icon": "icon.png",
 	"galleryBanner": {
@@ -36,7 +36,14 @@
 		"viewer",
 		"editor",
 		"reader",
-		"foss"
+		"foss",
+		"open-source",
+		"offline",
+		"privacy",
+		"no-telemetry",
+		"obsidian",
+		"markdownlint",
+		"ods"
 	],
 	"homepage": "https://github.com/JayBeeDe/vscode_extensions/tree/main/fo#readme",
 	"bugs": {
