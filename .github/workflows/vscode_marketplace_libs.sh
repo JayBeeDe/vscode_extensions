@@ -91,7 +91,7 @@ function publishVscodeMarketplace() {
 }
 
 function checkVscodeMarketplacePublication() {
-    TTL=10
+    TTL=20
     INTERVAL=90
     while [ $TTL -gt 0 ]; do
         if vsce show "$EXTENSION_FQDN" --json | jq -r '.versions[].version // empty' | grep -q -P "^${EXTENSION_VERSION}$"; then
@@ -102,7 +102,7 @@ function checkVscodeMarketplacePublication() {
         sleep $INTERVAL
         TTL=$((TTL - 1))
     done
-    echo "An error has occured while publishing package ${EXTENSION_FQDN}: version $EXTENSION_VERSION not found after $TTL attempts with an interval of ${INTERVAL}s"
+    echo "An error has occurred while publishing package ${EXTENSION_FQDN}: version $EXTENSION_VERSION not found"
     exit 6
 }
 
@@ -130,7 +130,7 @@ function checkOpenVSXPublication() {
         sleep $INTERVAL
         TTL=$((TTL - 1))
     done
-    echo "An error has occured while publishing package ${EXTENSION_FQDN} to Open VSX: version $EXTENSION_VERSION not found"
+    echo "An error has occurred while publishing package ${EXTENSION_FQDN} to Open VSX: version $EXTENSION_VERSION not found"
     exit 8
 }
 

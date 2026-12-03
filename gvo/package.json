@@ -54,6 +54,7 @@
     "file.class.js",
     "icon.png",
     "images",
+    "CHANGELOG.md",
     "LICENSE",
     "node_modules",
     "README.md"
