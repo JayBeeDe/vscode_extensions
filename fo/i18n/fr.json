@@ -90,6 +90,13 @@
     "outline": {
       "none": "L'éditeur actif n'a pas de plan.",
       "empty": "Aucun titre dans ce fichier."
+    },
+    "navigation": {
+      "none": "L'éditeur actif n'a ni pages, ni feuilles, ni diapositives.",
+      "page": "Page {number}",
+      "sheet": "Feuille {number}",
+      "slide": "Diapositive {number}",
+      "rows": "lignes {from}-{to}"
     }
   },
   "viewer": {

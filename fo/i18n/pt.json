@@ -90,6 +90,13 @@
     "outline": {
       "none": "O editor ativo não tem estrutura de tópicos.",
       "empty": "Nenhum título neste arquivo."
+    },
+    "navigation": {
+      "none": "O editor ativo não tem páginas, folhas nem slides.",
+      "page": "Página {number}",
+      "sheet": "Folha {number}",
+      "slide": "Slide {number}",
+      "rows": "linhas {from}-{to}"
     }
   },
   "viewer": {

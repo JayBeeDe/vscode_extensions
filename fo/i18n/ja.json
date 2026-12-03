@@ -88,6 +88,13 @@
     "outline": {
       "none": "アクティブなエディターにはアウトラインがありません。",
       "empty": "このファイルには見出しがありません。"
+    },
+    "navigation": {
+      "none": "アクティブなエディターにはページ、シート、スライドがありません。",
+      "page": "{number} ページ",
+      "sheet": "シート {number}",
+      "slide": "スライド {number}",
+      "rows": "{from}-{to} 行"
     }
   },
   "viewer": {

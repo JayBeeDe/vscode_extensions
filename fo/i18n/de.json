@@ -89,6 +89,13 @@
     "outline": {
       "none": "Der aktive Editor hat keine Gliederung.",
       "empty": "Keine Überschriften in dieser Datei."
+    },
+    "navigation": {
+      "none": "Der aktive Editor hat keine Seiten, Blätter oder Folien.",
+      "page": "Seite {number}",
+      "sheet": "Blatt {number}",
+      "slide": "Folie {number}",
+      "rows": "Zeilen {from}-{to}"
     }
   },
   "viewer": {

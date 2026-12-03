@@ -64,6 +64,26 @@
     });
   }
 
+  /**
+   * The "Navigation" section of VS Code's Explorer (src/provider/navigationView.ts): the pages, sent
+   * once each document is loaded, then the current one whenever it changes; a click on one there
+   * goes to it. A page's index counts from 0.
+   */
+  function setupNavigation() {
+    const app = PDFViewerApplication;
+    app.eventBus.on('documentloaded', () => {
+      const count = app.pagesCount;
+      handler.emit('navigation', count > 0 ? { kind: 'page', count, current: Math.max(0, app.page - 1) } : undefined);
+    });
+    app.eventBus.on('pagechanging', ({ pageNumber }) => {
+      handler.emit('navigationCurrent', pageNumber - 1);
+    });
+    handler.on('navigationReveal', (index) => {
+      const pageNumber = Number(index) + 1;
+      if (pageNumber >= 1 && pageNumber <= app.pagesCount) app.page = pageNumber;
+    });
+  }
+
   // foss-office.pdf.tool: 'hand' (1) scrolls by dragging the pages, 'selection' (0) selects text
   /**
    * The "File Outlines" section of VS Code's Explorer (src/provider/outlineView.ts): the PDF's outline
@@ -565,6 +585,7 @@
       setupSidebar();
       setupFindBar();
       setupOutline();
+      setupNavigation();
       // foss-office.pdf.zoom: the zoom every PDF opens with (rather than the one it was last
       // viewed with), and the one Ctrl/Cmd+0 goes back to
       PDFViewerApplicationOptions.set('defaultZoomValue', window.officePdfZoom || 'page-width');

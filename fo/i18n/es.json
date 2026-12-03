@@ -90,6 +90,13 @@
     "outline": {
       "none": "El editor activo no tiene esquema.",
       "empty": "No hay encabezados en este archivo."
+    },
+    "navigation": {
+      "none": "El editor activo no tiene páginas, hojas ni diapositivas.",
+      "page": "Página {number}",
+      "sheet": "Hoja {number}",
+      "slide": "Diapositiva {number}",
+      "rows": "filas {from}-{to}"
     }
   },
   "viewer": {

@@ -336,6 +336,17 @@ function ExcelViewer() {
                     handler.emit('change');
                 }
             });
+            // the "Navigation" section of VS Code's Explorer (src/provider/navigationView.ts): the
+            // sheets, sent again when one is added, removed, renamed or moved, the current one marked;
+            // a click on one there shows it
+            const sendSheets = () => {
+                const names = spreadSheet.getSheetNames();
+                handler.emit('navigation', { kind: 'sheet', count: names.length, names, current: spreadSheet.getActiveSheetIndex() });
+            };
+            spreadSheet.onSheetListChange(sendSheets);
+            spreadSheet.onSheetChange((index) => handler.emit('navigationCurrent', index));
+            handler.on('navigationReveal', (index: number) => spreadSheetRef.current?.activateSheet(Number(index)));
+            sendSheets();
             initialFormattingRef.current = buildFormattingSnapshot(spreadSheet.getData());
         };
 

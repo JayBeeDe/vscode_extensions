@@ -92,6 +92,13 @@
     "outline": {
       "none": "The active editor has no outline.",
       "empty": "No headings in this file."
+    },
+    "navigation": {
+      "none": "The active editor has no pages, sheets or slides.",
+      "page": "Page {number}",
+      "sheet": "Sheet {number}",
+      "slide": "Slide {number}",
+      "rows": "rows {from}-{to}"
     }
   },
   "viewer": {

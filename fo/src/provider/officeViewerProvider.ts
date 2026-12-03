@@ -12,6 +12,7 @@ import { bindEpubSettings } from './epubSettings';
 import { bindPresentationSettings } from './presentationSettings';
 import { bindParquetSchema } from './parquetSchemaView';
 import { bindOutline } from './outlineView';
+import { bindNavigation } from './navigationView';
 import { bindPdfSidebar, getPdfScrolling, getPdfSidebar, getPdfSpread, getPdfTool, getPdfZoom } from './pdfSettings';
 import { bindDocumentTheme, bindEpubTheme, bindPdfTheme, bindTheme, getPdfTheme, getTheme } from '@/common/theme';
 import { trackDocumentLoading, withLoadingOverlay } from '@/common/loadingStatus';
@@ -73,6 +74,7 @@ export class OfficeViewerProvider implements vscode.CustomEditorProvider<OfficeD
 		const suffix = getFileSuffix(uri.fsPath);
 		handleCommonEvent(document, handler);
 		bindTheme(handler);
+		bindNavigation(handler, uri);
 		switch (suffix) {
 			case '.xlsx':
 			case '.xlsm':

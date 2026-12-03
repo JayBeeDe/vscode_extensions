@@ -266,6 +266,35 @@ function ParquetViewer() {
         } : undefined);
     }, [fileInfo]);
 
+    // the pages show in the "Navigation" section of VS Code's Explorer (navigationView.ts), the
+    // current one marked; a click on one there goes to it
+    const pageRef = useRef(page);
+    const totalPagesRef = useRef(totalPages);
+    useEffect(() => {
+        pageRef.current = page;
+        totalPagesRef.current = totalPages;
+    }, [page, totalPages]);
+    useEffect(() => {
+        handler.emit('navigation', fileInfo ? {
+            kind: 'page',
+            count: totalPages,
+            current: pageRef.current,
+            rows: { pageSize: PAGE_SIZE, total: fileInfo.rowCount },
+        } : undefined);
+    }, [fileInfo, totalPages]);
+    useEffect(() => {
+        handler.emit('navigationCurrent', page);
+    }, [page]);
+    useEffect(() => {
+        handler.on('navigationReveal', (index: number) => {
+            const next = Math.min(totalPagesRef.current - 1, Math.max(0, Number(index)));
+            if (Number.isNaN(next) || next === pageRef.current) return;
+            cancelEdit();
+            setPageDraft(null);
+            setPage(next);
+        });
+    }, [cancelEdit]);
+
     useEffect(() => {
         // Ctrl+S goes through VS Code, which asks for the content
         onSaveRequest((backup) => handleSave(backup));

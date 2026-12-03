@@ -2,10 +2,10 @@
 // each sample file opened in a VS Code of its own (a throwaway profile per theme), the viewer
 // waited for, the steps played, then captured with VS Code's side bar: the viewer at 1280x760, the
 // side bar 300 px wide on its left. The side bar shows the Explorer's file tree, the file alone in
-// its folder (its other files excluded), then, for a viewer with an outline (`outline`), the
-// extension's "File Outlines" section under it, or for the Parquet viewer (`schema`) its "Schema"
-// section, taking the rest of the height. Every other section is hidden, VS Code's own Outline
-// always: two outlines would show otherwise.
+// its folder (its other files excluded), then under it the extension's sections the job asks for,
+// sharing the rest of the height, in the Explorer's order: "File Outlines" (`outline`), "Navigation"
+// (`navigation`) and the Parquet viewer's "Schema" (`schema`). Every other section is hidden, VS
+// Code's own Outline always: two outlines would show otherwise.
 //
 //   npm run screenshots [-- <name|name-profile>…] [--update] [--threshold <percent>]
 //   npm run screenshots -- --show <name-profile>
@@ -23,7 +23,7 @@
 // `settings` (VS Code settings added to the profile's, such as a viewer's own outline closed:
 // the Explorer's File Outlines section shows it), `ready` (a selector to wait for in the viewer), `outline` (the viewer fills the Explorer's
 // "File Outlines" section: shown, and waited for until it lists headings), `schema` (the same for the
-// Parquet viewer's "Schema" section), `ignore` (areas [x, y, width,
+// Parquet viewer's "Schema" section, and `navigation` for the "Navigation" section), `ignore` (areas [x, y, width,
 // height] of the viewer left out of the comparison), `keepLayout` (side bar and panel left as they
 // are, the file's folder shown whole) and `clip` +
 // `box` (a part of the workbench instead of the viewer, with a yellow box around the elements),
@@ -52,7 +52,7 @@ const VIEWS = {
     builtinOutline: 'outline',
     timeline: 'timeline',
     outline: 'foss-office.outline',
-    parquetSchema: 'foss-office.parquetSchema',
+    navigation: 'foss-office.navigation',
 };
 // a key per section, bound in the profile to `<view id>.removeView` (hides it, by id)
 const HIDE_KEYS = Object.fromEntries(Object.keys(VIEWS).map((name, i) => [name, `F${i + 1}`]));
@@ -247,8 +247,13 @@ async function capture(job) {
 
     const file = path.join(FO, job.file);
     const withSidebar = !job.keepLayout && !job.clip;
-    // the section shown under the file tree, filled by the viewer
-    const section = job.outline ? 'File Outlines' : job.schema ? 'Schema' : null;
+    // the sections shown under the file tree, filled by the viewer, in the Explorer's order
+    const shownSections = [
+        ...(job.outline ? ['File Outlines'] : []),
+        ...(job.navigation ? ['Navigation'] : []),
+        ...(job.schema ? ['Schema'] : []),
+    ];
+    const hasSections = shownSections.length > 0;
     const profile = prepareProfile(job.profile, { ...(withSidebar && !job.folder ? { 'files.exclude': aloneInFolder(file) } : {}), ...job.settings });
     const extensionsDir = path.join(WORK, 'extensions');
     fs.mkdirSync(extensionsDir, { recursive: true });
@@ -404,9 +409,12 @@ async function capture(job) {
         }
         if (withSidebar) {
             if (!await partBox('.part.sidebar')) throw new Error('no side bar');
-            // the sections other than the file tree and the extension's Outline hidden (by id, with
-            // the profile's keybindings), from a section's header: the keys go to VS Code
-            const hidden = ['builtinOutline', 'timeline', ...(job.schema ? [] : ['parquetSchema']), ...(job.outline ? [] : ['outline'])];
+            // the sections other than the file tree and the job's own hidden (by id, with the
+            // profile's keybindings), from a section's header: the keys go to VS Code
+            // not the Parquet schema: its section only exists while a Parquet file is in front (its
+            // `when` in package.json), and hiding it otherwise fails with "command not found"
+            const hidden = ['builtinOutline', 'timeline', ...(job.navigation ? [] : ['navigation']),
+                ...(job.outline ? [] : ['outline'])];
             await page.evaluate(() => document.querySelector('.part.sidebar .pane-header')?.focus());
             for (const view of hidden) {
                 await page.keyboard.down('Control'); await page.keyboard.down('Alt'); await page.keyboard.down('Shift');
@@ -415,7 +423,8 @@ async function capture(job) {
                 await sleep(400);
             }
             const sections = await page.evaluate(() => [...document.querySelectorAll('.part.sidebar .pane-header .title')].map((t) => t.textContent.trim()));
-            if (sections.length !== (section ? 2 : 1) || (section && sections[1].toLowerCase() !== section.toLowerCase())) {
+            if (sections.length !== shownSections.length + 1
+                || shownSections.some((title, i) => sections[i + 1].toLowerCase() !== title.toLowerCase())) {
                 throw new Error(`the side bar shows ${sections.join(', ')}`);
             }
             await sizeSidebar();
@@ -454,8 +463,8 @@ async function capture(job) {
             const width = Math.round((await partBox('.part.sidebar')).width);
             if (width !== SIDEBAR_WIDTH) throw new Error(`the side bar is ${width} px wide, not ${SIDEBAR_WIDTH}`);
         }
-        if (withSidebar && section) {
-            // the file tree as small as its rows allow without a scrollbar, the section under it
+        if (withSidebar && hasSections) {
+            // the file tree as small as its rows allow without a scrollbar, the sections under it
             // taking the rest: the sash between them dragged up
             const target = await page.evaluate(() => {
                 const pane = document.querySelector('.part.sidebar .pane');
@@ -482,18 +491,42 @@ async function capture(job) {
         await runCommand('Developer: Reload Webviews');
         await waitLoaded();
         trace('loaded again');
-        if (withSidebar && section) {
-            // the section filled by the viewer: an outline's sample must have headings
-            let rows = 0;
-            for (let i = 0; i < 40 && !rows; i++) {
-                rows = await page.evaluate(() => {
-                    const panes = [...document.querySelectorAll('.part.sidebar .pane')];
-                    return panes.length === 2 ? panes[1].querySelectorAll('.monaco-list-row').length : 0;
-                });
-                if (!rows) await sleep(500);
+        if (withSidebar && hasSections) {
+            // each section filled by the viewer: an outline's sample must have headings
+            const countRows = () => page.evaluate((count) => {
+                const panes = [...document.querySelectorAll('.part.sidebar .pane')];
+                return panes.length === count + 1 ? panes.slice(1).map((p) => p.querySelectorAll('.monaco-list-row').length) : [];
+            }, shownSections.length);
+            let rows = [];
+            for (let i = 0; i < 40 && !(rows.length && rows.every(Boolean)); i++) {
+                rows = await countRows();
+                if (!(rows.length && rows.every(Boolean))) await sleep(500);
             }
-            if (!rows) throw new Error(`the ${section} section is empty${job.outline ? ': the sample needs headings' : ''}`);
-            trace(`${section}: ${rows} rows shown`);
+            shownSections.forEach((title, i) => {
+                if (!rows[i]) throw new Error(`the ${title} section is empty${title === 'File Outlines' ? ': the sample needs headings' : ''}`);
+                trace(`${title}: ${rows[i]} rows shown`);
+            });
+            // each section but the last as small as its rows allow, when they don't fill its share
+            // of the height: the last one (the Parquet schema under its pages) gets the rest
+            for (let i = 1; i < shownSections.length; i++) {
+                const target = await page.evaluate((index) => {
+                    const pane = document.querySelectorAll('.part.sidebar .pane')[index];
+                    const body = pane.querySelector('.pane-body')?.getBoundingClientRect();
+                    const content = pane.querySelector('.monaco-list-rows')?.getBoundingClientRect();
+                    if (!body || !content || content.height + 4 >= body.height) return null;
+                    const sash = [...document.querySelectorAll('.part.sidebar .monaco-sash.horizontal')].map((b) => b.getBoundingClientRect())
+                        .filter((b) => b.width > 0).sort((a, b) => Math.abs(a.y - body.bottom) - Math.abs(b.y - body.bottom))[0];
+                    return sash && Math.abs(sash.y - body.bottom) < 10
+                        ? { from: { x: sash.x + sash.width / 2, y: sash.y + sash.height / 2 }, toY: sash.y + sash.height / 2 - (body.height - content.height) + 2 }
+                        : null;
+                }, i);
+                if (target) await drag(target.from, { x: target.from.x, y: target.toY });
+            }
+            // a sash dragged too far collapses the section above it: opened again, or no screenshot
+            await page.evaluate(() => document.querySelectorAll('.part.sidebar .pane-header[aria-expanded="false"]').forEach((h) => h.click()));
+            await sleep(500);
+            const collapsed = await page.evaluate(() => [...document.querySelectorAll('.part.sidebar .pane-header[aria-expanded="false"] .title')].map((t) => t.textContent.trim()));
+            if (collapsed.length) throw new Error(`side bar sections collapsed: ${collapsed.join(', ')}`);
         }
         const dpr = await page.evaluate(() => window.devicePixelRatio);
         if (dpr !== 1) throw new Error(`devicePixelRatio ${dpr}: the screenshots are taken at 1`);

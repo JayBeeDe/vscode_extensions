@@ -410,6 +410,31 @@ export default function XmindViewer() {
         });
     }, [dark]);
 
+    // the "Navigation" section of VS Code's Explorer (src/provider/navigationView.ts): the sheets,
+    // sent again when their titles change, the current one marked; a click on one there shows it
+    const sheetTitles = JSON.stringify(sheets.map(sheet => sheet.title));
+    useEffect(() => {
+        const titles: string[] = JSON.parse(sheetTitles);
+        handler.emit('navigation', titles.length ? {
+            kind: 'sheet',
+            count: titles.length,
+            names: titles,
+            current: Math.max(0, sheetsRef.current.findIndex(sheet => sheet.id === selectedIdRef.current)),
+        } : undefined);
+    }, [sheetTitles]);
+    useEffect(() => {
+        const index = sheets.findIndex(sheet => sheet.id === selectedId);
+        if (index >= 0) handler.emit('navigationCurrent', index);
+    }, [selectedId]); // eslint-disable-line react-hooks/exhaustive-deps -- only when another sheet is chosen
+    useEffect(() => {
+        handler.on('navigationReveal', (index: number) => {
+            const sheet = sheetsRef.current[Number(index)];
+            if (!sheet || sheet.id === selectedIdRef.current) return;
+            syncCurrentSheet();
+            setSelectedId(sheet.id);
+        });
+    }, [syncCurrentSheet]);
+
     const showTabs = sheets.length > 1;
 
     // the chosen sheet's tab in view when the bar scrolls

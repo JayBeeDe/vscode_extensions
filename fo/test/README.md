@@ -29,6 +29,23 @@ on one scrolling the viewer to it:
 Any other file, `presentation/Sample.pptx` or a text file, shows "The active editor has no outline." VS Code's
 own Outline section stays empty for all of them.
 
+## Navigation section
+
+The Explorer's **Navigation** section lists the pages, sheets or slides of these samples, the current one
+marked with a dot and selected; a click on one goes to it, and moving in the viewer moves the dot:
+
+| File | What to check |
+| ---- | ------------- |
+| `pdf/Document.pdf` | Page 1 to Page 4; scrolling the PDF moves the dot. |
+| `document/Sample.docx` | Page 1 to Page 4; scrolling the document moves the dot, a page added by typing shows a moment later. |
+| `ebook/Sample.epub` | Page 1 to Page 7, the "x / 7" of the bottom bar; the arrows and the mouse wheel move the dot. |
+| `parquet/Sample.parquet` | Page 1 to Page 10, each with its rows ("rows 1-50"); the top bar's `<` `>` and page field move the dot. |
+| `spreadsheet/Sample.xlsx` | The sheets Data, Styles, Large and Empty; a sheet added, renamed, moved or deleted in the bottom bar shows at once. |
+| `xmind/Sample.xmind` | The sheets Formats and Second sheet, in step with the tabs under the map. |
+| `presentation/Sample.pptx` | Slide 1 to Slide 7, also with `foss-office.presentation.sidebar` set to `false`, the slide list gone. |
+
+`markdown/Showcase.md`, or a text file, shows "The active editor has no pages, sheets or slides."
+
 ## Regenerating
 
 ```sh

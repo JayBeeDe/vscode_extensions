@@ -129,6 +129,53 @@ export default function Word() {
         outlineTimerRef.current = setTimeout(readOutline, OUTLINE_DELAY_MS);
     }, [readOutline]);
 
+    // the "Navigation" section of VS Code's Explorer (src/provider/navigationView.ts): the pages, as
+    // the editor lays them out, sent once they are drawn and after each edit, the current one (the
+    // page at the middle of the view) after each scroll; a click on a page there goes to it
+    const sentPagesRef = useRef<{ count: number; current: number } | null>(null);
+    const pagesTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+    const readPages = useCallback(() => {
+        clearTimeout(pagesTimerRef.current);
+        const count = editorRef.current?.getEditorRef()?.getLayout()?.pages.length ?? 0;
+        const container = document.querySelector<HTMLElement>(".docx-editor__scroll-container");
+        if (!count || !container) return;
+        const middle = container.getBoundingClientRect().top + container.clientHeight / 2;
+        let current = 0;
+        container.querySelectorAll<HTMLElement>(".layout-page").forEach((page, index) => {
+            if (page.getBoundingClientRect().top <= middle) {
+                const number = Number(page.dataset.pageNumber);
+                current = Number.isInteger(number) && number > 0 ? number - 1 : index;
+            }
+        });
+        current = Math.min(current, count - 1);
+        const sent = sentPagesRef.current;
+        if (sent?.count === count) {
+            if (sent.current !== current) handler.emit("navigationCurrent", current);
+        } else {
+            handler.emit("navigation", { kind: "page", count, current });
+        }
+        sentPagesRef.current = { count, current };
+    }, []);
+    const schedulePages = useCallback((delay: number) => {
+        clearTimeout(pagesTimerRef.current);
+        pagesTimerRef.current = setTimeout(readPages, delay);
+    }, [readPages]);
+
+    useEffect(() => {
+        // the scroll container is drawn with each document: its scrolls are caught on the way down
+        const onScroll = (event: Event) => {
+            if ((event.target as Element | null)?.classList?.contains("docx-editor__scroll-container")) schedulePages(100);
+        };
+        document.addEventListener("scroll", onScroll, { capture: true, passive: true });
+        handler.on("navigationReveal", (index: number) => {
+            editorRef.current?.scrollToPage(Number(index) + 1);
+        });
+        return () => {
+            document.removeEventListener("scroll", onScroll, { capture: true });
+            clearTimeout(pagesTimerRef.current);
+        };
+    }, [schedulePages]);
+
     useEffect(() => {
         handler.on("outlineReveal", (id: string) => {
             const heading = headingsRef.current[Number(id)];
@@ -161,6 +208,8 @@ export default function Word() {
             if (generation !== loadGenerationRef.current) return;
             setError(e instanceof Error ? e.message : $t("document.failedLoad"));
             sendOutline([]);
+            sentPagesRef.current = null;
+            handler.emit("navigation", undefined);
         } finally {
             if (generation === loadGenerationRef.current) {
                 setLoading(false);
@@ -228,11 +277,16 @@ export default function Word() {
                                 handler.emit("change");
                             }
                             scheduleOutline();
+                            schedulePages(OUTLINE_DELAY_MS);
                         }}
                         onSave={emitSave}
                         onRenderedDomContextReady={() => {
                             setRendering(false);
                             readOutline();
+                            sentPagesRef.current = null;
+                            readPages();
+                            // the last pages can be laid out a moment later
+                            schedulePages(1000);
                         }}
                         onError={() => setRendering(false)}
                     />

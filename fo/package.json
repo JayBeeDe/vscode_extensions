@@ -331,6 +331,12 @@
 					"visibility": "visible"
 				},
 				{
+					"id": "foss-office.navigation",
+					"name": "Navigation",
+					"icon": "$(list-ordered)",
+					"visibility": "visible"
+				},
+				{
 					"id": "foss-office.parquetSchema",
 					"name": "Schema",
 					"icon": "$(symbol-structure)",

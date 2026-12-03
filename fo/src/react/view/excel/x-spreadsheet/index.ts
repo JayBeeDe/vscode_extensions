@@ -233,6 +233,7 @@ export class Spreadsheet {
     private data: DataProxy;
     private sheet: Sheet;
     private sheetChangeListeners: ((index: number) => void)[] = [];
+    private sheetListListeners: (() => void)[] = [];
 
     constructor(selectors: string | HTMLElement, options: Options = {}) {
         let targetEl = selectors;
@@ -268,6 +269,7 @@ export class Spreadsheet {
                 if (name !== value) this.bottombar?.setItemName(index, name);
                 if (this.dataProxies[index].name === name) return;
                 this.dataProxies[index].name = name;
+                this.notifySheetList();
                 this.sheet.trigger('change');
             },
             (from: number, to: number) => {
@@ -306,6 +308,7 @@ export class Spreadsheet {
             this.bottombar.addItem(n, active, this.options);
         }
         this.sheetIndex += 1;
+        this.notifySheetList();
         return d;
     }
 
@@ -315,6 +318,7 @@ export class Spreadsheet {
         const [oldIndex, nindex] = this.bottombar.deleteItem();
         if (oldIndex >= 0) {
             this.dataProxies.splice(oldIndex, 1);
+            this.notifySheetList();
             if (nindex >= 0) {
                 this.data = this.dataProxies[nindex];
                 this.sheet.resetData(this.dataProxies[nindex]);
@@ -358,6 +362,7 @@ export class Spreadsheet {
         const [sheet] = this.dataProxies.splice(from, 1);
         this.dataProxies.splice(to, 0, sheet);
         this.bottombar.moveItem(from, to);
+        this.notifySheetList();
         const active = this.getActiveSheetIndex();
         if (active === from || active === to) {
             for (const listener of this.sheetChangeListeners) {
@@ -389,6 +394,7 @@ export class Spreadsheet {
         const insertAt = sourceIndex + 1;
         this.dataProxies.splice(insertAt, 0, nd);
         this.bottombar.insertItem(insertAt, copyName, true, this.options);
+        this.notifySheetList();
 
         this.data = nd;
         this.sheet.resetData(nd);
@@ -542,6 +548,22 @@ export class Spreadsheet {
     onSheetChange(cb: (index: number) => void): this {
         this.sheetChangeListeners.push(cb);
         return this;
+    }
+
+    /** Called when a sheet is added, removed, renamed or moved (the active one may change too). */
+    onSheetListChange(cb: () => void): this {
+        this.sheetListListeners.push(cb);
+        return this;
+    }
+
+    private notifySheetList(): void {
+        for (const listener of this.sheetListListeners) {
+            listener();
+        }
+    }
+
+    getSheetNames(): string[] {
+        return this.dataProxies.map(it => it.name);
     }
 
     onOpenLink(cb: (payload: { link: string; tooltip?: string }) => void): this {

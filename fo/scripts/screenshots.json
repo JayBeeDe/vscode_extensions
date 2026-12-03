@@ -27,22 +27,22 @@
             "name": "folder", "file": "test/markdown", "folder": true, "profiles": ["light", "dark"], "ready": ".vditor-reset h1, .vditor-reset h2", "outline": true,
             "settings": { "foss-office.markdown.sidebar": "none" }
         },
-        { "name": "document", "file": "test/document/Sample.docx", "profiles": ["light", "dark"], "outline": true },
-        { "name": "spreadsheet", "file": "test/spreadsheet/Sample.xlsx", "profiles": ["light", "dark"] },
-        { "name": "parquet", "file": "test/parquet/Sample.parquet", "profiles": ["light", "dark"], "schema": true },
+        { "name": "document", "file": "test/document/Sample.docx", "profiles": ["light", "dark"], "outline": true, "navigation": true },
+        { "name": "spreadsheet", "file": "test/spreadsheet/Sample.xlsx", "profiles": ["light", "dark"], "navigation": true },
+        { "name": "parquet", "file": "test/parquet/Sample.parquet", "profiles": ["light", "dark"], "navigation": true, "schema": true },
         {
-            "name": "presentation", "file": "test/presentation/Sample.pptx", "profiles": ["light", "dark"],
+            "name": "presentation", "file": "test/presentation/Sample.pptx", "profiles": ["light", "dark"], "navigation": true,
             "steps": [{ "click": [110, 580], "wait": 1500 }],
             "ignore": [[0, 720, 220, 40]]
         },
         {
-            "name": "pdf", "file": "test/pdf/Document.pdf", "profiles": ["light", "dark"], "outline": true,
+            "name": "pdf", "file": "test/pdf/Document.pdf", "profiles": ["light", "dark"], "outline": true, "navigation": true,
             "settings": { "foss-office.pdf.sidebar": "none-outlines" }
         },
         {
-            "name": "ebook", "file": "test/ebook/Alice-in-Wonderland.epub", "profiles": ["light", "dark"], "outline": true
+            "name": "ebook", "file": "test/ebook/Alice-in-Wonderland.epub", "profiles": ["light", "dark"], "outline": true, "navigation": true
         },
-        { "name": "xmind", "file": "test/xmind/Sample.xmind", "profiles": ["light", "dark"] },
+        { "name": "xmind", "file": "test/xmind/Sample.xmind", "profiles": ["light", "dark"], "navigation": true },
         {
             "name": "export", "image": "screenshot-export.png", "file": "test/markdown/Showcase.md", "profiles": ["export"], "ready": ".vditor-reset h1, .vditor-reset h2",
             "keepLayout": true,

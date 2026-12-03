@@ -463,6 +463,21 @@ export default function PowerPoint() {
         handler.on('presentationSidebar', (value: unknown) => setSidebar(value !== false));
     }, []);
 
+    // the "Navigation" section of VS Code's Explorer (src/provider/navigationView.ts): the slides,
+    // the current one marked; a click on one there shows it. It lists them also with
+    // foss-office.presentation.sidebar off, when the viewer has no slide list of its own
+    useEffect(() => {
+        handler.emit('navigation', slideCount > 0
+            ? { kind: 'slide', count: slideCount, current: currentIndexRef.current }
+            : undefined);
+    }, [slideCount]);
+    useEffect(() => {
+        if (slideCount > 0) handler.emit('navigationCurrent', currentIndex);
+    }, [currentIndex, slideCount]);
+    useEffect(() => {
+        handler.on('navigationReveal', (index: number) => { void selectSlide(Number(index)); });
+    }, [selectSlide]);
+
     // turned on after the deck was loaded without it: draw the thumbnails now
     useEffect(() => {
         sidebarRef.current = sidebar;

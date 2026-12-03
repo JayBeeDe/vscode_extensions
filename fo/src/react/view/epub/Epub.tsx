@@ -467,6 +467,28 @@ export default function Epub() {
         }
     }, []);
 
+    // the "Navigation" section of VS Code's Explorer (src/provider/navigationView.ts): the book's
+    // locations (the "x / N" of the bottom bar), once counted, the current one marked; a click on one
+    // there goes to it
+    const sentLocationTotalRef = useRef(0);
+    useEffect(() => {
+        if (locationTotal <= 0) {
+            // another book loading, or none could be
+            if (sentLocationTotalRef.current) handler.emit('navigation', undefined);
+            sentLocationTotalRef.current = 0;
+            return;
+        }
+        if (sentLocationTotalRef.current !== locationTotal) {
+            sentLocationTotalRef.current = locationTotal;
+            handler.emit('navigation', { kind: 'page', count: locationTotal, current: Math.max(0, locationCurrent - 1) });
+        } else {
+            handler.emit('navigationCurrent', Math.max(0, locationCurrent - 1));
+        }
+    }, [locationCurrent, locationTotal]);
+    useEffect(() => {
+        handler.on('navigationReveal', (index: number) => goToLocation(Number(index)));
+    }, [goToLocation]);
+
     const commitLocationJump = useCallback(() => {
         const book = bookRef.current;
         const trimmed = locationDraft.trim();
