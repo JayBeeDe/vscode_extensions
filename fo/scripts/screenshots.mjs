@@ -8,10 +8,13 @@
 // always: two outlines would show otherwise.
 //
 //   npm run screenshots [-- <name|name-profile>…] [--update] [--threshold <percent>]
+//   npm run screenshots -- --show <name-profile>
 //
 // Without --update, the new images only go to fo/sandbox/screenshots/out/, each one compared with
 // the one in fo/images/. With --update, those differing from it (identical pixels below the
 // threshold, 99.95% by default, out of the areas the job ignores, such as a clock) replace it.
+// With --show, nothing is captured: the window is left as the screenshot would show it, for a
+// look before taking it, and the script ends when it is closed.
 //
 // screenshots.json: `profiles` (VS Code settings per theme, `extends` another, `cacdhc` loads the
 // repository's theme), and `screenshots`, each with its `name`, sample `file` (relative to fo/),
@@ -23,7 +26,9 @@
 // Parquet viewer's "Schema" section), `ignore` (areas [x, y, width,
 // height] of the viewer left out of the comparison), `keepLayout` (side bar and panel left as they
 // are, the file's folder shown whole) and `clip` +
-// `box` (a part of the workbench instead of the viewer, with a yellow box around the elements).
+// `box` (a part of the workbench instead of the viewer, with a yellow box around the elements),
+// `folder` (`file` is a folder: opened alone, shown whole in the file tree, and its page shown by
+// the Markdown editor's "Browse Folder").
 //
 // Needs Linux with an X server or XWayland, `code`, `xdotool` and `python3`. The VS Code windows
 // open on the desktop while it runs: leave the mouse and keyboard alone.
@@ -90,6 +95,7 @@ const BASE_SETTINGS = {
 // ---- arguments
 const argv = process.argv.slice(2);
 const update = argv.includes('--update');
+const show = argv.includes('--show');
 const thresholdAt = argv.indexOf('--threshold');
 const threshold = thresholdAt >= 0 ? Number(argv[thresholdAt + 1]) : 99.95;
 const wanted = argv.filter((a, i) => !a.startsWith('--') && !(thresholdAt >= 0 && i === thresholdAt + 1));
@@ -100,6 +106,10 @@ const jobs = config.screenshots.flatMap((shot) => shot.profiles.map((profile) =>
     profile,
     image: shot.image ?? `screenshot-${shot.name}-${profile}.png`,
 }))).filter((job) => !wanted.length || wanted.includes(job.name) || wanted.includes(`${job.name}-${job.profile}`));
+if (show && jobs.length !== 1) {
+    console.error(`--show takes one screenshot, as name-profile (e.g. folder-dark): ${jobs.length} match`);
+    process.exit(1);
+}
 if (!jobs.length) {
     console.error(`nothing matches ${wanted.join(' ')}: names are ${config.screenshots.map((s) => s.name).join(', ')} (or name-profile, e.g. markdown-dark)`);
     process.exit(1);
@@ -239,7 +249,7 @@ async function capture(job) {
     const withSidebar = !job.keepLayout && !job.clip;
     // the section shown under the file tree, filled by the viewer
     const section = job.outline ? 'File Outlines' : job.schema ? 'Schema' : null;
-    const profile = prepareProfile(job.profile, { ...(withSidebar ? { 'files.exclude': aloneInFolder(file) } : {}), ...job.settings });
+    const profile = prepareProfile(job.profile, { ...(withSidebar && !job.folder ? { 'files.exclude': aloneInFolder(file) } : {}), ...job.settings });
     const extensionsDir = path.join(WORK, 'extensions');
     fs.mkdirSync(extensionsDir, { recursive: true });
     const devPaths = [FO, ...(profile.cacdhc ? [prepareCacdhc(profile.settings['cacdhc.accentuationColor'])] : [])];
@@ -255,7 +265,7 @@ async function capture(job) {
     spawn('code', [
         ...codeArgs, '--new-window',
         // the file's folder opened: the Explorer's file tree, breadcrumbs showing the file name only
-        path.dirname(file), file,
+        ...(job.folder ? [file] : [path.dirname(file), file]),
     ], { detached: true, stdio: 'ignore' }).unref();
 
     trace('VS Code started');
@@ -285,6 +295,27 @@ async function capture(job) {
             if (clicked) { trace('welcome dialog closed'); await sleep(1000); }
         };
         for (let i = 0; i < 6; i++) { await dismissWelcome(); await sleep(500); }
+        /** a command run from the Command Palette, by its title */
+        const runCommand = async (title) => {
+            // (the focus in the viewer can keep F1: then the title bar is clicked first, for VS Code)
+            for (let i = 0; ; i++) {
+                if (i) {
+                    const bar = await page.evaluate(() => { const b = document.querySelector('.part.titlebar').getBoundingClientRect(); return { x: b.x + b.width * 0.3, y: b.y + b.height / 2 }; });
+                    await page.mouse.click(bar.x, bar.y);
+                    await sleep(300);
+                }
+                await page.keyboard.press('F1');
+                const opened = await page.waitForSelector('.quick-input-widget input', { visible: true, timeout: 4000 }).then(() => true, () => false);
+                if (opened) break;
+                if (i === 2) throw new Error('the command palette did not open');
+            }
+            await page.keyboard.type(title);
+            await sleep(800);
+            await page.keyboard.press('Enter');
+            await sleep(2000);
+        };
+        // a folder's page: the Markdown editor's Browse Folder, the folder being the workspace's
+        if (job.folder) await runCommand('Browse Folder');
         // the viewer; in a new profile, the file can open before the extension is ready (in the text
         // editor): then it's closed and opened again in the same window
         const viewerShown = () => page.waitForSelector('iframe.webview', { timeout: 20000 }).then(() => true, () => false);
@@ -294,7 +325,8 @@ async function capture(job) {
             await page.evaluate(() => document.querySelector('.part.editor')?.focus());
             await page.keyboard.down('Control'); await page.keyboard.press('w'); await page.keyboard.up('Control');
             await sleep(1000);
-            spawn('code', [...codeArgs, '--reuse-window', file], { detached: true, stdio: 'ignore' }).unref();
+            if (job.folder) await runCommand('Browse Folder');
+            else spawn('code', [...codeArgs, '--reuse-window', file], { detached: true, stdio: 'ignore' }).unref();
         }
         trace('viewer found, waiting for it to load');
 
@@ -447,22 +479,7 @@ async function capture(job) {
         // the viewer loaded again at that size (Developer: Reload Webviews): some fit their content
         // to the size they open at (the xMind editor's zoom)
         trace('reloading the viewer');
-        // (the focus in the viewer can keep F1: then the title bar is clicked first, for VS Code)
-        for (let i = 0; ; i++) {
-            if (i) {
-                const bar = await page.evaluate(() => { const b = document.querySelector('.part.titlebar').getBoundingClientRect(); return { x: b.x + b.width * 0.3, y: b.y + b.height / 2 }; });
-                await page.mouse.click(bar.x, bar.y);
-                await sleep(300);
-            }
-            await page.keyboard.press('F1');
-            const opened = await page.waitForSelector('.quick-input-widget input', { visible: true, timeout: 4000 }).then(() => true, () => false);
-            if (opened) break;
-            if (i === 2) throw new Error('the command palette did not open');
-        }
-        await page.keyboard.type('Developer: Reload Webviews');
-        await sleep(800);
-        await page.keyboard.press('Enter');
-        await sleep(2000);
+        await runCommand('Developer: Reload Webviews');
         await waitLoaded();
         trace('loaded again');
         if (withSidebar && section) {
@@ -510,6 +527,21 @@ async function capture(job) {
         await page.mouse.move(rect.x + rect.width + 50, rect.y + rect.height + 50);
         await sleep(500);
 
+        if (show) {
+            // the window as the screenshot would show it, until it is closed
+            console.log(`${job.name}-${job.profile}: shown as the screenshot would be; close the window when done`);
+            // closed: VS Code gone, its workbench page closed, or its window gone (VS Code can outlive it)
+            const windowOpen = () => !!execSync('xdotool search --name "Extension Development Host" || true').toString().trim();
+            let timer;
+            await new Promise((resolve) => {
+                if (!browser.connected) return resolve();
+                browser.once('disconnected', resolve);
+                page.once('close', resolve);
+                timer = setInterval(() => { if (!windowOpen()) resolve(); }, 1000);
+            });
+            clearInterval(timer);
+            return { shown: true };
+        }
         const output = path.join(OUT, job.image);
         let shift = { x: 0, y: 0 };
         fs.mkdirSync(OUT, { recursive: true });
@@ -568,10 +600,11 @@ for (const job of jobs) {
     const label = `${job.name}-${job.profile}`;
     try {
         // a second try when the first fails (a profile's very first start can miss opening the file)
-        const { output, current, same } = await capture(job).catch((e) => {
+        const { output, current, same, shown } = await capture(job).catch((e) => {
             console.log(`${label.padEnd(22)} failed once (${e.message}), trying again`);
             return capture(job);
         });
+        if (shown) continue;
         let action = 'kept';
         if (same === null || same < threshold) {
             action = update ? 'replaced' : 'differs';
@@ -586,5 +619,6 @@ for (const job of jobs) {
         killAll();
     }
 }
+if (show) process.exit(results.length ? 1 : 0);
 console.log(`\n${results.join('\n')}\n\nNew images in ${path.relative(process.cwd(), OUT) || '.'}${update ? '; those differing copied to images/' : '; --update copies those differing to images/'}`);
 process.exit(results.some((r) => r.includes('FAILED')) ? 1 : 0);

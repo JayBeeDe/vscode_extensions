@@ -6,7 +6,7 @@ A multi-file Markdown test set that mimics an Obsidian vault, for manual testing
 
 ```
 test/markdown/
-├── README.md           ← this file
+├── README.md           ← this file; the folder, browsed, is the README screenshot of the folder page
 ├── Home.md             ← start from this file
 ├── Callouts.md         ← callout tests
 ├── Showcase.md         ← tables, code, math, a Mermaid diagram (the README screenshot)

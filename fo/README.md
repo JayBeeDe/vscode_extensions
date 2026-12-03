@@ -24,78 +24,86 @@
 
 ## Screenshots
 
-Each viewer is shown twice: in a light theme, then in a dark high contrast theme with a custom accent color. Two themes are at work, and each can be light or dark on its own:
+Each viewer is shown twice, side by side: in a light theme on the left, in a dark high contrast theme with a custom accent color on the right. Two themes are at work, and each can be light or dark on its own:
 
 - **The interface theme**: toolbars, menus, sidebars and dialogs. It follows `foss-office.theme`: `auto` (the default) takes your VS Code color theme and its accent color.
 - **The page theme**: the content itself, for the viewers that show pages. It follows `foss-office.markdown.theme`, `foss-office.document.theme`, `foss-office.pdf.theme` and `foss-office.epub.theme`, each `auto` by default (the interface theme). The document and PDF viewers also have a toolbar button, and the eBook reader a "Themes" choice, to switch their pages between light and dark.
 
 So a dark interface can show white pages: in the dark screenshots, the document has black pages and the PDF white ones.
 
-Each screenshot shows VS Code's Explorer next to the viewer: the file in its folder, then, for the Markdown editor and the document, PDF and eBook viewers, the **File Outlines** section with the file's headings, and for the Parquet viewer the **Schema** section. The Markdown editor's and the PDF viewer's own outline are closed there (`foss-office.markdown.sidebar`, `foss-office.pdf.sidebar`).
+Each screenshot shows VS Code's Explorer next to the viewer: the file in its folder (the whole folder for the folder page), then, for the Markdown editor, its folder page and the document, PDF and eBook viewers, the **File Outlines** section with the file's headings, and for the Parquet viewer the **Schema** section. The Markdown editor's and the PDF viewer's own outline are closed there (`foss-office.markdown.sidebar`, `foss-office.pdf.sidebar`).
 
 ### Markdown
 
 A WYSIWYG editor with an outline, callouts, tables, highlighted code, task lists, math and Mermaid diagrams, which exports to PDF, DOCX and HTML.
 
-![The Markdown editor](images/screenshot-markdown-light.png)
+| Light | Dark |
+| --- | --- |
+| ![The Markdown editor](images/screenshot-markdown-light.png) | ![The Markdown editor, in a dark high contrast theme](images/screenshot-markdown-dark.png) |
 
-![The Markdown editor, in a dark high contrast theme](images/screenshot-markdown-dark.png)
+### Folder page
+
+**Browse Folder** turns a folder into a page of the Markdown editor: its subfolders and files as links, one click away, then its README, read-only. Right-click a folder in the Explorer to open it, or let it open by itself when VS Code opens a folder with no file open ([Browsing a folder](#browsing-a-folder)).
+
+| Light | Dark |
+| --- | --- |
+| ![A folder shown by Browse Folder in the Markdown editor](images/screenshot-folder-light.png) | ![A folder shown by Browse Folder, in a dark high contrast theme](images/screenshot-folder-dark.png) |
 
 ### Document
 
 Word documents (`.docx`, `.dotx`...) in an editor with pages, fonts, colors, lists, tables, images and comments.
 
-![The document editor](images/screenshot-document-light.png)
-
-![The document editor, in a dark high contrast theme](images/screenshot-document-dark.png)
+| Light | Dark |
+| --- | --- |
+| ![The document editor](images/screenshot-document-light.png) | ![The document editor, in a dark high contrast theme](images/screenshot-document-dark.png) |
 
 ### Spreadsheet
 
 Excel workbooks, OpenDocument spreadsheets and CSV/TSV files in a grid with formulas, styles, merged cells, filters, find and replace. CSV files keep their encoding, delimiter and line ends when saved.
 
-![The spreadsheet editor](images/screenshot-spreadsheet-light.png)
-
-![The spreadsheet editor, in a dark high contrast theme](images/screenshot-spreadsheet-dark.png)
+| Light | Dark |
+| --- | --- |
+| ![The spreadsheet editor](images/screenshot-spreadsheet-light.png) | ![The spreadsheet editor, in a dark high contrast theme](images/screenshot-spreadsheet-dark.png) |
 
 ### Parquet
 
 Parquet files as a table, 50 rows a page: step through the pages or type a page number in the top bar, next to the save button; edit cells and save. The file's schema, in the **Schema** section of the Explorer side bar while the Parquet file is the active editor: its row count, the tool that wrote it and its columns with their types.
 
-![The Parquet viewer](images/screenshot-parquet-light.png)
-
-![The Parquet viewer, in a dark high contrast theme](images/screenshot-parquet-dark.png)
+| Light | Dark |
+| --- | --- |
+| ![The Parquet viewer](images/screenshot-parquet-light.png) | ![The Parquet viewer, in a dark high contrast theme](images/screenshot-parquet-dark.png) |
 
 ### Presentation
 
 PowerPoint decks (`.pptx`, `.ppsx`, `.potx`...) with slide thumbnails.
 
-![The presentation viewer](images/screenshot-presentation-light.png)
-
-![The presentation viewer, in a dark high contrast theme](images/screenshot-presentation-dark.png)
+| Light | Dark |
+| --- | --- |
+| ![The presentation viewer](images/screenshot-presentation-light.png) | ![The presentation viewer, in a dark high contrast theme](images/screenshot-presentation-dark.png) |
 
 ### PDF
 
 PDF.js with the outline, thumbnails, search, text selection, and dark pages when you want them.
 
-![The PDF viewer](images/screenshot-pdf-light.png)
-
-![The PDF viewer, in a dark high contrast theme](images/screenshot-pdf-dark.png)
+| Light | Dark |
+| --- | --- |
+| ![The PDF viewer](images/screenshot-pdf-light.png) | ![The PDF viewer, in a dark high contrast theme](images/screenshot-pdf-dark.png) |
 
 ### eBook
 
 EPUB books with a table of contents and your choice of font, size and line height.
 
-![The eBook reader](images/screenshot-ebook-light.png)
-
-![The eBook reader, in a dark high contrast theme](images/screenshot-ebook-dark.png)
+| Light | Dark |
+| --- | --- |
+| ![The eBook reader](images/screenshot-ebook-light.png) | ![The eBook reader, in a dark high contrast theme](images/screenshot-ebook-dark.png) |
 
 ### xMind
 
 XMind mind maps, editable, with several sheets, labels, notes, links, images, relationships and summaries.
 
-![The xMind editor](images/screenshot-xmind-light.png)
-
-![The xMind editor, in a dark high contrast theme](images/screenshot-xmind-dark.png)
+| Light | Dark |
+| --- | --- |
+| ![The xMind editor](images/screenshot-xmind-light.png) | ![The xMind editor, in a dark high contrast theme](images/screenshot-xmind-dark.png) |
 
 ## Languages
 
@@ -161,7 +169,9 @@ An emoji shortcode such as `:rocket:` is shown and saved as written, as in Obsid
 
 ### Browsing a folder
 
-Right-click a folder in the Explorer and choose **Browse Folder** to see it in the Markdown editor, as a read-only page: its subfolders, then its files, each a link, followed by the folder's README when it has one: `README.md`, else `README.markdown`, else a `README` without extension, shown as plain text as written. Entries hidden by `files.exclude` are left out. A click opens a file or a subfolder in the page's place, Ctrl+click (⌘+click on macOS) in a new tab. A link to a folder in a Markdown file opens the same page.
+Right-click a folder in the Explorer and choose **Browse Folder** to see it in the Markdown editor, as a read-only page ([screenshot](#folder-page)): its subfolders, then its files, each a link, followed by the folder's README when it has one: `README.md`, else `README.markdown`, else a `README` without extension, shown as plain text as written. Entries hidden by `files.exclude` are left out. A click opens a file or a subfolder in the page's place, Ctrl+click (⌘+click on macOS) in a new tab. A link to a folder in a Markdown file opens the same page.
+
+![Browse Folder in the context menu of a folder in the Explorer](images/screenshot-folder-browse-dark.png)
 
 The page can be read, selected and copied, not changed: the text cursor shows a lock, a tooltip says it is read-only, and the toolbar's editing, Mermaid diagram and export buttons are grayed out.
 
@@ -184,7 +194,7 @@ To open Markdown files in VS Code's built-in text editor instead, add this to yo
 
 In the toolbar, choose the button to export Markdown to PDF, DOCX, or HTML. PDF export requires Chromium, and DOCX export uses it to keep math and diagrams as images; set the browser path with `foss-office.markdown.export.chromiumPath`.
 
-![Export Markdown](images/screenshot-export.png)
+![Export Markdown](images/screenshot-markdown-export-dark.png)
 
 ## Privacy and internet access
 

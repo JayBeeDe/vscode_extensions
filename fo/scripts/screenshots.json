@@ -23,6 +23,10 @@
     "screenshots": [
         { "name": "markdown", "file": "test/markdown/Showcase.md", "profiles": ["light", "dark"], "ready": ".vditor-reset h1, .vditor-reset h2", "outline": true,
             "settings": { "foss-office.markdown.sidebar": "none" } },
+        {
+            "name": "folder", "file": "test/markdown", "folder": true, "profiles": ["light", "dark"], "ready": ".vditor-reset h1, .vditor-reset h2", "outline": true,
+            "settings": { "foss-office.markdown.sidebar": "none" }
+        },
         { "name": "document", "file": "test/document/Sample.docx", "profiles": ["light", "dark"], "outline": true },
         { "name": "spreadsheet", "file": "test/spreadsheet/Sample.xlsx", "profiles": ["light", "dark"] },
         { "name": "parquet", "file": "test/parquet/Sample.parquet", "profiles": ["light", "dark"], "schema": true },
