@@ -88,11 +88,38 @@
   /**
    * The "File Outlines" section of VS Code's Explorer (src/provider/outlineView.ts): the PDF's outline
    * (its bookmarks), sent once each document is loaded, empty when it has none; a click on one
-   * there goes to its destination, as in the sidebar's outline. A bookmark's id is its number.
+   * there goes to its destination, as in the sidebar's outline. A bookmark's id is its number. The
+   * current one (the last bookmark on or before the page shown) is sent too, as the pages change.
    */
   function setupOutline() {
     const app = PDFViewerApplication;
     let bookmarks = [];
+    // each bookmark's page (from 1), null when it has none: resolved once the outline is sent
+    let bookmarkPages = [];
+    let sentCurrent = null;
+    const sendCurrent = () => {
+      const page = app.page;
+      let current = -1;
+      bookmarkPages.forEach((bookmarkPage, index) => {
+        if (bookmarkPage !== null && bookmarkPage <= page && (current < 0 || bookmarkPage >= bookmarkPages[current])) current = index;
+      });
+      if (current < 0 && bookmarks.length) current = 0;
+      if (current < 0 || String(current) === sentCurrent) return;
+      sentCurrent = String(current);
+      handler.emit('outlineCurrent', sentCurrent);
+    };
+    const pageOf = async (pdfDocument, dest) => {
+      try {
+        const explicit = typeof dest === 'string' ? await pdfDocument.getDestination(dest) : dest;
+        if (!Array.isArray(explicit)) return null;
+        const ref = explicit[0];
+        if (Number.isInteger(ref)) return ref + 1;
+        return ref && typeof ref === 'object' ? (await pdfDocument.getPageIndex(ref)) + 1 : null;
+      } catch {
+        return null;
+      }
+    };
+    app.eventBus.on('pagechanging', sendCurrent);
     app.eventBus.on('documentloaded', async () => {
       const pdfDocument = app.pdfDocument;
       let outline = null;
@@ -114,6 +141,12 @@
       };
       walk(outline, 1);
       handler.emit('outline', headings);
+      bookmarkPages = [];
+      sentCurrent = null;
+      const pages = await Promise.all(bookmarks.map((bookmark) => pageOf(pdfDocument, bookmark.dest)));
+      if (pdfDocument !== app.pdfDocument) return;
+      bookmarkPages = pages;
+      sendCurrent();
     });
     handler.on('outlineReveal', (id) => {
       const bookmark = bookmarks[Number(id)];

@@ -106,6 +106,8 @@ export default function Word() {
     // heading's id is its number in the document
     const headingsRef = useRef<HeadingInfo[]>([]);
     const sentOutlineRef = useRef<string | null>(null);
+    // the heading last selected in the "File Outlines" section, sent again with new headings
+    const sentCurrentHeadingRef = useRef<string | null>(null);
     const outlineTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     const sendOutline = useCallback((headings: HeadingInfo[]) => {
         headingsRef.current = headings;
@@ -117,6 +119,7 @@ export default function Word() {
         const json = JSON.stringify(outline);
         if (json === sentOutlineRef.current) return;
         sentOutlineRef.current = json;
+        sentCurrentHeadingRef.current = null;
         handler.emit("outline", outline);
     }, []);
     const readOutline = useCallback(() => {
@@ -132,6 +135,26 @@ export default function Word() {
     // the "Navigation" section of VS Code's Explorer (src/provider/navigationView.ts): the pages, as
     // the editor lays them out, sent once they are drawn and after each edit, the current one (the
     // page at the middle of the view) after each scroll; a click on a page there goes to it
+    // the heading at the top of the view (the last one scrolled past, else the first), selected in
+    // the "File Outlines" section: read with the current page
+    const readCurrentHeading = useCallback((container: HTMLElement) => {
+        const headings = headingsRef.current;
+        if (!headings.length) return;
+        // the drawn paragraphs, by where their content starts in the document
+        const blocks = [...container.querySelectorAll<HTMLElement>(".layout-page [data-pm-start]")]
+            .map((element) => ({ start: Number(element.dataset.pmStart), top: element.getBoundingClientRect().top }))
+            .filter((block) => Number.isFinite(block.start))
+            .sort((a, b) => a.start - b.start);
+        const top = container.getBoundingClientRect().top + 40;
+        let current = 0;
+        headings.forEach((heading, index) => {
+            const block = blocks.find((item) => item.start >= heading.pmPos);
+            if (block && block.top <= top) current = index;
+        });
+        if (String(current) === sentCurrentHeadingRef.current) return;
+        sentCurrentHeadingRef.current = String(current);
+        handler.emit("outlineCurrent", sentCurrentHeadingRef.current);
+    }, []);
     const sentPagesRef = useRef<{ count: number; current: number } | null>(null);
     const pagesTimerRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
     const readPages = useCallback(() => {
@@ -155,7 +178,8 @@ export default function Word() {
             handler.emit("navigation", { kind: "page", count, current });
         }
         sentPagesRef.current = { count, current };
-    }, []);
+        readCurrentHeading(container);
+    }, [readCurrentHeading]);
     const schedulePages = useCallback((delay: number) => {
         clearTimeout(pagesTimerRef.current);
         pagesTimerRef.current = setTimeout(readPages, delay);

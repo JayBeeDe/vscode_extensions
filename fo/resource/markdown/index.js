@@ -129,13 +129,34 @@ function headingTitle(heading) {
 /**
  * The "File Outlines" section of VS Code's Explorer (src/provider/outlineView.ts): the headings are sent
  * when the file opens and again whenever they change (an edit, the edit mode switched); a click on
- * one there scrolls the editor to it. A heading's id is its number in the document.
+ * one there scrolls the editor to it. A heading's id is its number in the document. The heading at the
+ * top of the view (the last one scrolled past, else the first) is sent too, as the view scrolls.
  */
 function trackOutline(editor) {
   const vditor = editor?.vditor;
   if (!vditor) return;
   let sent = null;
   let timer = null;
+  let sentCurrent = null;
+  let currentTimer = null;
+  const sendCurrent = () => {
+    currentTimer = null;
+    const content = vditor[vditor.currentMode]?.element;
+    const headings = editorHeadings(vditor);
+    if (!content || !headings.length) return;
+    // a heading scrolled to sits 15 px below the top (outlineReveal)
+    const top = content.getBoundingClientRect().top + 20;
+    let current = 0;
+    headings.forEach((heading, index) => {
+      if (heading.getBoundingClientRect().top <= top) current = index;
+    });
+    if (String(current) === sentCurrent) return;
+    sentCurrent = String(current);
+    handler.emit('outlineCurrent', sentCurrent);
+  };
+  vditor.element.addEventListener('scroll', () => {
+    if (!currentTimer) currentTimer = setTimeout(sendCurrent, 100);
+  }, { capture: true, passive: true });
   const send = () => {
     timer = null;
     const headings = editorHeadings(vditor).map((heading, index) => ({
@@ -147,6 +168,8 @@ function trackOutline(editor) {
     if (json === sent) return;
     sent = json;
     handler.emit('outline', headings);
+    sentCurrent = null;
+    sendCurrent();
   };
   // after the edits of a keystroke settle: the headings are not read at each change
   new MutationObserver(() => {

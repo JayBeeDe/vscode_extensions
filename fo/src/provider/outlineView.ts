@@ -7,6 +7,7 @@ import { OFFICE_VIEW_TYPES } from './officeViewTypes';
  * The "File Outlines" section of the Explorer side bar: the headings of the file in the active editor,
  * as its viewer sends them (`outline`), for the Markdown editor, PDF, Document and eBook viewers.
  * A click on a heading sends `outlineReveal` with its id back to the viewer, which scrolls to it.
+ * The heading the viewer is at (`outlineCurrent`, sent as it scrolls or turns pages) stays selected.
  * Always shown: empty, with a message, for any other editor.
  */
 export const OUTLINE_VIEW = 'foss-office.outline';
@@ -24,11 +25,19 @@ export interface OutlineHeading {
 interface OutlineItem extends vscode.TreeItem {
     children: OutlineItem[];
     level: number;
+    parent?: OutlineItem;
+}
+
+/** A file's headings, as a tree, and by id */
+interface Outline {
+    roots: OutlineItem[];
+    byId: Map<string, OutlineItem>;
 }
 
 /** The flat list of headings as a tree: each heading holds the following deeper ones */
-function buildTree(uri: string, headings: OutlineHeading[]): OutlineItem[] {
+function buildTree(uri: string, headings: OutlineHeading[]): Outline {
     const roots: OutlineItem[] = [];
+    const byId = new Map<string, OutlineItem>();
     const stack: OutlineItem[] = [];
     for (const heading of headings) {
         const item: OutlineItem = {
@@ -39,9 +48,11 @@ function buildTree(uri: string, headings: OutlineHeading[]): OutlineItem[] {
             children: [],
             level: heading.level,
         };
+        byId.set(heading.id, item);
         while (stack.length && stack[stack.length - 1].level >= heading.level) stack.pop();
         const parent = stack[stack.length - 1];
         if (parent) {
+            item.parent = parent;
             parent.children.push(item);
             parent.collapsibleState = vscode.TreeItemCollapsibleState.Expanded;
         } else {
@@ -49,7 +60,7 @@ function buildTree(uri: string, headings: OutlineHeading[]): OutlineItem[] {
         }
         stack.push(item);
     }
-    return roots;
+    return { roots, byId };
 }
 
 class OutlineProvider implements vscode.TreeDataProvider<OutlineItem> {
@@ -58,7 +69,9 @@ class OutlineProvider implements vscode.TreeDataProvider<OutlineItem> {
     /** the panels showing each file, by uri: an outline is kept while one is open */
     readonly handlers = new Map<string, Set<Handler>>();
     /** each file's headings, by uri; undefined until its viewer has sent them */
-    private readonly outlines = new Map<string, OutlineItem[]>();
+    private readonly outlines = new Map<string, Outline>();
+    /** the id of the heading each file's viewer is at, by uri */
+    private readonly currents = new Map<string, string>();
     private active: string | undefined;
     view: vscode.TreeView<OutlineItem> | undefined;
 
@@ -67,9 +80,25 @@ class OutlineProvider implements vscode.TreeDataProvider<OutlineItem> {
             this.outlines.set(uri, buildTree(uri, headings));
         } else {
             this.outlines.delete(uri);
+            this.currents.delete(uri);
         }
         // also when the file is not the active one yet: its tab may not be reported active yet
         this.refresh();
+    }
+
+    setCurrent(uri: string, id: string | undefined) {
+        if (id === undefined) this.currents.delete(uri);
+        else this.currents.set(uri, id);
+        if (uri === this.active) this.revealCurrent();
+    }
+
+    /** The current heading selected and scrolled into view (its parents expanded), while the section is open */
+    private revealCurrent() {
+        if (!this.active || !this.view?.visible) return;
+        const id = this.currents.get(this.active);
+        const item = id === undefined ? undefined : this.outlines.get(this.active)?.byId.get(id);
+        if (!item) return;
+        this.view.reveal(item, { select: true, focus: false, expand: false }).then(undefined, () => undefined);
     }
 
     /** Follows the active editor: the view shows the outline of the file in it */
@@ -82,9 +111,11 @@ class OutlineProvider implements vscode.TreeDataProvider<OutlineItem> {
             const outline = this.active ? this.outlines.get(this.active) : undefined;
             // nothing while the file loads
             this.view.message = !supported ? i18n('outline.none')
-                : outline?.length === 0 ? i18n('outline.empty') : undefined;
+                : outline?.roots.length === 0 ? i18n('outline.empty') : undefined;
         }
         this.changed.fire();
+        // once the tree has asked for the new items
+        setTimeout(() => this.revealCurrent(), 50);
     }
 
     getTreeItem(item: OutlineItem) {
@@ -93,11 +124,11 @@ class OutlineProvider implements vscode.TreeDataProvider<OutlineItem> {
 
     getChildren(item?: OutlineItem): OutlineItem[] {
         if (item) return item.children;
-        return (this.active && this.outlines.get(this.active)) || [];
+        return (this.active && this.outlines.get(this.active)?.roots) || [];
     }
 
-    getParent() {
-        return undefined;
+    getParent(item: OutlineItem) {
+        return item.parent;
     }
 }
 
@@ -115,6 +146,7 @@ export function registerOutlineView(context: vscode.ExtensionContext) {
             const target = panels.find(h => h.panel.active) ?? panels.find(h => h.panel.visible) ?? panels[0];
             target?.emit('outlineReveal', id);
         }),
+        provider.view.onDidChangeVisibility(() => provider?.refresh()),
         vscode.window.tabGroups.onDidChangeTabs(() => provider?.refresh()),
         vscode.window.tabGroups.onDidChangeTabGroups(() => provider?.refresh()),
     );
@@ -129,6 +161,7 @@ export function bindOutline(handler: Handler, uri: vscode.Uri) {
     handlers.add(handler);
     provider.handlers.set(key, handlers);
     handler.on('outline', (headings?: OutlineHeading[]) => provider?.set(key, Array.isArray(headings) ? headings : []));
+    handler.on('outlineCurrent', (id?: string) => provider?.setCurrent(key, typeof id === 'string' ? id : undefined));
     // not handler.on('dispose'): it would replace commonHandler's listener
     handler.panel.onDidDispose(() => {
         handlers.delete(handler);

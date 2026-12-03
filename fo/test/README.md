@@ -17,7 +17,8 @@ and check what the tables below list.
 ## File Outlines section
 
 The Explorer's **File Outlines** section (under the file tree) lists the headings of these samples, a click
-on one scrolling the viewer to it:
+on one scrolling the viewer to it; the heading at the top of the view (the last one scrolled past) stays
+selected while scrolling or turning pages:
 
 | File | What to check |
 | ---- | ------------- |

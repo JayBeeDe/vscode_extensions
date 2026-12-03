@@ -352,6 +352,14 @@ export default function Epub() {
         handler.emit('outline', outline);
     }, []);
 
+    // the table of contents entry the book is at, selected in the "File Outlines" section (the first
+    // one before any)
+    useEffect(() => {
+        if (!outlineHrefsRef.current.length) return;
+        const index = activeTocHref === null ? -1 : outlineHrefsRef.current.indexOf(activeTocHref);
+        handler.emit('outlineCurrent', String(Math.max(0, index)));
+    }, [activeTocHref, toc]);
+
     useEffect(() => {
         handler.on('outlineReveal', (id: string) => {
             const href = outlineHrefsRef.current[Number(id)];
