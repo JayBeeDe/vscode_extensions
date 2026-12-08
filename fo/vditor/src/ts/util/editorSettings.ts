@@ -97,4 +97,6 @@ export const applyEditorSettings = (vditor: IVditor) => {
         `${clamp(settings.imageMaxHeight, IMAGE_SIZE_MIN, IMAGE_SIZE_MAX, IMAGE_MAX_HEIGHT_DEFAULT)}vh`);
     setOrRemove(element, "--cm-block-max-height",
         CODE_BLOCK_MAX_HEIGHTS.includes(settings.codeBlockMaxHeight) ? settings.codeBlockMaxHeight : undefined);
+    // the room under the last line (_wysiwyg.less, _ir.less): none with editor.scrollBeyondLastLine off
+    setOrRemove(element, "--vditor-scroll-beyond", settings.scrollBeyondLastLine === false ? "0px" : undefined);
 };

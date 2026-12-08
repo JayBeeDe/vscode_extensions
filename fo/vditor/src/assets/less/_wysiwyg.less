@@ -11,6 +11,10 @@
     white-space: pre-wrap;
     height: 100%;
     box-sizing: border-box;
+    // room under the last line, as VS Code's editor.scrollBeyondLastLine: the end of the document
+    // can be scrolled up to the middle of the view, and the last headings to the top (File Outlines);
+    // none with editor.scrollBeyondLastLine off (util/editorSettings.ts)
+    padding-bottom: var(--vditor-scroll-beyond, 50vh);
 
     // Keep spacing between the first block and the editor top (except headings, which keep the global 24px)
     // The boundary sentinel takes no space but may be the first-child, so fall back to an adjacent sibling selector

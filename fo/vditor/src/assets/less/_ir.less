@@ -142,6 +142,10 @@
     white-space: pre-wrap;
     height: 100%;
     box-sizing: border-box;
+    // room under the last line, as VS Code's editor.scrollBeyondLastLine: the end of the document
+    // can be scrolled up to the middle of the view, and the last headings to the top (File Outlines);
+    // none with editor.scrollBeyondLastLine off (util/editorSettings.ts)
+    padding-bottom: var(--vditor-scroll-beyond, 50vh);
 
     &[contenteditable="false"] {
       opacity: 0.3;

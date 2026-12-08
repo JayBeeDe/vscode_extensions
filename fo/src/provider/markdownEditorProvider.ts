@@ -76,7 +76,11 @@ const EDITOR_SETTING_KEYS = [
 ] as const;
 
 function getEditorSettings(config: vscode.WorkspaceConfiguration) {
-    return Object.fromEntries(EDITOR_SETTING_KEYS.map(key => [key, config.get(key)]));
+    return {
+        ...Object.fromEntries(EDITOR_SETTING_KEYS.map(key => [key, config.get(key)])),
+        // VS Code's own: the room under the last line, for Markdown files
+        scrollBeyondLastLine: vscode.workspace.getConfiguration('editor', { languageId: 'markdown' }).get<boolean>('scrollBeyondLastLine', true),
+    };
 }
 
 /**
@@ -115,7 +119,8 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
                         changed = true;
                     }
                 }
-                if (EDITOR_SETTING_KEYS.some(key => event.affectsConfiguration(`foss-office.markdown.${key}`))) {
+                if (EDITOR_SETTING_KEYS.some(key => event.affectsConfiguration(`foss-office.markdown.${key}`))
+                    || event.affectsConfiguration('editor.scrollBeyondLastLine', { languageId: 'markdown' })) {
                     patch.editorSettings = getEditorSettings(config);
                     changed = true;
                 }

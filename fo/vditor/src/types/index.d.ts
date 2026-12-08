@@ -456,6 +456,8 @@ interface IEditorSettings {
     codeBlockMaxHeight?: string;
     imageMaxWidth?: number;
     imageMaxHeight?: number;
+    /** VS Code's editor.scrollBeyondLastLine: false leaves no room under the last line */
+    scrollBeyondLastLine?: boolean;
 }
 
 /** @link https://ld246.com/article/1549638745630#options */
