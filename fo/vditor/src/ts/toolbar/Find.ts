@@ -26,12 +26,10 @@ export class Find extends MenuItem {
             }
         };
 
-        // as Ctrl+F, and with Alt (Option on a Mac) as Ctrl+H: search, or search and replace; the same
-        // click again, on the bar it opened, closes it
-        btn.addEventListener(getEventName(), (e) => {
-            e.preventDefault();
+        // search (Ctrl+F, the button) or search and replace (Ctrl+H, Alt+click on the button, Option on
+        // a Mac): the selected text becomes the search; the same again, on the bar it opened, closes it
+        const toggle = (replace: boolean) => {
             const bar = getOrCreateBar();
-            const replace = (e as MouseEvent).altKey && !isReadOnly(vditor);
             if (bar.isVisible() && bar.isReplaceExpanded() === replace) {
                 bar.hide();
                 return;
@@ -48,33 +46,24 @@ export class Find extends MenuItem {
             } else {
                 bar.show(true);
             }
+        };
+
+        btn.addEventListener(getEventName(), (e) => {
+            e.preventDefault();
+            toggle((e as MouseEvent).altKey && !isReadOnly(vditor));
         });
 
         document.addEventListener("keydown", (e) => {
             if ((e.ctrlKey || e.metaKey) && e.key === "f") {
                 e.preventDefault();
-                const bar = getOrCreateBar();
-                bar.seedFromSelection();
-                if (bar.isVisible()) {
-                    bar.focusFindOnly();
-                } else {
-                    bar.show(true);
-                }
+                toggle(false);
                 return;
             }
-
             if ((e.ctrlKey || e.metaKey) && e.key === "h") {
                 e.preventDefault();
                 // a read-only page (a folder's listing): nothing to replace
-                if (isReadOnly(vditor)) {
-                    return;
-                }
-                const bar = getOrCreateBar();
-                bar.seedFromSelection();
-                if (bar.isVisible()) {
-                    bar.focusReplaceInput();
-                } else {
-                    bar.showReplace();
+                if (!isReadOnly(vditor)) {
+                    toggle(true);
                 }
             }
         });
