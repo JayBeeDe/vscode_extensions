@@ -283,6 +283,11 @@
     box-sizing: border-box;
     .vditor-popover-field();
 
+    // the selected text (the search taken from the page, selected as the bar opens) in VS Code's
+    // accent, as in the page (--selection-bg), not the browser's own color
+    &::selection {
+      background-color: var(--selection-bg, color-mix(in srgb, var(--list-hover-color, var(--link-color, @blurColor)) 35%, transparent));
+    }
   }
 
   &__count {

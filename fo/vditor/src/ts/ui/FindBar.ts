@@ -814,6 +814,47 @@ export class FindBar {
         this.input.select();
     }
 
+    /**
+     * The text selected in the editor, to search for: in the page, or in a code editor (a code
+     * block, the source mode), whose own selection is read. Only a selection on one line, as VS Code.
+     */
+    private getSelectedText(): string {
+        const selection = window.getSelection();
+        let node: Node | null = selection && selection.rangeCount > 0 && !selection.isCollapsed
+            ? selection.anchorNode
+            : null;
+        if (!node && document.activeElement?.closest(".cm-editor")) {
+            node = document.activeElement;
+        }
+        const element = node instanceof Element ? node : node?.parentElement;
+        if (!element || !this.vditor.element.contains(element) || this.element.contains(element)
+            || this.vditor.toolbar.element.contains(element)) {
+            return "";
+        }
+        let text = "";
+        const cmEditor = element.closest<HTMLElement>(".cm-editor");
+        if (cmEditor) {
+            const view = EditorView.findFromDOM(cmEditor);
+            const main = view?.state.selection.main;
+            text = view && main && !main.empty ? view.state.sliceDoc(main.from, main.to) : "";
+        } else if (selection) {
+            text = selection.toString();
+        }
+        return text.trim() && !/[\r\n]/.test(text) ? text : "";
+    }
+
+    /** Ctrl+F, Ctrl+H or the search button: the selected text, if any, becomes the search */
+    public seedFromSelection() {
+        const text = this.getSelectedText();
+        if (!text || text === this.input.value) {
+            return;
+        }
+        this.input.value = text;
+        if (this.isVisible()) {
+            this.search();
+        }
+    }
+
     /** Whether the replace row is open */
     public isReplaceExpanded() {
         return this.replaceExpanded;

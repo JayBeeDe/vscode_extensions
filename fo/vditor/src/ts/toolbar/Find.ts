@@ -34,7 +34,10 @@ export class Find extends MenuItem {
             const replace = (e as MouseEvent).altKey && !isReadOnly(vditor);
             if (bar.isVisible() && bar.isReplaceExpanded() === replace) {
                 bar.hide();
-            } else if (replace) {
+                return;
+            }
+            bar.seedFromSelection();
+            if (replace) {
                 if (bar.isVisible()) {
                     bar.focusReplaceInput();
                 } else {
@@ -51,6 +54,7 @@ export class Find extends MenuItem {
             if ((e.ctrlKey || e.metaKey) && e.key === "f") {
                 e.preventDefault();
                 const bar = getOrCreateBar();
+                bar.seedFromSelection();
                 if (bar.isVisible()) {
                     bar.focusFindOnly();
                 } else {
@@ -66,6 +70,7 @@ export class Find extends MenuItem {
                     return;
                 }
                 const bar = getOrCreateBar();
+                bar.seedFromSelection();
                 if (bar.isVisible()) {
                     bar.focusReplaceInput();
                 } else {
