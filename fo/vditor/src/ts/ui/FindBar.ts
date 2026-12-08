@@ -344,7 +344,9 @@ export class FindBar {
                 return;
             }
             const preferredIndex = this.currentIndex >= 0 ? this.currentIndex : 0;
-            this.search(preferredIndex);
+            // the document changed (an edit, a block drawn as it scrolls into view): the matches
+            // follow, the view stays where the user scrolled it
+            this.search(preferredIndex, false);
         });
     }
 
@@ -437,7 +439,8 @@ export class FindBar {
         }
     }
 
-    private search(preferredIndex = 0) {
+    /** Finds the matches anew; `reveal` scrolls the current one into view */
+    private search(preferredIndex = 0, reveal = true) {
         this.clearHighlights();
         const compiled = this.buildPattern();
         if (!compiled) {
@@ -454,7 +457,7 @@ export class FindBar {
         this.currentIndex = this.matches.length > 0
             ? Math.min(Math.max(preferredIndex, 0), this.matches.length - 1)
             : -1;
-        this.updateCurrent();
+        this.updateCurrent(reveal);
         this.updateCount();
     }
 
@@ -665,14 +668,15 @@ export class FindBar {
         this.updateCount();
     }
 
-    private updateCurrent() {
+    private updateCurrent(reveal = true) {
         const currentMatch = this.currentIndex >= 0 ? this.matches[this.currentIndex] : undefined;
-        if (currentMatch?.kind === "cm") {
+        // mounting a code block's editor focuses it: only to show its match
+        if (currentMatch?.kind === "cm" && reveal) {
             this.ensureCodeMirrorMatchView(currentMatch);
         }
         this.renderDomHighlights();
         this.updateCodeMirrorDecorations();
-        if (currentMatch) {
+        if (currentMatch && reveal) {
             if (currentMatch.kind === "dom") {
                 this.scrollDomMatchIntoView(currentMatch);
             } else {
