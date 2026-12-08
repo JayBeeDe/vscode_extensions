@@ -79,8 +79,64 @@ export async function openInPlaceOf(
     }
 }
 
+/**
+ * Selects `folder` in VS Code's Explorer, once its page is open: not with `explorer.autoReveal`
+ * off, nor for a folder outside the workspace (the Explorer doesn't show it). The keyboard focus
+ * goes back to the editor.
+ */
+async function revealFolderInExplorer(folder: vscode.Uri) {
+    if (vscode.workspace.getConfiguration('explorer').get('autoReveal') === false) return;
+    if (!vscode.workspace.getWorkspaceFolder(folder)) return;
+    try {
+        await vscode.commands.executeCommand('revealInExplorer', folder);
+        await vscode.commands.executeCommand('workbench.action.focusActiveEditorGroup');
+    } catch {
+        // no Explorer
+    }
+}
+
+/** Folder pages being opened by openFolderView, which selects their folder itself */
+let opening = 0;
+
+/**
+ * A folder's page brought to the front (its tab clicked, another tab closed) selects its folder in
+ * the Explorer. Only when the active tab changes, and still is that page a moment later: not on the
+ * tab switches a link's opening goes through.
+ */
+function followActiveFolderView(): vscode.Disposable {
+    let active: string | undefined;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const activeFolderView = () => {
+        const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input;
+        return input instanceof vscode.TabInputCustom && input.uri.scheme === FOLDER_VIEW_SCHEME ? input.uri : undefined;
+    };
+    const update = () => {
+        const view = activeFolderView();
+        const key = view?.toString();
+        if (key === active) return;
+        active = key;
+        if (timer) clearTimeout(timer);
+        timer = undefined;
+        if (!view || opening) return;
+        timer = setTimeout(() => {
+            timer = undefined;
+            const folder = folderOfView(view);
+            if (folder && !opening && activeFolderView()?.toString() === key) void revealFolderInExplorer(folder);
+        }, 200);
+    };
+    const subscriptions = [
+        vscode.window.tabGroups.onDidChangeTabs(update),
+        vscode.window.tabGroups.onDidChangeTabGroups(update),
+    ];
+    update();
+    return new vscode.Disposable(() => {
+        if (timer) clearTimeout(timer);
+        subscriptions.forEach(subscription => subscription.dispose());
+    });
+}
+
 /** Shows `folder` in the Markdown editor, in the place of the folder view `replacing` if any. */
-export function openFolderView(folder: vscode.Uri, replacing?: vscode.Uri, previous?: vscode.Uri) {
+export async function openFolderView(folder: vscode.Uri, replacing?: vscode.Uri, previous?: vscode.Uri) {
     const target = folder.with({ path: folder.path.replace(/(.)\/+$/, '$1'), query: '', fragment: '' });
     const view = folderViewUri(target);
     if (previous && folderViewUri(previous).toString() !== view.toString()) {
@@ -90,9 +146,17 @@ export function openFolderView(folder: vscode.Uri, replacing?: vscode.Uri, previ
     }
     // the page is written anew, with its "Previous" link or without, even when it was opened before
     folderViewChanged?.fire(view);
-    return openInPlaceOf(replacing, viewColumn => vscode.commands.executeCommand(
+    // the tab switch this makes is left to this opening (followActiveFolderView)
+    opening++;
+    try {
+        await openInPlaceOf(replacing, viewColumn => vscode.commands.executeCommand(
         'vscode.openWith', view, 'foss-office.markdownViewer', { preview: false, viewColumn },
-    ), view);
+        ), view);
+    } finally {
+        opening--;
+    }
+    // the page open (and the one it replaced closed): its folder selected in the Explorer
+    await revealFolderInExplorer(target);
 }
 
 /**
@@ -327,6 +391,7 @@ export function registerFolderView(context: vscode.ExtensionContext) {
         provider.changed,
         vscode.workspace.registerTextDocumentContentProvider(FOLDER_VIEW_SCHEME, provider),
         vscode.commands.registerCommand(BROWSE_FOLDER_COMMAND, browseFolder),
+        followActiveFolderView(),
     );
     openFolderViewOnStartup();
 }
