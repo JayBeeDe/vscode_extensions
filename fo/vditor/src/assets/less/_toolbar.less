@@ -126,7 +126,8 @@
     &__divider {
       float: left;
       height: calc(var(--toolbar-height) - (var(--toolbar-divider-margin-top) * 2));
-      border-left: 1px solid var(--second-color);
+      // VS Code's accent (--list-hover-color is --vscode-focusBorder), like the toolbar's bottom line
+      border-left: 1px solid var(--list-hover-color, var(--link-color, @blurColor));
       margin: var(--toolbar-divider-margin-top) 8px;
     }
 
@@ -239,7 +240,9 @@
   padding: 5px 10px;
   box-sizing: border-box;
   background: var(--panel-background-color);
-  // a line below in VS Code's accent (--list-hover-color is --vscode-focusBorder)
+  // the toolbar's bottom line stays under its buttons, above the bar, and the bar has its own below:
+  // both in VS Code's accent (--list-hover-color is --vscode-focusBorder)
+  border-top: 1px solid var(--list-hover-color, var(--link-color, @blurColor));
   border-bottom: 1px solid var(--list-hover-color, var(--link-color, @blurColor));
 
   &__row {

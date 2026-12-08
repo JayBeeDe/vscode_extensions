@@ -20,7 +20,8 @@
 
 #vditor[data-editor-theme] {
   --vditor-chrome-border: none;
-  --vditor-toolbar-border-bottom: 1px solid var(--border-color);
+  // VS Code's accent (--list-hover-color is --vscode-focusBorder), like the toolbar's dividers
+  --vditor-toolbar-border-bottom: 1px solid var(--list-hover-color, var(--link-color, @blurColor));
   --vditor-outline-border: none;
   --vditor-outline-title-display: none;
   --vditor-root-background: var(--textarea-background-color, var(--bg-color));

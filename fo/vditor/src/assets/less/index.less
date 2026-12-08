@@ -148,7 +148,8 @@
   --linenumber-fg: color-mix(in srgb, var(--front-color) 38%, transparent);
 
   --vditor-chrome-border: 1px solid var(--border-color);
-  --vditor-toolbar-border-bottom: 1px solid var(--border-color);
+  // VS Code's accent (--list-hover-color is --vscode-focusBorder), like the toolbar's dividers
+  --vditor-toolbar-border-bottom: 1px solid var(--list-hover-color, var(--link-color, @blurColor));
   --vditor-outline-border: none;
   --vditor-outline-title-display: block;
   --vditor-root-background: transparent;

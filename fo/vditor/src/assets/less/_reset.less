@@ -666,8 +666,9 @@
       z-index: 2;
       cursor: col-resize;
 
-      // always shown, in VS Code's accent: a line on the sidebar's edge (the half of the handle
-      // inside it, the outline clips the rest), thicker while hovered or dragged
+      // always shown, in VS Code's accent at full strength like the toolbar's lines: a line on the
+      // sidebar's edge (the half of the handle inside it, the outline clips the rest), thicker while
+      // hovered or dragged
       &::before {
         content: "";
         position: absolute;
@@ -676,14 +677,12 @@
         right: 2px;
         width: 1px;
         background-color: var(--list-hover-color, #007aff);
-        opacity: 0.6;
-        transition: width 0.1s ease, opacity 0.1s ease;
+        transition: width 0.1s ease;
       }
 
       &:hover::before,
       .vditor-outline--resizing &::before {
         width: 2px;
-        opacity: 1;
       }
     }
 
