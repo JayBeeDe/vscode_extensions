@@ -1,5 +1,6 @@
 import {getEventName} from "../util/compatibility";
 import {FindBar} from "../ui/FindBar";
+import {isReadOnly} from "../util/readOnly";
 import {MenuItem} from "./MenuItem";
 
 export class Find extends MenuItem {
@@ -40,7 +41,7 @@ export class Find extends MenuItem {
                 e.preventDefault();
                 const bar = getOrCreateBar();
                 if (bar.isVisible()) {
-                    bar.focusInput();
+                    bar.focusFindOnly();
                 } else {
                     bar.show(true);
                 }
@@ -49,6 +50,10 @@ export class Find extends MenuItem {
 
             if ((e.ctrlKey || e.metaKey) && e.key === "h") {
                 e.preventDefault();
+                // a read-only page (a folder's listing): nothing to replace
+                if (isReadOnly(vditor)) {
+                    return;
+                }
                 const bar = getOrCreateBar();
                 if (bar.isVisible()) {
                     bar.focusReplaceInput();

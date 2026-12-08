@@ -6,6 +6,8 @@ import { focusCodeMirror, getCodeMirrorView } from "../codeBlock/codeMirrorManag
 import { recordHistoryChange } from "../util/instantHistory";
 import { fireContentInput } from "../util/saveToolbarState";
 import { getNodeByPath, getNodePath } from "../util/selection";
+import { isReadOnly } from "../util/readOnly";
+import { closeMobileOutline, isMobileOutlineDrawerOpen } from "./mobileOutlineMenu";
 
 const HIGHLIGHT_CLASS = "vditor-find-highlight";
 const CURRENT_CLASS = "vditor-find-highlight--current";
@@ -155,7 +157,6 @@ export class FindBar {
                 <button type="button" class="vditor-find-bar__option" data-action="toggle-replace" title="${i18n?.["find-toggle-replace"] || "Toggle Replace"}">R</button>
                 <button type="button" class="vditor-find-bar__nav" data-dir="-1" title="${i18n?.["find-previous"] || "Previous <Shift+Enter>"}">${c("arrow-up")}</button>
                 <button type="button" class="vditor-find-bar__nav" data-dir="1" title="${i18n?.["find-next"] || "Next <Enter>"}">${c("arrow-down")}</button>
-                <button type="button" class="vditor-find-bar__close" title="${i18n?.close || "Close"}">${c("close")}</button>
             </div>
             <div class="vditor-find-bar__row vditor-find-bar__row--replace" style="display: none;">
                 <input
@@ -166,6 +167,7 @@ export class FindBar {
                 <button type="button" class="vditor-find-bar__action" data-action="replace">${i18n?.["find-replace"] || "Replace"}</button>
                 <button type="button" class="vditor-find-bar__action" data-action="replace-all">${i18n?.["find-replace-all"] || "Replace All"}</button>
             </div>
+            <button type="button" class="vditor-find-bar__close" title="${i18n?.close || "Close"}">${c("close")}</button>
         `;
 
         this.input = this.element.querySelector(".vditor-find-bar__input") as HTMLInputElement;
@@ -173,6 +175,10 @@ export class FindBar {
         this.replaceRow = this.element.querySelector(".vditor-find-bar__row--replace") as HTMLElement;
         this.replaceToggleBtn = this.element.querySelector("[data-action='toggle-replace']") as HTMLButtonElement;
         this.countEl = this.element.querySelector(".vditor-find-bar__count") as HTMLElement;
+        // a read-only page (a folder's listing) is searched, never changed: no replace
+        if (isReadOnly(vditor)) {
+            this.replaceToggleBtn.style.display = "none";
+        }
 
         this.input.addEventListener("focus", () => {
             this.activeFindField = this.input;
@@ -423,6 +429,7 @@ export class FindBar {
     }
 
     private setReplaceExpanded(expanded: boolean) {
+        expanded = expanded && !isReadOnly(this.vditor);
         this.replaceExpanded = expanded;
         this.replaceRow.style.display = expanded ? "flex" : "none";
         this.replaceToggleBtn.classList.toggle("vditor-find-bar__option--active", expanded);
@@ -801,6 +808,12 @@ export class FindBar {
         this.input.select();
     }
 
+    /** Ctrl+F on the open bar: back to the search alone, its replace row folded */
+    public focusFindOnly() {
+        this.setReplaceExpanded(false);
+        this.focusInput();
+    }
+
     public focusReplaceInput() {
         this.activeFindField = this.replaceInput;
         this.setReplaceExpanded(true);
@@ -808,8 +821,16 @@ export class FindBar {
         this.replaceInput.select();
     }
 
-    public show(shouldFocusInput = false) {
+    /** Opening the bar: the narrow editor's outline drawer, over the page like a menu, closes */
+    private open() {
+        if (isMobileOutlineDrawerOpen(this.vditor)) {
+            closeMobileOutline(this.vditor);
+        }
         this.element.style.display = "flex";
+    }
+
+    public show(shouldFocusInput = false) {
+        this.open();
         this.setReplaceExpanded(false);
         this.activeFindField = this.input;
         this.bindEditorRefresh();
@@ -824,7 +845,7 @@ export class FindBar {
     }
 
     public showReplace() {
-        this.element.style.display = "flex";
+        this.open();
         this.bindEditorRefresh();
         if (this.input.value.trim()) {
             this.search();

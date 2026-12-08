@@ -222,36 +222,39 @@
   width: 180px;
 }
 
+// a row of the toolbar, below its buttons and as wide as it: the toolbar grows when it opens, and the
+// page and the outline move down rather than being covered
 .vditor-find-bar {
   display: none;
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 30px;
-  z-index: 1000;
-  flex-direction: column;
-  align-items: stretch;
-  gap: 6px;
-  padding: 5px 6px;
+  flex: 0 0 calc(100% + 10px);
+  min-width: 0;
+  // across the toolbar's side padding; over its bottom line, which the bar's own line replaces
+  margin: 0 -5px -1px;
+  // one line: the search on the left, the replace (when open) on the right, the close button at
+  // the end; in a narrow editor the replace wraps to a second line
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding: 5px 10px;
+  box-sizing: border-box;
   background: var(--panel-background-color);
-  border: 1px solid color-mix(in srgb, var(--toolbar-icon-color) 18%, transparent);
-  border-radius: 8px;
-  box-shadow: 0 4px 16px color-mix(in srgb, #000 18%, transparent),
-              0 1px 4px color-mix(in srgb, #000 10%, transparent);
-  animation: vditor-popup-in 0.15s ease;
+  // a line below in VS Code's accent (--list-hover-color is --vscode-focusBorder)
+  border-bottom: 1px solid var(--list-hover-color, var(--link-color, @blurColor));
 
   &__row {
     display: flex;
     align-items: center;
     gap: 4px;
     min-width: 0;
-
-    &--replace {
-      justify-content: flex-end;
-    }
+    // never so wide that the close button is left alone on a line
+    flex: 1 1 min(360px, calc(100% - 40px));
+    box-sizing: border-box;
   }
 
   &__input {
-    width: 220px;
+    flex: 1;
+    min-width: 80px;
     height: 28px;
     padding: 0 8px;
     font-size: 12px;
@@ -261,10 +264,6 @@
     box-sizing: border-box;
     .vditor-popover-field();
 
-    &--replace {
-      flex: 1;
-      min-width: 180px;
-    }
   }
 
   &__count {
@@ -300,6 +299,14 @@
 
     &:hover {
       background: color-mix(in srgb, var(--toolbar-icon-color) 10%, transparent);
+    }
+
+    // reached with Tab: VS Code's accent (--list-hover-color is --vscode-focusBorder), not the
+    // browser's focus ring
+    &:focus-visible {
+      outline: 1px solid var(--list-hover-color, var(--link-color, @blurColor));
+      outline-offset: -1px;
+      background: color-mix(in srgb, var(--list-hover-color, var(--link-color, @blurColor)) 14%, transparent);
     }
   }
 

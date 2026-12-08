@@ -173,7 +173,7 @@ An emoji shortcode such as `:rocket:` is shown and saved as written, as in Obsid
 
 ### Browsing a folder
 
-Right-click a folder in the Explorer and choose **Browse Folder** to see it in the Markdown editor, as a read-only page ([screenshot](#folder-page)): its subfolders, then its files, each a link, followed by the folder's README when it has one: `README.md`, else `README.markdown`, else a `README` without extension, shown as plain text as written. Entries hidden by `files.exclude` are left out. A click opens a file or a subfolder in the page's place, Ctrl+click (⌘+click on macOS) in a new tab. A link to a folder in a Markdown file opens the same page. When the page opens or its tab comes to the front, its folder is selected in the Explorer, as `explorer.autoReveal` does for a file (not with that setting off).
+Right-click a folder in the Explorer and choose **Browse Folder** to see it in the Markdown editor, as a read-only page ([screenshot](#folder-page)): its subfolders, then its files, each a link, followed by the folder's README when it has one: `README.md`, else `README.markdown`, else a `README` without extension, shown as plain text as written. Entries hidden by `files.exclude` are left out. A click opens a file or a subfolder in the page's place, Ctrl+click (⌘+click on macOS) in a new tab. `Ctrl+F` searches the page; being read-only, it has no replace (`Ctrl+H` does nothing). A link to a folder in a Markdown file opens the same page. When the page opens or its tab comes to the front, its folder is selected in the Explorer, as `explorer.autoReveal` does for a file (not with that setting off).
 
 ![Browse Folder in the context menu of a folder in the Explorer](images/screenshot-folder-browse-dark.png)
 
