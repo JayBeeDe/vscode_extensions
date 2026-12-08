@@ -1383,6 +1383,7 @@
     "down": "下",
     "edit": "编辑",
     "find": "搜索",
+    "findTip": "搜索 <{shortcut}>，{alt}+单击替换",
     "find-placeholder": "在文档中搜索…",
     "find-no-result": "无结果",
     "find-match-case": "区分大小写",

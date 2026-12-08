@@ -9,8 +9,11 @@ const isMac = navigator.userAgent.includes('Mac OS');
 const shortcutTip = isMac ? '⌃⌘E' : 'Ctrl+Alt+E';
 // Ctrl+S, in the format vditor gives its buttons' shortcuts (Bold <Ctrl+B>, ⌘B on a Mac)
 const saveShortcutTip = isMac ? '⌘S' : 'Ctrl+S';
+// Ctrl+F, and the key whose click on the find button replaces (Option on a Mac)
+const findShortcutTip = isMac ? '⌘F' : 'Ctrl+F';
+const altKeyTip = isMac ? '⌥' : 'Alt';
 
-export async function getToolbar(resPath, i18n, onSave = null, isWeb = false, onInsertMermaid = null) {
+export async function getToolbar(resPath, i18n, onSave = null, isWeb = false, onInsertMermaid = null, readOnly = false) {
     const codicon = (name) => `<span class="codicon codicon-${name}" aria-hidden="true"></span>`;
     const exportItem = (name, type, icon) => ({
         name,
@@ -31,6 +34,15 @@ export async function getToolbar(resPath, i18n, onSave = null, isWeb = false, on
     ];
     return [
         'outline',
+        // the find bar: a click searches, Alt+click (Option+click) replaces (vditor/src/ts/toolbar/Find.ts);
+        // a read-only page has no replace
+        {
+            name: 'find',
+            tip: readOnly
+                ? `${i18n.find} <${findShortcutTip}>` // i18n-ignore: the shortcut
+                : i18n.findTip.replace('{shortcut}', findShortcutTip).replace('{alt}', altKeyTip),
+        },
+        '|',
         {
             name: 'edit-in-vscode',
             tip: i18n.editInVscode.replace('{shortcut}', shortcutTip),
@@ -81,8 +93,6 @@ export async function getToolbar(resPath, i18n, onSave = null, isWeb = false, on
         "quote",
         "code",
         "inline-code",
-        // no button: the item sets up the find bar, opened with Ctrl+F / Ctrl+H and by the Search view
-        { name: "find", className: "office-toolbar-hidden" },
         // WYSIWYG / instant rendering, at the right end (vditor/src/assets/less/_toolbar.less)
         "edit-mode",
     ]

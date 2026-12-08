@@ -1391,6 +1391,7 @@
     "down": "Down",
     "edit": "Edit",
     "find": "Find",
+    "findTip": "Find <{shortcut}>, {alt}+click to replace",
     "find-placeholder": "Find in document…",
     "find-no-result": "No results",
     "find-match-case": "Match Case",

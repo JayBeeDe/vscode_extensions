@@ -1405,6 +1405,7 @@
     "down": "Nach unten",
     "edit": "Bearbeiten",
     "find": "Suchen",
+    "findTip": "Suchen <{shortcut}>, {alt}+Klick zum Ersetzen",
     "find-placeholder": "Im Dokument suchen…",
     "find-no-result": "Keine Ergebnisse",
     "find-match-case": "Groß-/Kleinschreibung beachten",

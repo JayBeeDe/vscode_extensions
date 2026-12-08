@@ -58,7 +58,7 @@
           color: var(--toolbar-icon-hover-color);
         }
 
-        &[data-type="outline"]:focus:not(.vditor-menu--current) {
+        &:is([data-type="outline"], [data-type="find"]):focus:not(.vditor-menu--current) {
           color: var(--toolbar-icon-color);
         }
       }
@@ -139,7 +139,7 @@
   }
 
   &-menu {
-    &--current:not([data-type="outline"]) {
+    &--current:not([data-type="outline"], [data-type="find"]) {
       color: var(--toolbar-icon-hover-color) !important;
     }
 
@@ -177,23 +177,24 @@
 // }
 
 @media(hover: hover) and (pointer: fine) {
-  .vditor-toolbar__item .vditor-tooltipped:hover:not(.vditor-menu--disabled):not([data-type="outline"]) {
+  .vditor-toolbar__item .vditor-tooltipped:hover:not(.vditor-menu--disabled):not([data-type="outline"], [data-type="find"]) {
     color: var(--toolbar-icon-hover-color);
     background-color: color-mix(in srgb, var(--toolbar-icon-color) 8%, transparent);
   }
 
-  .vditor-toolbar__item .vditor-tooltipped[data-type="outline"]:not(.vditor-menu--disabled):not(.vditor-menu--current):hover {
+  .vditor-toolbar__item .vditor-tooltipped:is([data-type="outline"], [data-type="find"]):not(.vditor-menu--disabled):not(.vditor-menu--current):hover {
     color: var(--toolbar-icon-color);
     background-color: color-mix(in srgb, var(--toolbar-icon-color) 8%, transparent);
   }
 }
 
-.vditor-toolbar__item .vditor-tooltipped.vditor-menu--current:not([data-type="outline"]),
-.vditor-toolbar__item .vditor-tooltipped.vditor-hint--current:not([data-type="outline"]) {
+.vditor-toolbar__item .vditor-tooltipped.vditor-menu--current:not([data-type="outline"], [data-type="find"]),
+.vditor-toolbar__item .vditor-tooltipped.vditor-hint--current:not([data-type="outline"], [data-type="find"]) {
   background-color: color-mix(in srgb, var(--toolbar-icon-color) 10%, transparent);
 }
 
-.vditor-toolbar__item .vditor-tooltipped[data-type="outline"].vditor-menu--current {
+// the outline and the find bar open: their buttons take the accent
+.vditor-toolbar__item .vditor-tooltipped:is([data-type="outline"], [data-type="find"]).vditor-menu--current {
   color: var(--list-hover-color, var(--toolbar-icon-hover-color)) !important;
   background-color: color-mix(in srgb, var(--list-hover-color, var(--link-color, @blurColor)) 12%, transparent);
 }
@@ -202,11 +203,6 @@
 // last line when it wraps
 .vditor-toolbar__item:has([data-type="edit-mode"]) {
   margin-inline-start: auto;
-}
-
-// a gap, not a divider, between the outline's toggle and the rest of the toolbar
-.vditor-toolbar__item:has([data-type="outline"]) {
-  margin-inline-end: 10px;
 }
 
 .vditor-toolbar__item > .vditor-hint {

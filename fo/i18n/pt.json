@@ -1378,6 +1378,7 @@
     "down": "Para baixo",
     "edit": "Editar",
     "find": "Localizar",
+    "findTip": "Localizar <{shortcut}>, {alt}+clique para substituir",
     "find-placeholder": "Localizar no documento…",
     "find-no-result": "Nenhum resultado",
     "find-match-case": "Diferenciar maiúsculas e minúsculas",

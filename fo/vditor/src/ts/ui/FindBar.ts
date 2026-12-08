@@ -808,6 +808,11 @@ export class FindBar {
         this.input.select();
     }
 
+    /** Whether the replace row is open */
+    public isReplaceExpanded() {
+        return this.replaceExpanded;
+    }
+
     /** Ctrl+F on the open bar: back to the search alone, its replace row folded */
     public focusFindOnly() {
         this.setReplaceExpanded(false);
@@ -821,12 +826,20 @@ export class FindBar {
         this.replaceInput.select();
     }
 
+    /** The toolbar's search button shows whether the bar is open */
+    private setButtonActive(active: boolean) {
+        const button = this.vditor.toolbar.elements.find?.firstElementChild;
+        button?.classList.toggle("vditor-menu--current", active);
+        button?.setAttribute("aria-pressed", String(active));
+    }
+
     /** Opening the bar: the narrow editor's outline drawer, over the page like a menu, closes */
     private open() {
         if (isMobileOutlineDrawerOpen(this.vditor)) {
             closeMobileOutline(this.vditor);
         }
         this.element.style.display = "flex";
+        this.setButtonActive(true);
     }
 
     public show(shouldFocusInput = false) {
@@ -858,6 +871,7 @@ export class FindBar {
 
     public hide() {
         this.element.style.display = "none";
+        this.setButtonActive(false);
         this.setReplaceExpanded(false);
         this.findComposing = false;
         this.cancelRestoreFindFocus();

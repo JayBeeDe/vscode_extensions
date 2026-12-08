@@ -26,11 +26,22 @@ export class Find extends MenuItem {
             }
         };
 
+        // as Ctrl+F, and with Alt (Option on a Mac) as Ctrl+H: search, or search and replace; the same
+        // click again, on the bar it opened, closes it
         btn.addEventListener(getEventName(), (e) => {
             e.preventDefault();
             const bar = getOrCreateBar();
-            if (bar.isVisible()) {
-                bar.focusInput();
+            const replace = (e as MouseEvent).altKey && !isReadOnly(vditor);
+            if (bar.isVisible() && bar.isReplaceExpanded() === replace) {
+                bar.hide();
+            } else if (replace) {
+                if (bar.isVisible()) {
+                    bar.focusReplaceInput();
+                } else {
+                    bar.showReplace();
+                }
+            } else if (bar.isVisible()) {
+                bar.focusFindOnly();
             } else {
                 bar.show(true);
             }

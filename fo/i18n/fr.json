@@ -1382,6 +1382,7 @@
     "down": "Descendre",
     "edit": "Modifier",
     "find": "Rechercher",
+    "findTip": "Rechercher <{shortcut}>, {alt}+clic pour remplacer",
     "find-placeholder": "Rechercher dans le document…",
     "find-no-result": "Aucun résultat",
     "find-match-case": "Respecter la casse",

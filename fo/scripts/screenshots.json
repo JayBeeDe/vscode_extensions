@@ -44,7 +44,7 @@
         },
         { "name": "xmind", "file": "test/xmind/Sample.xmind", "profiles": ["light", "dark"], "navigation": true },
         {
-            "name": "export", "image": "screenshot-export.png", "file": "test/markdown/Showcase.md", "profiles": ["export"], "ready": ".vditor-reset h1, .vditor-reset h2",
+            "name": "export", "image": "screenshot-markdown-export-dark.png", "file": "test/markdown/Showcase.md", "profiles": ["export"], "ready": ".vditor-reset h1, .vditor-reset h2",
             "keepLayout": true,
             "clip": { "part": ".part.editor", "width": 788, "height": 150 },
             "box": [".vditor-toolbar [data-type=\"exportPdf\"]", ".vditor-toolbar [data-type=\"exportDocx\"]", ".vditor-toolbar [data-type=\"exportHtml\"]"]
