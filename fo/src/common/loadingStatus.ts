@@ -51,6 +51,11 @@ const OVERLAY_STYLE = `
     text-overflow: ellipsis;
     white-space: nowrap;
 }
+/* its text selected in the accent of the VS Code theme, as in the viewers */
+#office-loading ::selection {
+    background: color-mix(in srgb, var(--vscode-focusBorder, var(--vscode-textLink-foreground, #0e70c0)) 45%, transparent);
+    color: inherit;
+}
 @keyframes office-loading-spin {
     to { transform: rotate(360deg); }
 }
