@@ -249,6 +249,26 @@
     // never so wide that the close button is left alone on a line
     flex: 1 1 min(360px, calc(100% - 40px));
     box-sizing: border-box;
+
+    // a divider between the search and the replace, in the gap between them, as the toolbar's
+    // (VS Code's accent); none when the replace wraps to a line of its own (FindBar.ts)
+    &--replace {
+      position: relative;
+
+      &::before {
+        content: "";
+        position: absolute;
+        left: -7px;
+        top: 50%;
+        height: calc(var(--toolbar-height) - (var(--toolbar-divider-margin-top) * 2));
+        transform: translateY(-50%);
+        border-left: 1px solid var(--list-hover-color, var(--link-color, @blurColor));
+      }
+    }
+  }
+
+  &--wrapped &__row--replace::before {
+    display: none;
   }
 
   &__input {

@@ -175,6 +175,12 @@ export class FindBar {
         this.replaceRow = this.element.querySelector(".vditor-find-bar__row--replace") as HTMLElement;
         this.replaceToggleBtn = this.element.querySelector("[data-action='toggle-replace']") as HTMLButtonElement;
         this.countEl = this.element.querySelector(".vditor-find-bar__count") as HTMLElement;
+        // the replace on a line of its own (a narrow editor): no divider before it
+        new ResizeObserver(() => {
+            const wrapped = this.replaceExpanded
+                && this.replaceRow.offsetTop > (this.input.parentElement as HTMLElement).offsetTop;
+            this.element.classList.toggle("vditor-find-bar--wrapped", wrapped);
+        }).observe(this.element);
         // a read-only page (a folder's listing) is searched, never changed: no replace
         if (isReadOnly(vditor)) {
             this.replaceToggleBtn.style.display = "none";
