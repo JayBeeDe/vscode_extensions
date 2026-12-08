@@ -97,7 +97,9 @@ const tooltipText = (vditor: IVditor, url: string, title: string) => {
 
 /**
  * A tooltip of the editor's own that the browser never shows (a title attribute would be shown by
- * the browser too): the read-only page's. Only the box shows it, the nearest tooltip winning.
+ * the browser too): the read-only page's, rendered HTML's and the front matter's (wysiwyg/index.ts).
+ * Only the box shows it, the nearest tooltip winning: an image's own in rendered HTML, rather than
+ * the HTML's.
  */
 export const EDITOR_TOOLTIP_ATTRIBUTE = "data-vditor-tooltip";
 
@@ -107,8 +109,8 @@ const POINTER_PLACED_MIN_HEIGHT = 48;
 /**
  * The tooltips of the page, all in one box of their own, in the editor's style rather than the
  * browser's. A markdown link's says what a click does. Any other element of the page with a title
- * attribute (an image's own tooltip, rendered HTML's, the front matter's, a diagram's, a read-only
- * page's: wysiwyg/index.ts) shows that title.
+ * attribute (an image's own tooltip, a diagram's) or EDITOR_TOOLTIP_ATTRIBUTE (rendered HTML's, the
+ * front matter's, a read-only page's: wysiwyg/index.ts) shows that tooltip.
  *
  * A link's or an image's title attribute is its tooltip in the markdown, so it is never changed
  * for this: in WYSIWYG it is only taken off while the pointer is on it, the browser showing it too

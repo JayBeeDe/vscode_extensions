@@ -382,15 +382,17 @@ class WYSIWYG {
                 this.element.setAttribute(EDITOR_TOOLTIP_ATTRIBUTE, window.VditorI18n.readOnlyPage);
                 return;
             }
+            // in the editor's tooltip box only: a title would be shown by the browser in its own
+            // style, in place of the tooltip of what the HTML holds (an image's), taken off on hover
             const html = event.target.closest?.(
                 "[data-type='html-block'][contenteditable='false'], [data-type='html-inline'][contenteditable='false']");
             const key = isMacPlatform() ? "⌥" : "Alt";
-            if (html && !html.hasAttribute("title")) {
-                html.setAttribute("title", window.VditorI18n.htmlReadOnly.replace("{key}", key));
+            if (html && !html.hasAttribute(EDITOR_TOOLTIP_ATTRIBUTE)) {
+                html.setAttribute(EDITOR_TOOLTIP_ATTRIBUTE, window.VditorI18n.htmlReadOnly.replace("{key}", key));
             }
             const panel = event.target.closest?.("[data-type='yaml-front-matter'] .vditor-properties");
-            if (panel && !panel.hasAttribute("title")) {
-                panel.setAttribute("title", window.VditorI18n.frontMatterReadOnly.replace("{key}", key));
+            if (panel && !panel.hasAttribute(EDITOR_TOOLTIP_ATTRIBUTE)) {
+                panel.setAttribute(EDITOR_TOOLTIP_ATTRIBUTE, window.VditorI18n.frontMatterReadOnly.replace("{key}", key));
             }
         });
 
