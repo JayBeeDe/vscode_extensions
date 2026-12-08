@@ -482,6 +482,27 @@ body.office-adaptive-theme .noResults {
     overflow: visible !important;
 }
 
+/* The sidebar's edge: a line drawn over its content (the outline's and thumbnails' backgrounds hid the
+   inset shadow below them), as strong as the toolbar's bottom line and in its colour */
+#sidebarContainer::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background-color: var(--toolbar-border-color);
+    pointer-events: none;
+    z-index: 1;
+}
+
+html[dir="ltr"] #sidebarContainer::after {
+    right: 0;
+}
+
+html[dir="rtl"] #sidebarContainer::after {
+    left: 0;
+}
+
 #sidebarResizer {
     width: 8px !important;
     cursor: col-resize !important;
