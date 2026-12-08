@@ -91,8 +91,11 @@ export async function getToolbar(resPath, i18n, onSave = null, isWeb = false, on
         },
         "table",
         "quote",
-        "code",
-        "inline-code",
+        // a code block, or inline code on Alt+click (vditor/src/ts/toolbar/Code.ts)
+        {
+            name: 'code',
+            tip: i18n.codeTip.replace('{alt}', altKeyTip),
+        },
         // WYSIWYG / instant rendering, at the right end (vditor/src/assets/less/_toolbar.less)
         "edit-mode",
     ]

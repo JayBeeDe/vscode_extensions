@@ -163,6 +163,8 @@ This extension replaces the default Markdown editor with a WYSIWYG editor.
 
 The links, the toolbar, the menus, the tables, the horizontal rules, the outline sidebar and the HTML editor take the accent color of your VS Code theme.
 
+The toolbar's code button inserts a code block; Alt+click (Option+click on macOS) inserts inline code instead, and with the caret in inline code, a click removes it.
+
 The toolbar's search button, next to the outline's, opens the find bar (as `Ctrl+F`); Alt+click (Option+click on macOS) opens it with replace (as `Ctrl+H`). The same click or shortcut again closes it. Text selected on one line, in the page or a code block, becomes the search. The search finds the text as the page shows it: the Markdown and HTML written in it (backticks, `**`, tags, a link's address) are ignored, and it is found across formatting (`foo **bar**` for "foo bar"); with **Use Regular Expression** on, it is taken as written. The editor's keyboard shortcuts are listed in [Keyboard shortcuts](#keyboard-shortcuts).
 
 A Markdown file is saved following [markdownlint](https://github.com/DavidAnson/markdownlint)'s rules. Two quotes or callouts one after the other are kept apart by an empty HTML comment, `<!-- -->`, which shows nothing: the other way to satisfy its rule MD028, a `>` on the blank line between them, would join them into one.

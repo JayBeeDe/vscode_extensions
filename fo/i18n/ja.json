@@ -280,6 +280,7 @@
     "edit": "修正",
     "find": "検索",
     "findTip": "検索 <{shortcut}>、{alt}+クリックで置換",
+    "codeTip": "コードブロック、{alt}+クリックでインラインコード",
     "find-placeholder": "文書内を検索…",
     "find-no-result": "結果なし",
     "edit-mode": "編集モード",

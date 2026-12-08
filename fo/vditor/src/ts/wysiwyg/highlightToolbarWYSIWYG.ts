@@ -229,7 +229,8 @@ export const highlightToolbarWYSIWYG = (vditor: IVditor) => {
                     "list",
                     "ordered-list",
                     "check",
-                    "code",
+                    // one button for both kinds of code: it stays enabled, to remove the inline code
+                    ...(vditor.toolbar.elements.code === vditor.toolbar.elements["inline-code"] ? [] : ["code"]),
                     "upload",
                     "link",
                     "table",

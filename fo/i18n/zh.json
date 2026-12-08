@@ -1384,6 +1384,7 @@
     "edit": "编辑",
     "find": "搜索",
     "findTip": "搜索 <{shortcut}>，{alt}+单击替换",
+    "codeTip": "代码块，{alt}+单击插入行内代码",
     "find-placeholder": "在文档中搜索…",
     "find-no-result": "无结果",
     "find-match-case": "区分大小写",

@@ -1360,6 +1360,7 @@
     "edit": "Editar",
     "find": "Buscar",
     "findTip": "Buscar <{shortcut}>, {alt}+clic para reemplazar",
+    "codeTip": "Bloque de código, {alt}+clic para código en línea",
     "find-placeholder": "Buscar en el documento…",
     "find-no-result": "Sin resultados",
     "find-match-case": "Coincidir mayúsculas y minúsculas",

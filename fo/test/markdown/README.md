@@ -56,6 +56,7 @@ test/markdown/
 6. Open `Popups.md` and edit each sample in its popup (front matter, link, reference link, image, inline and block HTML, footnote, code block language, table menus), save, and check that the source is unchanged.
 7. Open `Html-In-Tables.md` in both edit modes, check that each cell shows what its HTML says, save, and check that the first table is unchanged and the second one converted to Markdown as it says.
 8. Open `Find.md` in both edit modes and type each search of its table in the find bar: each finds the words it says.
+9. Open `Popups.md` in both edit modes: the toolbar's code button inserts a code block at the caret, Alt+click on it turns the selected words into inline code, and a click with the caret in inline code (such as `Alt+Enter`) removes it.
 
 ## File Relationships (Overview)
 

@@ -17,6 +17,7 @@ import {Outline} from "./Outline";
 import {Redo} from "./Redo";
 import {bindToolbarTooltipDismiss, toggleSubMenu} from "./setToolbar";
 import {Undo} from "./Undo";
+import {Code} from "./Code";
 import {Upload} from "./Upload";
 
 export class Toolbar {
@@ -74,7 +75,6 @@ export class Toolbar {
             case "list":
             case "ordered-list":
             case "check":
-            case "code":
             case "inline-code":
             case "link":
             case "table":
@@ -108,6 +108,9 @@ export class Toolbar {
                 break;
             case "find":
                 menuItemObj = new Find(vditor, menuItem);
+                break;
+            case "code":
+                menuItemObj = new Code(vditor, menuItem);
                 break;
             case "edit-mode":
                 menuItemObj = new EditMode(vditor, menuItem);
@@ -144,6 +147,10 @@ export class Toolbar {
         }
 
         this.elements[key] = menuItemObj.element;
+        // the code button also stands for inline code (Alt+click): it shows when the caret is in it
+        if (key === "code" && !this.elements["inline-code"]) {
+            this.elements["inline-code"] = menuItemObj.element;
+        }
         return menuItemObj.element;
     }
 }

@@ -92,7 +92,9 @@ export const highlightToolbarIR = (vditor: IVditor) => {
         const codeElement = hasClosestByAttribute(typeElement, "data-type", "code");
         if (codeElement) {
             disableToolbar(vditor.toolbar.elements, ["headings", ...Constants.HEADING_TOOLBARS, "bold", "italic", "strike", "line", "quote",
-                "list", "ordered-list", "check", "code", "upload", "link", "table"]);
+                "list", "ordered-list", "check", "upload", "link", "table",
+                // one button for both kinds of code: it stays enabled, to remove the inline code
+                ...(vditor.toolbar.elements.code === vditor.toolbar.elements["inline-code"] ? [] : ["code"])]);
             setCurrentToolbar(vditor.toolbar.elements, ["inline-code"]);
         }
 

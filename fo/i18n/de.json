@@ -1406,6 +1406,7 @@
     "edit": "Bearbeiten",
     "find": "Suchen",
     "findTip": "Suchen <{shortcut}>, {alt}+Klick zum Ersetzen",
+    "codeTip": "Codeblock, {alt}+Klick für Inline-Code",
     "find-placeholder": "Im Dokument suchen…",
     "find-no-result": "Keine Ergebnisse",
     "find-match-case": "Groß-/Kleinschreibung beachten",
