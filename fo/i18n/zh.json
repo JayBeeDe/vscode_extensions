@@ -1389,7 +1389,6 @@
     "find-match-case": "区分大小写",
     "find-whole-word": "整词匹配",
     "find-regex": "使用正则表达式",
-    "find-toggle-replace": "展开替换",
     "find-previous": "上一个 <Shift+Enter>",
     "find-next": "下一个 <Enter>",
     "find-replace": "替换",

@@ -1411,7 +1411,6 @@
     "find-match-case": "Groß-/Kleinschreibung beachten",
     "find-whole-word": "Ganzes Wort",
     "find-regex": "Regulären Ausdruck verwenden",
-    "find-toggle-replace": "Ersetzen ein-/ausblenden",
     "find-previous": "Vorheriges <Umschalt+Eingabe>",
     "find-next": "Nächstes <Eingabe>",
     "find-replace": "Ersetzen",

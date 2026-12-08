@@ -1384,7 +1384,6 @@
     "find-match-case": "Diferenciar maiúsculas e minúsculas",
     "find-whole-word": "Palavra inteira",
     "find-regex": "Usar expressão regular",
-    "find-toggle-replace": "Alternar substituição",
     "find-previous": "Anterior <Shift+Enter>",
     "find-next": "Próximo <Enter>",
     "find-replace": "Substituir",

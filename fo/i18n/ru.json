@@ -342,7 +342,6 @@
     "find-match-case": "Учитывать регистр",
     "find-whole-word": "Слово целиком",
     "find-regex": "Регулярное выражение",
-    "find-toggle-replace": "Показать или скрыть замену",
     "find-previous": "Назад <Shift+Enter>",
     "find-next": "Далее <Enter>",
     "find-replace": "Заменить",

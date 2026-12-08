@@ -148,7 +148,6 @@ export class FindBar {
     private input: HTMLInputElement;
     private replaceInput: HTMLInputElement;
     private replaceRow: HTMLElement;
-    private replaceToggleBtn: HTMLButtonElement;
     private countEl: HTMLElement;
     private matches: FindMatch[] = [];
     private currentIndex = -1;
@@ -185,7 +184,6 @@ export class FindBar {
                 <button type="button" class="vditor-find-bar__option" data-option="matchCase" title="${i18n?.["find-match-case"] || "Match Case"}">Aa</button>
                 <button type="button" class="vditor-find-bar__option" data-option="wholeWord" title="${i18n?.["find-whole-word"] || "Whole Word"}">W</button>
                 <button type="button" class="vditor-find-bar__option" data-option="regex" title="${i18n?.["find-regex"] || "Use Regular Expression"}">.*</button>
-                <button type="button" class="vditor-find-bar__option" data-action="toggle-replace" title="${i18n?.["find-toggle-replace"] || "Toggle Replace"}">R</button>
                 <button type="button" class="vditor-find-bar__nav" data-dir="-1" title="${i18n?.["find-previous"] || "Previous <Shift+Enter>"}">${c("arrow-up")}</button>
                 <button type="button" class="vditor-find-bar__nav" data-dir="1" title="${i18n?.["find-next"] || "Next <Enter>"}">${c("arrow-down")}</button>
             </div>
@@ -204,7 +202,6 @@ export class FindBar {
         this.input = this.element.querySelector(".vditor-find-bar__input") as HTMLInputElement;
         this.replaceInput = this.element.querySelector(".vditor-find-bar__input--replace") as HTMLInputElement;
         this.replaceRow = this.element.querySelector(".vditor-find-bar__row--replace") as HTMLElement;
-        this.replaceToggleBtn = this.element.querySelector("[data-action='toggle-replace']") as HTMLButtonElement;
         this.countEl = this.element.querySelector(".vditor-find-bar__count") as HTMLElement;
         // the replace on a line of its own (a narrow editor): no divider before it
         new ResizeObserver(() => {
@@ -212,10 +209,6 @@ export class FindBar {
                 && this.replaceRow.offsetTop > (this.input.parentElement as HTMLElement).offsetTop;
             this.element.classList.toggle("vditor-find-bar--wrapped", wrapped);
         }).observe(this.element);
-        // a read-only page (a folder's listing) is searched, never changed: no replace
-        if (isReadOnly(vditor)) {
-            this.replaceToggleBtn.style.display = "none";
-        }
 
         this.input.addEventListener("focus", () => {
             this.activeFindField = this.input;
@@ -276,7 +269,6 @@ export class FindBar {
         (this.element.querySelector("[data-dir='-1']") as HTMLElement).addEventListener("click", () => this.navigate(-1));
         (this.element.querySelector("[data-dir='1']") as HTMLElement).addEventListener("click", () => this.navigate(1));
         (this.element.querySelector(".vditor-find-bar__close") as HTMLElement).addEventListener("click", () => this.hide());
-        this.replaceToggleBtn.addEventListener("click", () => this.toggleReplace());
         (this.element.querySelector("[data-action='replace']") as HTMLElement).addEventListener("click", () => this.replaceCurrent());
         (this.element.querySelector("[data-action='replace-all']") as HTMLElement).addEventListener("click", () => this.replaceAll());
         this.element.querySelectorAll<HTMLElement>("[data-option]").forEach((button) => {
@@ -471,18 +463,6 @@ export class FindBar {
         expanded = expanded && !isReadOnly(this.vditor);
         this.replaceExpanded = expanded;
         this.replaceRow.style.display = expanded ? "flex" : "none";
-        this.replaceToggleBtn.classList.toggle("vditor-find-bar__option--active", expanded);
-        this.replaceToggleBtn.setAttribute("aria-pressed", String(expanded));
-    }
-
-    private toggleReplace() {
-        this.setReplaceExpanded(!this.replaceExpanded);
-        if (this.replaceExpanded) {
-            this.replaceInput.focus();
-            this.replaceInput.select();
-        } else {
-            this.focusInput();
-        }
     }
 
     /** Finds the matches anew; `reveal` scrolls the current one into view */

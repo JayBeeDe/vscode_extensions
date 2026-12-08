@@ -1365,7 +1365,6 @@
     "find-match-case": "Coincidir mayúsculas y minúsculas",
     "find-whole-word": "Palabra completa",
     "find-regex": "Usar expresión regular",
-    "find-toggle-replace": "Mostrar u ocultar reemplazar",
     "find-previous": "Anterior <Shift+Enter>",
     "find-next": "Siguiente <Enter>",
     "find-replace": "Reemplazar",

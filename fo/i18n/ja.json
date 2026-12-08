@@ -339,7 +339,6 @@
     "find-match-case": "大文字と小文字を区別",
     "find-whole-word": "単語単位",
     "find-regex": "正規表現を使用",
-    "find-toggle-replace": "置換の表示/非表示",
     "find-previous": "前へ <Shift+Enter>",
     "find-next": "次へ <Enter>",
     "find-replace": "置換",

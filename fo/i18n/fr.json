@@ -1388,7 +1388,6 @@
     "find-match-case": "Respecter la casse",
     "find-whole-word": "Mot entier",
     "find-regex": "Utiliser une expression régulière",
-    "find-toggle-replace": "Afficher/masquer le remplacement",
     "find-previous": "Précédent <Maj+Entrée>",
     "find-next": "Suivant <Entrée>",
     "find-replace": "Remplacer",

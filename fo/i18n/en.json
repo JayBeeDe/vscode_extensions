@@ -1397,7 +1397,6 @@
     "find-match-case": "Match Case",
     "find-whole-word": "Whole Word",
     "find-regex": "Use Regular Expression",
-    "find-toggle-replace": "Toggle Replace",
     "find-previous": "Previous <Shift+Enter>",
     "find-next": "Next <Enter>",
     "find-replace": "Replace",
