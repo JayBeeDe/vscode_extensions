@@ -6,6 +6,7 @@ import { getModeEditorElement, getModePopover } from "../codeBlock/codeBlockLang
 import { loadCodeMirrorHighlightLanguage } from "../codeBlock/codeBlockHighlightLanguages";
 import { stopHandledCodeMirrorKeymap, vditorCodeMirrorSetup } from "../codeBlock/codeMirrorSetup";
 import { Constants } from "../constants";
+import { KEPT_HTML_ATTRIBUTE, keptHtmlNode } from "../markdown/inlineHtmlRoundTrip";
 import { hasClosestByAttribute, hasClosestByClassName } from "../util/hasClosest";
 import { resolveAdjacentElementFromRange } from "../util/rangeAdjacentElement";
 import { getEditorRange, setSelectionFocus } from "../util/selection";
@@ -316,7 +317,11 @@ const createHtmlInlineTargetWithVditor = (vditor: IVditor, element: HTMLElement)
     focusElement: element,
     getSource: () => decodeMdSourceAttr(element.getAttribute("data-md-source")),
     applySource: (source: string) => {
-        const newHtml = renderHtmlInlineFromMd(vditor, source);
+        // HTML kept whole (a list in a table cell, an entity: inlineHtmlRoundTrip.ts) stays so:
+        // rendered alone, out of its table, Lute would mangle it again
+        const newHtml = element.hasAttribute(KEPT_HTML_ATTRIBUTE) && source.trim()
+            ? keptHtmlNode(source.trim(), vditor.currentMode === "ir").replace(/\u200b/g, "")
+            : renderHtmlInlineFromMd(vditor, source);
         if (newHtml) {
             const wrapper = document.createElement("div");
             wrapper.innerHTML = newHtml;

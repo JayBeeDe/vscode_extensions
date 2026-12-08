@@ -1,3 +1,4 @@
+import {keepInlineHtml} from "./inlineHtmlRoundTrip";
 import {keepWhatLuteDrops} from "./luteRoundTrip";
 import {keepTableCellSpaces} from "./tableCellSpace";
 
@@ -30,5 +31,6 @@ export const setLute = (options: ILuteOptions) => {
     if (options.lazyLoadImage) {
         lute.SetImageLazyLoading(options.lazyLoadImage);
     }
-    return keepTableCellSpaces(keepWhatLuteDrops(lute));
+    // the inline HTML kept whole outermost: hidden from the others first, given back last
+    return keepInlineHtml(keepTableCellSpaces(keepWhatLuteDrops(lute)));
 };

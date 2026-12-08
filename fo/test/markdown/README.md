@@ -13,6 +13,7 @@ test/markdown/
 ├── Popups.md           ← one sample per editor popup (front matter, links, image, HTML, footnote...)
 ├── Front-Matter-Title.md ← a front matter title: Heading 1 grayed out, the `#` heading removed on save
 ├── Saved-As-Written.md ← what Lute drops, kept on save: block IDs, reference titles, [TOC]
+├── Html-In-Tables.md  ← HTML in table cells: <br>, a list, details, entities, spaces before tags
 ├── Folder-Navigation.md ← browsing folders: Browse Folder, the Previous link, README fallbacks
 ├── Folders/             ← the folders it browses
 │   ├── With README.markdown/
@@ -52,6 +53,7 @@ test/markdown/
 4. Open `Callouts.md` and check the five built-in callout types and the custom types.
 5. In `Reference/Glossary.md`, check same-page and cross-page block references such as `[[#^sample-block]]`.
 6. Open `Popups.md` and edit each sample in its popup (front matter, link, reference link, image, inline and block HTML, footnote, code block language, table menus), save, and check that the source is unchanged.
+7. Open `Html-In-Tables.md` in both edit modes, check that each cell shows what its HTML says, save, and check that the first table is unchanged and the second one converted to Markdown as it says.
 
 ## File Relationships (Overview)
 

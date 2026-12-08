@@ -337,6 +337,15 @@
     }
   }
 
+  // inline HTML holding a block, kept whole (a list in a table cell: markdown/inlineHtmlRoundTrip.ts):
+  // in a box of its own, which the click on it and the hover outline need (a block in an inline
+  // element is outside its box)
+  .vditor-ir__node[data-type="html-inline"].vditor-html-inline--block {
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: top;
+  }
+
   .vditor-wysiwyg__block[data-type="html-block"].vditor-html-block--readonly,
   .vditor-ir__node[data-type="html-block"].vditor-html-block--readonly,
   .vditor-wysiwyg__block[data-type="html-block"][contenteditable="false"],

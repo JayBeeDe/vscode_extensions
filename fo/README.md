@@ -167,7 +167,7 @@ The editor's keyboard shortcuts are listed in [Keyboard shortcuts](#keyboard-sho
 
 A Markdown file is saved following [markdownlint](https://github.com/DavidAnson/markdownlint)'s rules. Two quotes or callouts one after the other are kept apart by an empty HTML comment, `<!-- -->`, which shows nothing: the other way to satisfy its rule MD028, a `>` on the blank line between them, would join them into one.
 
-A front matter `title:` with a value is the document's title, as markdownlint reads it: the toolbar's **Heading 1** is grayed out, and on save the `#` heading is removed (with several, every heading goes one level down). An empty `title:` is removed on save. Two things are kept as written even though markdownlint reports them: HTML (MD033), and an Obsidian tag at the start of a line, `#tag` (MD018).
+A front matter `title:` with a value is the document's title, as markdownlint reads it: the toolbar's **Heading 1** is grayed out, and on save the `#` heading is removed (with several, every heading goes one level down). An empty `title:` is removed on save. Two things are kept as written even though markdownlint reports them: HTML (MD033), table cells' included (`<br>`, the only line break a cell can hold, a list, `<details>`), and an Obsidian tag at the start of a line, `#tag` (MD018).
 
 An emoji shortcode such as `:rocket:` is shown and saved as written, as in Obsidian; a callout's icon written as one (`> [!TIP] :rocket: Launch`) shows its emoji. A foldable callout keeps its marker (`> [!NOTE]- Title`).
 

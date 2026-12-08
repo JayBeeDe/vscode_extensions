@@ -28,7 +28,7 @@ export interface LintFormatOptions {
 // Protected regions: code blocks, front matter, math blocks, inline code. The text rules skip them.
 // ---------------------------------------------------------------------------------------------
 
-interface Line {
+export interface Line {
     text: string;
     /** inside a code block, math block or front matter: left as it is */
     code: boolean;
@@ -90,7 +90,7 @@ const splitLines = (markdown: string): Line[] => {
 const joinLines = (lines: Line[]) => lines.map((line) => line.text).join("\n");
 
 /** Applies `fix` to the text outside inline code spans (`code`) and autolinks (<url>). */
-const outsideInlineCode = (text: string, fix: (part: string) => string): string => {
+export const outsideInlineCode = (text: string, fix: (part: string) => string): string => {
     const parts = text.split(/(`+[^`]*?`+|<[a-z][a-z0-9+.-]*:[^>\s]*>)/i);
     return parts.map((part, i) => (i % 2 === 1 ? part : fix(part))).join("");
 };
@@ -133,13 +133,13 @@ const decodeURIComponentSafe = (text: string) => {
 };
 
 // the CommonMark HTML blocks (https://spec.commonmark.org/0.31.2/#html-blocks) that end at a blank line
-const HTML_BLOCK_TAGS = "address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul";
+export const HTML_BLOCK_TAGS = "address|article|aside|base|basefont|blockquote|body|caption|center|col|colgroup|dd|details|dialog|dir|div|dl|dt|fieldset|figcaption|figure|footer|form|frame|frameset|h[1-6]|head|header|hr|html|iframe|legend|li|link|main|menu|menuitem|nav|noframes|ol|optgroup|option|p|param|search|section|summary|table|tbody|td|tfoot|th|thead|title|tr|track|ul";
 const HTML_BLOCK_START_RE = new RegExp(`^ {0,3}</?(?:${HTML_BLOCK_TAGS})(?:\\s|/?>|$)`, "i");
 // a line holding only one complete tag (type 7), which cannot interrupt a paragraph
 const HTML_TAG_LINE_RE = /^ {0,3}(?:<(?!(?:script|style|pre|textarea)\b)[a-z][a-z0-9-]*(?:\s+[a-z_:][\w.:-]*(?:\s*=\s*(?:"[^"]*"|'[^']*'|[^\s"'=<>`]+))?)*\s*\/?>|<\/[a-z][a-z0-9-]*\s*>)\s*$/i;
 
 /** The indexes of the lines inside a top-level HTML block that ends at a blank line. */
-const htmlBlockLines = (lines: Line[]) => {
+export const htmlBlockLines = (lines: Line[]) => {
     const inside = new Set<number>();
     let inBlock = false;
     let inParagraph = false;
@@ -177,7 +177,8 @@ const hasAttributesBeyond = (tag: string, allowed: string[]) => {
  * is written as it is. `root` is a copy of the editor's DOM.
  */
 export const keepVoidInlineHtml = (root: ParentNode) => {
-    for (const element of Array.from(root.querySelectorAll('[data-type="html-inline"][data-md-source]:not([data-open-tag])'))) {
+    // (not the HTML kept whole, written by its own Lute wrapper: inlineHtmlRoundTrip.ts)
+    for (const element of Array.from(root.querySelectorAll('[data-type="html-inline"][data-md-source]:not([data-open-tag]):not([data-html-kept])'))) {
         const node = element.ownerDocument.createElement("span");
         node.setAttribute("data-type", "html-inline");
         node.textContent = (element.getAttribute("data-md-source") || "").replace(/_esc_newline_/g, "\n");
@@ -193,13 +194,39 @@ export const keepVoidInlineHtml = (root: ParentNode) => {
  */
 const convertInlineHtml = (markdown: string) => {
     let blockLines: Set<number> | undefined;
+    let tableRows: Set<number> | undefined;
     return mapTextLines(markdown, (text, index, lines) => {
         blockLines ??= htmlBlockLines(lines);
-        return blockLines.has(index) ? text : convertInlineHtmlLine(text);
+        tableRows ??= tableLines(lines);
+        return blockLines.has(index) ? text : convertInlineHtmlLine(text, tableRows.has(index));
     });
 };
 
-const convertInlineHtmlLine = (text: string) => outsideInlineCode(text, (part) => part
+/**
+ * The indexes of the lines of the tables: a header row, the delimiter row under it, and the rows
+ * that follow up to a blank line or a line without a pipe.
+ */
+export const tableLines = (lines: Line[]) => {
+    const rows = new Set<number>();
+    for (let i = 1; i < lines.length; i++) {
+        if (lines[i].code || lines[i - 1].code || !DELIMITER_RE.test(lines[i].text) || !lines[i - 1].text.includes("|")) {
+            continue;
+        }
+        rows.add(i - 1);
+        let end = i;
+        while (end < lines.length && !lines[end].code && lines[end].text.includes("|") && !isBlank(lines[end].text)) {
+            rows.add(end++);
+        }
+        i = end;
+    }
+    return rows;
+};
+
+/**
+ * In a table row, `<br>` is kept: a cell can't hold a blank line, so it is the only line break a
+ * cell has, and the blank line would end the table (the rest of the row a paragraph under it).
+ */
+const convertInlineHtmlLine = (text: string, tableRow = false) => outsideInlineCode(text, (part) => part
     .replace(/<img\b[^>]*>/gi, (tag) => {
         const src = attribute(tag, "src");
         // a size, an alignment, a class...: Markdown has no syntax for them, the tag is kept
@@ -217,7 +244,7 @@ const convertInlineHtmlLine = (text: string) => outsideInlineCode(text, (part) =
     .replace(/<(strong|b)>([^<]*?)<\/\1>/gi, (_tag, _name, inner: string) => (inner.trim() ? `**${inner.trim()}**` : inner))
     .replace(/<(em|i)>([^<]*?)<\/\1>/gi, (_tag, _name, inner: string) => (inner.trim() ? `*${inner.trim()}*` : inner))
     // a line break: a new paragraph, the only break markdownlint and the editor both keep
-    .replace(/\s*<br\s*\/?>\s*/gi, "\n\n"));
+    .replace(/\s*<br\s*\/?>\s*/gi, (tag) => (tableRow ? tag : "\n\n")));
 
 /** A hard line break (2 trailing spaces or a backslash) ends the paragraph too. */
 const hardBreaksToParagraphs = (markdown: string) => {
@@ -304,7 +331,7 @@ const padTables = (markdown: string) => {
 
 /**
  * Lute drops the space before the first inline element of a table cell (`x, \`code\``,
- * `see **bold**`, `a [link](u)`...): shown and written glued (`x,\`code\``). A zero-width space
+ * `see **bold**`, `a [link](u)`, `press <kbd>`, `a \\| b`...): shown and written glued (`x,\`code\``). A zero-width space
  * after it keeps it; Lute uses that character itself and doesn't write it.
  */
 const keepSpacesInTableCells = (markdown: string) => {
@@ -313,7 +340,8 @@ const keepSpacesInTableCells = (markdown: string) => {
         if (line.code || !/^\s*\|.*\|\s*$/.test(line.text) || DELIMITER_RE.test(line.text)) {
             continue;
         }
-        line.text = line.text.replace(/(\S) (?=`|\*|_(?=\S)|!?\[|\$|~~|==)/g, "$1 \u200b");
+        // also before inline HTML, a comment and an escaped pipe (`press <kbd>`, `a <!-- x -->`, `a \\| b`)
+        line.text = line.text.replace(/(\S) (?=`|\*|_(?=\S)|!?\[|\$|~~|==|<[a-z!/]|\\\|)/gi, "$1 \u200b");
     }
     return joinLines(lines);
 };
