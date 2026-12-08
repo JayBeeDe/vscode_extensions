@@ -15,6 +15,7 @@ test/markdown/
 ├── Saved-As-Written.md ← what Lute drops, kept on save: block IDs, reference titles, [TOC]
 ├── Html-In-Tables.md  ← HTML in table cells: <br>, a list, details, entities, spaces before tags
 ├── Folder-Navigation.md ← browsing folders: Browse Folder, the Previous link, README fallbacks
+├── Find.md             ← the find bar: searches written with Markdown or HTML find the text as shown
 ├── Folders/             ← the folders it browses
 │   ├── With README.markdown/
 │   │   ├── README.markdown
@@ -54,6 +55,7 @@ test/markdown/
 5. In `Reference/Glossary.md`, check same-page and cross-page block references such as `[[#^sample-block]]`.
 6. Open `Popups.md` and edit each sample in its popup (front matter, link, reference link, image, inline and block HTML, footnote, code block language, table menus), save, and check that the source is unchanged.
 7. Open `Html-In-Tables.md` in both edit modes, check that each cell shows what its HTML says, save, and check that the first table is unchanged and the second one converted to Markdown as it says.
+8. Open `Find.md` in both edit modes and type each search of its table in the find bar: each finds the words it says.
 
 ## File Relationships (Overview)
 

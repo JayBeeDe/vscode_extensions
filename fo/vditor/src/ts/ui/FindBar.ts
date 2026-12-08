@@ -24,7 +24,12 @@ const FIND_SKIP_SELECTOR = [
     ".vditor-find-bar",
     "[hidden]",
     "[aria-hidden='true']",
+    // the Markdown marks instant rendering shows around the caret (`**`, `#`, a link's URL...)
+    ".vditor-ir__marker",
 ].join(", ");
+
+// the text searched as one: a match never runs from one of these into the next
+const FIND_BLOCK_SELECTOR = "p, li, td, th, dt, dd, h1, h2, h3, h4, h5, h6, figcaption, [data-block='0']";
 
 const c = (name: string) => `<span class="codicon codicon-${name}" aria-hidden="true"></span>`;
 
@@ -91,6 +96,32 @@ const ensureFindDecorationsField = (view: EditorView) => {
     view.dispatch({
         effects: StateEffect.appendConfig.of([cmDecorationsField]),
     });
+};
+
+/**
+ * The search as the page shows it: what Markdown and HTML write around text (backticks, `**`, `~~`,
+ * `==`, tags, a link's or an image's URL, a heading's `#`, a list's or a quote's mark, escapes) is
+ * dropped, the text kept. A search that is nothing but such marks (`---`, `*`) is kept as typed.
+ */
+const searchTextOf = (query: string) => {
+    let text = query
+        .replace(/<!--[\s\S]*?-->/g, "")
+        .replace(/<\/?[a-zA-Z][^<>]*>/g, "")
+        // ![alt](url) and [text](url "title"), [text][ref], [[page|label]]
+        .replace(/!?\[([^\]]*)\]\([^)]*\)/g, "$1")
+        .replace(/\[([^\]]+)\]\[[^\]]*\]/g, "$1")
+        .replace(/\[\[([^\]|]*)\|?([^\]]*)\]\]/g, (_m, page: string, label: string) => label || page)
+        .replace(/^\s*(?:#{1,6}\s+|>\s*|[-+*]\s+(?:\[[ xX]\]\s+)?|\d+[.)]\s+)+/, "")
+        .replace(/`+/g, "")
+        .replace(/(\*\*|__|~~|==)(?=\S)([\s\S]*?\S)\1/g, "$2")
+        .replace(/(^|[^\w*])([*_])(?=\S)([\s\S]*?\S)\2(?![\w*])/g, "$1$3")
+        .replace(/\\([\\`*_{}[\]()#+\-.!|~<>=])/g, "$1");
+    if (/&(?:#\d+|#x[\da-f]+|[a-z]+);/i.test(text)) {
+        const decoder = document.createElement("textarea");
+        decoder.innerHTML = text;
+        text = decoder.value;
+    }
+    return text.trim() ? text : query;
 };
 
 const escapeRegExp = (value: string) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
@@ -370,7 +401,9 @@ export class FindBar {
     }
 
     private buildPattern() {
-        const query = this.input.value.trim();
+        // a regular expression is taken as written; any other search, as the page shows it
+        const typed = this.input.value.trim();
+        const query = typed && !this.options.regex ? searchTextOf(typed).trim() : typed;
         if (!query) {
             this.compiledPattern = null;
             this.queryError = null;
@@ -489,36 +522,51 @@ export class FindBar {
             },
         });
 
-        const textNodes: Text[] = [];
+        // the text of each block searched as one, across its formatting (`foo **bar**` is found
+        // as "foo bar") and without the zero-width spaces the editor puts around inline code: each
+        // character remembers its text node and offset, a match running from one node to another
+        const blocks: { text: string; at: { node: Text; offset: number }[] }[] = [];
+        let lastBlock: Element | null | undefined;
         let node: Node | null;
         while ((node = walker.nextNode())) {
-            textNodes.push(node as Text);
+            const textNode = node as Text;
+            const block = textNode.parentElement?.closest(FIND_BLOCK_SELECTOR) ?? null;
+            if (block !== lastBlock || blocks.length === 0) {
+                blocks.push({ text: "", at: [] });
+                lastBlock = block;
+            }
+            const current = blocks[blocks.length - 1];
+            const data = textNode.data;
+            for (let offset = 0; offset < data.length; offset++) {
+                if (data[offset] !== "\u200b") {
+                    current.text += data[offset];
+                    current.at.push({ node: textNode, offset });
+                }
+            }
         }
 
-        for (const textNode of textNodes) {
-            const text = textNode.textContent || "";
+        for (const block of blocks) {
             const regex = new RegExp(compiled.global.source, compiled.global.flags);
             let match: RegExpExecArray | null;
-            while ((match = regex.exec(text)) !== null) {
+            while ((match = regex.exec(block.text)) !== null) {
                 const matchedText = match[0];
                 if (!matchedText) {
                     regex.lastIndex += 1;
                     continue;
                 }
-                const range = document.createRange();
-                range.setStart(textNode, match.index);
-                range.setEnd(textNode, match.index + matchedText.length);
-                const startPath = getNodePath(editorRoot, range.startContainer);
-                const endPath = getNodePath(editorRoot, range.endContainer);
+                const start = block.at[match.index];
+                const last = block.at[match.index + matchedText.length - 1];
+                const startPath = getNodePath(editorRoot, start.node);
+                const endPath = getNodePath(editorRoot, last.node);
                 if (!startPath || !endPath) {
                     continue;
                 }
                 this.matches.push({
                     kind: "dom",
                     startPath,
-                    startOffset: range.startOffset,
+                    startOffset: start.offset,
                     endPath,
-                    endOffset: range.endOffset,
+                    endOffset: last.offset + 1,
                 });
             }
         }
@@ -714,15 +762,72 @@ export class FindBar {
         }
     }
 
+    /** An element's text as the page shows it: without the Markdown marks and what is not searched */
+    private visibleText(element: Element) {
+        let text = "";
+        const walker = document.createTreeWalker(element, NodeFilter.SHOW_TEXT);
+        let node: Node | null;
+        while ((node = walker.nextNode())) {
+            if (!node.parentElement?.closest(FIND_SKIP_SELECTOR)) {
+                text += node.textContent || "";
+            }
+        }
+        return text.replace(/\u200b/g, "");
+    }
+
     private replaceDomMatch(match: FindDomMatch) {
         const range = this.getDomMatchRange(match);
         if (!range) {
             return false;
         }
-        const replacement = this.getReplacementText(range.toString());
-        range.deleteContents();
-        range.insertNode(document.createTextNode(replacement));
-        range.startContainer.parentNode?.normalize();
+        if (range.startContainer === range.endContainer) {
+            const replacement = this.getReplacementText(range.toString());
+            range.deleteContents();
+            range.insertNode(document.createTextNode(replacement));
+            range.startContainer.parentNode?.normalize();
+            return true;
+        }
+        // a match across formatting (`keeps **HTML**`): only its text changes, the replacement where
+        // it starts, the elements and the Markdown marks between kept (instant rendering drops an
+        // edit that removes them)
+        const texts: Text[] = [];
+        const walker = document.createTreeWalker(range.commonAncestorContainer, NodeFilter.SHOW_TEXT);
+        let node: Node | null;
+        while ((node = walker.nextNode())) {
+            if (range.intersectsNode(node) && !node.parentElement?.closest(FIND_SKIP_SELECTOR)) {
+                texts.push(node as Text);
+            }
+        }
+        const parts = texts.map((text) => ({
+            text,
+            from: text === range.startContainer ? range.startOffset : 0,
+            to: text === range.endContainer ? range.endOffset : text.length,
+        }));
+        // the text matched, as the page shows it (without the marks and the zero-width spaces)
+        const replacement = this.getReplacementText(parts.map(({ text, from, to }) => text.data.slice(from, to))
+            .join("").replace(/\u200b/g, ""));
+        parts.forEach(({ text, from, to }, index) => {
+            text.replaceData(from, to - from, index === 0 ? replacement : "");
+        });
+        // what is left of a formatting the match ended in (`** blocks**`) starts with no space: it
+        // goes before the formatting, where Markdown still reads it as bold or italic
+        const first = parts[0].text;
+        for (const { text } of parts.slice(1)) {
+            const space = /^\s+/.exec(text.data)?.[0];
+            let outer: Node = text;
+            while (outer.parentNode && !outer.parentNode.contains(first)
+                && !(outer.parentNode as Element).matches?.(FIND_BLOCK_SELECTOR)) {
+                outer = outer.parentNode;
+            }
+            if (space && outer !== text && text.data.length > space.length) {
+                text.deleteData(0, space.length);
+                outer.parentNode?.insertBefore(document.createTextNode(space), outer);
+            }
+            // a formatting the match took whole goes, with its marks (`****`)
+            if (outer !== text && outer.isConnected && this.visibleText(outer as Element) === "") {
+                outer.parentNode?.removeChild(outer);
+            }
+        }
         return true;
     }
 
