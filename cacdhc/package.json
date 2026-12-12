@@ -1,8 +1,8 @@
 {
   "name": "custom-accentuation-color-dark-high-contrast",
   "publisher": "JayBeeDe",
-  "displayName": "Custom Accentuation Color Dark High Contrast",
-  "description": "VS Code's Dark High Contrast theme with the accent color of your choice: pick a preset or any hex color.",
+  "displayName": "Custom Accentuation Color Dark High Contrast: Accent Color Theme",
+  "description": "VS Code's Dark High Contrast theme with the accent color of your choice: pick a preset or any hex color. Applies live, no reload. Works in vscode.dev and VSCodium. Free and open source.",
   "license": "GPL-3.0-or-later",
   "icon": "icon.png",
   "galleryBanner": {
@@ -20,20 +20,34 @@
     "accent color",
     "accent",
     "accentuation color",
+    "border color",
     "color theme",
+    "custom theme",
     "customize color",
+    "theme",
+    "dark theme",
     "dark mode",
     "dark",
+    "black theme",
+    "pure black",
+    "amoled",
+    "oled",
     "high contrast theme",
     "high contrast",
+    "hc-black",
     "contrast",
-    "accessibility"
+    "accessibility",
+    "a11y",
+    "low vision",
+    "vscodium",
+    "free",
+    "open-source"
   ],
   "homepage": "https://github.com/JayBeeDe/vscode_extensions/tree/main/cacdhc#readme",
   "bugs": {
     "url": "https://github.com/JayBeeDe/vscode_extensions/issues"
   },
-  "qna": "https://github.com/JayBeeDe/vscode_extensions/issues",
+  "qna": "https://github.com/JayBeeDe/vscode_extensions/tree/main/cacdhc#faq",
   "repository": {
     "type": "git",
     "url": "https://github.com/JayBeeDe/vscode_extensions.git",
