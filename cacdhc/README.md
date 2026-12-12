@@ -13,15 +13,18 @@ Custom Accentuation Color Dark High Contrast (CACDHC) is a free, open-source (GP
 
 <p align="center">
   <a href="https://marketplace.visualstudio.com/items?itemName=JayBeeDe.custom-accentuation-color-dark-high-contrast" title="Get it on the VS Code Marketplace"><img src="../.github/images/get-it-on-marketplace.png" alt="Get it on the VS Code Marketplace" width="280" height="64" /></a>
-  &nbsp;
-  <a href="https://open-vsx.org/extension/JayBeeDe/custom-accentuation-color-dark-high-contrast" title="Get it on the Open VSX Registry"><img src="../.github/images/get-it-on-openvsx.png" alt="Get it on the Open VSX Registry" width="280" height="64" /></a>
+
+  [<img src="../.github/images/get-it-on-openvsx.png" alt="Get it on the Open VSX Registry" width="280" height="64" />](https://open-vsx.org/extension/JayBeeDe/custom-accentuation-color-dark-high-contrast)
+
 </p>
 
 <p align="center">
   <img src="images/screenshot-stacked.png" title="Screenshots" alt="VS Code in the Custom Accentuation Color Dark High Contrast theme, with gold, cyan, brown, gray and orange accent colors" />
 </p>
 
-## Why CACDHC
+## Presentation
+
+### Why Custom Accentuation Color Dark High Contrast
 
 - **High contrast, your color.** Pure black background, white text, and every border and focus outline in the one color you pick, for better readability, low vision or simply taste.
 - **Any color.** 18 presets, or any hexadecimal code (`#ffff00`, `#ff0`, with transparency too).
@@ -31,15 +34,16 @@ Custom Accentuation Color Dark High Contrast (CACDHC) is a free, open-source (GP
 
 Questions? See the [FAQ](#faq).
 
-## Installation
+## Quick start
 
-* In vscode: &nbsp;&nbsp;&nbsp;&nbsp;`ext install JayBeeDe.custom-accentuation-color-dark-high-contrast`
+### Installation
 
-* In the shell: &nbsp;`code --install-extension JayBeeDe.custom-accentuation-color-dark-high-contrast` (`codium` for VSCodium)
+- In vscode: &nbsp;&nbsp;&nbsp;&nbsp;`ext install JayBeeDe.custom-accentuation-color-dark-high-contrast`
+- In the shell: &nbsp;`code --install-extension JayBeeDe.custom-accentuation-color-dark-high-contrast` (`codium` for VSCodium)
 
 Then select it: **Preferences: Color Theme** in the command palette, then **Custom Accentuation Color Dark High Contrast**.
 
-## Configuration
+### Configuration
 
 The accent color is the `cacdhc.accentuationColor` setting (yellow, `#ffff00`, by default). There are 2 ways to change it:
 
@@ -48,13 +52,13 @@ The accent color is the `cacdhc.accentuationColor` setting (yellow, `#ffff00`, b
 
 The new color applies right away, without reloading the window, in VS Code for the desktop as in VS Code for the web.
 
-### In the VS Code settings
+#### In the VS Code settings
 
 Set `cacdhc.accentuationColor` to a hexadecimal code (`#ffff00`, `#ff0`) or to one of the color names: blue, brown, cyan, gold, gray, green, magenta, maroon, navy, olive, orange, pink, purple, red, silver, teal, white, yellow. A wrong value is reported and replaced by the default.
 
 The extension writes the color into your `workbench.colorCustomizations` setting, under the `[Custom Accentuation Color Dark High Contrast]` key: it applies to this theme only, and your other customizations are kept. To remove it after uninstalling the extension, delete that key from your settings.
 
-### With the command
+#### With the command
 
 Search for `Change Accentuation Color` in the command palette
 
@@ -103,3 +107,7 @@ Two settings: `cacdhc.accentuationColor`, the color, and a `[Custom Accentuation
 ### Is it free?
 
 Yes: no paid tier, no account, no telemetry. Its license, the [GPL-3.0](LICENSE), keeps it and its forks open source.
+
+## License
+
+Custom Accentuation Color Dark High Contrast is free software, released under the [GNU General Public License v3.0 or later](LICENSE) (`GPL-3.0-or-later`).
