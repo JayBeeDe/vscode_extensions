@@ -178,12 +178,7 @@
             }
         },
         {
-            "scope": [
-                "constant.numeric",
-                "constant.other.color.rgb-value",
-                "constant.other.rgb-value",
-                "support.constant.color"
-            ],
+            "scope": "constant.numeric",
             "settings": {
                 "foreground": "#b5cea8"
             }
@@ -382,12 +377,6 @@
             }
         },
         {
-            "scope": "keyword.control",
-            "settings": {
-                "foreground": "#569cd6"
-            }
-        },
-        {
             "scope": "keyword.operator",
             "settings": {
                 "foreground": "#d4d4d4"
@@ -449,7 +438,7 @@
                 "support.constant.handlebars"
             ],
             "settings": {
-                "foreground": "#DCDCAA"
+                "foreground": "#dcdcaa"
             }
         },
         {
@@ -463,7 +452,7 @@
                 "source.cs storage.type"
             ],
             "settings": {
-                "foreground": "#4EC9B0"
+                "foreground": "#4ec9b0"
             }
         },
         {
@@ -477,14 +466,14 @@
                 "entity.other.inherited-class"
             ],
             "settings": {
-                "foreground": "#4EC9B0"
+                "foreground": "#4ec9b0"
             }
         },
         {
             "name": "Control flow keywords",
             "scope": "keyword.control",
             "settings": {
-                "foreground": "#C586C0"
+                "foreground": "#c586c0"
             }
         },
         {
@@ -495,7 +484,7 @@
                 "support.variable"
             ],
             "settings": {
-                "foreground": "#9CDCFE"
+                "foreground": "#9cdcfe"
             }
         },
         {
@@ -505,7 +494,7 @@
                 "meta.object-literal.key entity.name.function"
             ],
             "settings": {
-                "foreground": "#9CDCFE"
+                "foreground": "#9cdcfe"
             }
         },
         {
@@ -520,7 +509,7 @@
                 "support.constant.color"
             ],
             "settings": {
-                "foreground": "#CE9178"
+                "foreground": "#ce9178"
             }
         }
     ]
