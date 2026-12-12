@@ -71,6 +71,7 @@
   "scripts": {
     "package": "vsce package --baseContentUrl https://github.com/JayBeeDe/vscode_extensions/blob/main/cacdhc --baseImagesUrl https://raw.githubusercontent.com/JayBeeDe/vscode_extensions/refs/heads/main/cacdhc",
     "desktop": "code --wait --extensionDevelopmentPath=${PWD} \"${INIT_CWD:-$PWD}\"",
+    "screenshots": "node ../.claude/skills/screenshots/scripts/screenshots.mjs",
     "web": "npx @vscode/test-web --extensionDevelopmentPath=. --open-devtools"
   },
   "activationEvents": [

@@ -18,7 +18,7 @@ Custom Accentuation Color Dark High Contrast (CACDHC) is a free, open-source (GP
 </p>
 
 <p align="center">
-  <img src="images/screenshots.png" title="Screenshots" alt="VS Code in the Custom Accentuation Color Dark High Contrast theme, with yellow, cyan and other accent colors" />
+  <img src="images/screenshot-stacked.png" title="Screenshots" alt="VS Code in the Custom Accentuation Color Dark High Contrast theme, with gold, cyan, brown, gray and orange accent colors" />
 </p>
 
 ## Why CACDHC
@@ -59,19 +59,19 @@ The extension writes the color into your `workbench.colorCustomizations` setting
 Search for `Change Accentuation Color` in the command palette
 
 <p align="center">
-  <img src="images/1.png" title="Change Accentuation Color" alt="Change Accentuation Color" />
+  <img src="images/screenshot-1.png" title="Change Accentuation Color" alt="Change Accentuation Color" />
 </p>
 
 Then choose a predefined color...
 
 <p align="center">
-  <img src="images/2.png" title="Enter the accentuation color" alt="Enter the accentuation color" />
+  <img src="images/screenshot-2.png" title="Change the accentuation color" alt="Change the accentuation color: the preset colors, then custom" />
 </p>
 
 ...or custom, and enter a hexadecimal color code.
 
 <p align="center">
-  <img src="images/3.png" title="Enter the custom accentuation color" alt="Enter the custom accentuation color" />
+  <img src="images/screenshot-3.png" title="Enter the custom accentuation color" alt="Enter the custom accentuation color" />
 </p>
 
 ## FAQ
