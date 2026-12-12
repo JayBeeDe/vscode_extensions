@@ -1,61 +1,83 @@
-// Takes the README screenshots again (fo/images/screenshot-*.png), as listed in screenshots.json:
-// each sample file opened in a VS Code of its own (a throwaway profile per theme), the viewer
-// waited for, the steps played, then captured with VS Code's side bar: the viewer at 1280x760, the
-// side bar 300 px wide on its left. The side bar shows the Explorer's file tree, the file alone in
-// its folder (its other files excluded), then under it the extension's sections the job asks for,
-// sharing the rest of the height, in the Explorer's order: "File Outlines" (`outline`), "Navigation"
-// (`navigation`) and the Parquet viewer's "Schema" (`schema`). Every other section is hidden, VS
-// Code's own Outline always: two outlines would show otherwise.
+// Takes an extension's README screenshots (<extension>/images/), as listed in the extension's
+// scripts/screenshots.json: each sample file opened in a VS Code of its own (a throwaway profile per
+// theme, the extension loaded from its folder), the viewer waited for, the steps played, then
+// captured with VS Code's side bar: the viewer (the extension's webview) at the configured size
+// (1280x760 by default), the side bar (300 px wide by default) on its left. The side bar shows the
+// Explorer's file tree, the file alone in its folder (its other files excluded), then under it the
+// extension's sections the job asks for, sharing the rest of the height, in the Explorer's order.
+// Every other section is hidden, VS Code's own Outline and Timeline always.
 //
-//   npm run screenshots [-- <name|name-profile>…] [--update] [--threshold <percent>]
-//   npm run screenshots -- --show <name-profile>
+// Run from the extension's folder, or from anywhere with --root <the extension's folder>:
 //
-// Without --update, the new images only go to fo/sandbox/screenshots/out/, each one compared with
-// the one in fo/images/. With --update, those differing from it (identical pixels below the
-// threshold, 99.95% by default, out of the areas the job ignores, such as a clock) replace it.
-// With --show, nothing is captured: the window is left as the screenshot would show it, for a
-// look before taking it, and the script ends when it is closed.
+//   node <this script> [<name|name-profile>…] [--update] [--threshold <percent>] [--root <folder>]
+//   node <this script> --show <name-profile> [--root <folder>]
 //
-// screenshots.json: `profiles` (VS Code settings per theme, `extends` another, `cacdhc` loads the
-// repository's theme), and `screenshots`, each with its `name`, sample `file` (relative to fo/),
-// `profiles`, and optionally: `image` (default screenshot-<name>-<profile>.png), `steps` in the
-// viewer ({"click": [x, y]}, {"key": "ArrowRight"}, {"type": "text"}, each with a "wait" in ms),
-// `settings` (VS Code settings added to the profile's, such as a viewer's own outline closed:
-// the Explorer's File Outlines section shows it), `ready` (a selector to wait for in the viewer), `outline` (the viewer fills the Explorer's
-// "File Outlines" section: shown, and waited for until it lists headings), `schema` (the same for the
-// Parquet viewer's "Schema" section, and `navigation` for the "Navigation" section), `ignore` (areas [x, y, width,
-// height] of the viewer left out of the comparison), `keepLayout` (side bar and panel left as they
-// are, the file's folder shown whole) and `clip` +
-// `box` (a part of the workbench instead of the viewer, with a yellow box around the elements),
-// `folder` (`file` is a folder: opened alone, shown whole in the file tree, and its page shown by
-// the Markdown editor's "Browse Folder").
+// Without --update, the new images only go to <extension>/sandbox/screenshots/out/, each one
+// compared with the one in <extension>/images/. With --update, those differing from it (identical
+// pixels below the threshold, 99.95% by default, out of the areas the job ignores, such as a clock)
+// replace it. With --show, nothing is captured: the window is left as the screenshot would show it,
+// for a look before taking it, and the script ends when it is closed.
 //
-// Needs Linux with an X server or XWayland, `code`, `xdotool` and `python3`. The VS Code windows
-// open on the desktop while it runs: leave the mouse and keyboard alone.
+// screenshots.json is documented in this skill's SKILL.md ("The configuration file").
+//
+// Needs Linux with an X server or XWayland, `code`, `xdotool`, `python3`, and `puppeteer-core`
+// (the extension's, else one installed in this folder). The VS Code windows open on the desktop while
+// it runs: leave the mouse and keyboard alone.
 import { spawn, execSync } from 'node:child_process';
 import fs from 'node:fs';
+import { createRequire } from 'node:module';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
-import puppeteer from 'puppeteer-core';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
-const FO = path.resolve(HERE, '..');
-const IMAGES = path.join(FO, 'images');
-const WORK = path.join(FO, 'sandbox', 'screenshots');
+
+// ---- arguments
+const argv = process.argv.slice(2);
+const update = argv.includes('--update');
+const show = argv.includes('--show');
+const thresholdAt = argv.indexOf('--threshold');
+const threshold = thresholdAt >= 0 ? Number(argv[thresholdAt + 1]) : 99.95;
+const rootAt = argv.indexOf('--root');
+const ROOT = path.resolve(rootAt >= 0 ? argv[rootAt + 1] : process.cwd());
+const wanted = argv.filter((a, i) => !a.startsWith('--') && !(thresholdAt >= 0 && i === thresholdAt + 1) && !(rootAt >= 0 && i === rootAt + 1));
+
+// ---- configuration: the extension's scripts/screenshots.json
+const configFile = path.join(ROOT, 'scripts', 'screenshots.json');
+if (!fs.existsSync(configFile)) {
+    console.error(`no ${configFile}: run from an extension's folder that has one, or pass --root`);
+    process.exit(1);
+}
+const config = JSON.parse(fs.readFileSync(configFile, 'utf8'));
+// puppeteer-core: the extension's own, else one installed next to this script
+const resolvePuppeteer = () => {
+    for (const from of [path.join(ROOT, 'package.json'), path.join(HERE, 'package.json')]) {
+        try { return createRequire(from).resolve('puppeteer-core'); } catch { /* not there */ }
+    }
+    console.error(`puppeteer-core not found: install it in the extension, or with \`npm install --no-save puppeteer-core\` in ${HERE}`);
+    process.exit(1);
+};
+const puppeteer = (await import(pathToFileURL(resolvePuppeteer()).href)).default;
+
+const IMAGES = path.join(ROOT, 'images');
+const WORK = path.join(ROOT, 'sandbox', 'screenshots');
 const OUT = path.join(WORK, 'out');
 const PORT = 9333;
-const WIDTH = 1280;
-const HEIGHT = 760;
-const SIDEBAR_WIDTH = 300;
-// the side bar's sections, by view id: hidden by id, never by title
+const WIDTH = config.viewer?.width ?? 1280;
+const HEIGHT = config.viewer?.height ?? 760;
+const SIDEBAR_WIDTH = config.sidebarWidth ?? 300;
+// the extension's side bar sections, in the Explorer's order: { key: { title, id } }
+const SECTIONS = config.sections ?? {};
+// the side bar sections that can be hidden, by view id (hidden by id, never by title): VS Code's
+// own, and the extension's that have an `id` (one without is only shown while its `when` holds)
 const VIEWS = {
     builtinOutline: 'outline',
     timeline: 'timeline',
-    outline: 'foss-office.outline',
-    navigation: 'foss-office.navigation',
+    ...Object.fromEntries(Object.entries(SECTIONS).filter(([, section]) => section.id).map(([key, section]) => [key, section.id])),
 };
+if (Object.keys(VIEWS).length > 12) throw new Error('at most 10 sections with an id in screenshots.json');
 // a key per section, bound in the profile to `<view id>.removeView` (hides it, by id)
 const HIDE_KEYS = Object.fromEntries(Object.keys(VIEWS).map((name, i) => [name, `F${i + 1}`]));
+
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // VERBOSE=1: each stage printed
 const trace = (message) => { if (process.env.VERBOSE) console.error(`  ${message}`); };
@@ -92,26 +114,19 @@ const BASE_SETTINGS = {
     'files.hotExit': 'off',
 };
 
-// ---- arguments
-const argv = process.argv.slice(2);
-const update = argv.includes('--update');
-const show = argv.includes('--show');
-const thresholdAt = argv.indexOf('--threshold');
-const threshold = thresholdAt >= 0 ? Number(argv[thresholdAt + 1]) : 99.95;
-const wanted = argv.filter((a, i) => !a.startsWith('--') && !(thresholdAt >= 0 && i === thresholdAt + 1));
 
-const config = JSON.parse(fs.readFileSync(path.join(HERE, 'screenshots.json'), 'utf8'));
+// ---- the jobs: one per screenshot and profile
 const jobs = config.screenshots.flatMap((shot) => shot.profiles.map((profile) => ({
     ...shot,
     profile,
     image: shot.image ?? `screenshot-${shot.name}-${profile}.png`,
 }))).filter((job) => !wanted.length || wanted.includes(job.name) || wanted.includes(`${job.name}-${job.profile}`));
 if (show && jobs.length !== 1) {
-    console.error(`--show takes one screenshot, as name-profile (e.g. folder-dark): ${jobs.length} match`);
+    console.error(`--show takes one screenshot, as name-profile: ${jobs.length} match`);
     process.exit(1);
 }
 if (!jobs.length) {
-    console.error(`nothing matches ${wanted.join(' ')}: names are ${config.screenshots.map((s) => s.name).join(', ')} (or name-profile, e.g. markdown-dark)`);
+    console.error(`nothing matches ${wanted.join(' ')}: names are ${config.screenshots.map((s) => s.name).join(', ')} (or name-profile, e.g. ${config.screenshots[0]?.name}-${config.screenshots[0]?.profiles[0]})`);
     process.exit(1);
 }
 
@@ -141,11 +156,11 @@ const portOwner = () => {
 
 // ---- profiles
 /**
- * every file pattern of fo's custom editors bound to its editor (package.json): in a new profile,
- * a file can otherwise open in the text editor, before the extension is ready
+ * every file pattern of the extension's custom editors bound to its editor (package.json): in a
+ * new profile, a file can otherwise open in the text editor, before the extension is ready
  */
 const editorAssociations = () => {
-    const pkg = JSON.parse(fs.readFileSync(path.join(FO, 'package.json'), 'utf8'));
+    const pkg = JSON.parse(fs.readFileSync(path.join(ROOT, 'package.json'), 'utf8'));
     const associations = {};
     for (const editor of pkg.contributes?.customEditors ?? []) {
         for (const { filenamePattern } of editor.selector ?? []) {
@@ -158,8 +173,8 @@ const editorAssociations = () => {
 const profileSettings = (name) => {
     const profile = config.profiles[name];
     if (!profile) throw new Error(`unknown profile ${name}`);
-    const parent = profile.extends ? profileSettings(profile.extends) : { settings: { ...BASE_SETTINGS, 'workbench.editorAssociations': editorAssociations() }, cacdhc: false };
-    return { settings: { ...parent.settings, ...profile.settings }, cacdhc: profile.cacdhc ?? parent.cacdhc };
+    const parent = profile.extends ? profileSettings(profile.extends) : { settings: { ...BASE_SETTINGS, 'workbench.editorAssociations': editorAssociations() }, extensions: [] };
+    return { settings: { ...parent.settings, ...profile.settings }, extensions: profile.extensions ?? parent.extensions };
 };
 
 /**
@@ -168,7 +183,7 @@ const profileSettings = (name) => {
  */
 const prepareProfile = (name, extraSettings = {}) => {
     const dir = path.join(WORK, 'profiles', name);
-    const { settings: own, cacdhc } = profileSettings(name);
+    const { settings: own, extensions } = profileSettings(name);
     const settings = { ...own, ...extraSettings };
     fs.rmSync(dir, { recursive: true, force: true });
     fs.mkdirSync(path.join(dir, 'User'), { recursive: true });
@@ -176,7 +191,7 @@ const prepareProfile = (name, extraSettings = {}) => {
     fs.writeFileSync(path.join(dir, 'User', 'keybindings.json'), JSON.stringify(Object.entries(HIDE_KEYS).map(([view, key]) => ({
         key: `ctrl+alt+shift+${key.toLowerCase()}`, command: `${VIEWS[view]}.removeView`,
     })), null, 2));
-    return { dir, settings, cacdhc };
+    return { dir, settings, extensions };
 };
 
 /** the sample's folder showing the sample alone: every other file and folder in it excluded */
@@ -184,26 +199,6 @@ const aloneInFolder = (file) => Object.fromEntries(fs.readdirSync(path.dirname(f
     .filter((name) => name !== path.basename(file))
     // a name taken as a glob pattern: its special characters escaped
     .map((name) => [name.replace(/[[\]{}*?]/g, '[$&]'), true]));
-
-/**
- * A copy of the repository's cacdhc theme (the extension writes its theme file in place), with the
- * profile's accent color already applied, as its extension does on a setting change: the items it
- * updates (itemsToUpdate, read from its extension.js) set to that color.
- */
-const prepareCacdhc = (accent) => {
-    const source = path.resolve(FO, '..', 'cacdhc');
-    const copy = path.join(WORK, 'cacdhc');
-    fs.rmSync(copy, { recursive: true, force: true });
-    fs.cpSync(source, copy, { recursive: true, filter: (p) => !p.includes(`${path.sep}images`) });
-    const code = fs.readFileSync(path.join(copy, 'extension.js'), 'utf8');
-    const items = [...(/const itemsToUpdate = \[([\s\S]*?)\];/.exec(code)?.[1] ?? '').matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-    if (!items.length) throw new Error('itemsToUpdate not found in cacdhc/extension.js');
-    const themeFile = path.join(copy, 'themes', 'theme.json');
-    const theme = JSON.parse(fs.readFileSync(themeFile, 'utf8'));
-    for (const item of items) theme.colors[item] = accent.toLowerCase();
-    fs.writeFileSync(themeFile, JSON.stringify(theme, null, 4));
-    return copy;
-};
 
 // ---- window size, remembered between runs (the window's borders depend on the desktop)
 const sizeFile = path.join(WORK, 'window.json');
@@ -245,19 +240,17 @@ async function capture(job) {
     for (let i = 0; i < 20 && portTaken(); i++) await sleep(500);
     if (portTaken()) throw new Error(`port ${PORT} taken by another program`);
 
-    const file = path.join(FO, job.file);
+    const file = path.join(ROOT, job.file);
     const withSidebar = !job.keepLayout && !job.clip;
     // the sections shown under the file tree, filled by the viewer, in the Explorer's order
-    const shownSections = [
-        ...(job.outline ? ['File Outlines'] : []),
-        ...(job.navigation ? ['Navigation'] : []),
-        ...(job.schema ? ['Schema'] : []),
-    ];
+    for (const key of job.sections ?? []) if (!SECTIONS[key]) throw new Error(`unknown section ${key}: not in the sections of screenshots.json`);
+    const shownSections = Object.keys(SECTIONS).filter((key) => job.sections?.includes(key)).map((key) => SECTIONS[key].title);
     const hasSections = shownSections.length > 0;
     const profile = prepareProfile(job.profile, { ...(withSidebar && !job.folder ? { 'files.exclude': aloneInFolder(file) } : {}), ...job.settings });
     const extensionsDir = path.join(WORK, 'extensions');
     fs.mkdirSync(extensionsDir, { recursive: true });
-    const devPaths = [FO, ...(profile.cacdhc ? [prepareCacdhc(profile.settings['cacdhc.accentuationColor'])] : [])];
+    // the extension, and the profile's other extensions (such as a theme), from their folders
+    const devPaths = [ROOT, ...profile.extensions.map((p) => path.resolve(ROOT, p))];
 
     const codeArgs = [
         `--user-data-dir=${profile.dir}`, `--extensions-dir=${extensionsDir}`,
@@ -319,8 +312,10 @@ async function capture(job) {
             await page.keyboard.press('Enter');
             await sleep(2000);
         };
-        // a folder's page: the Markdown editor's Browse Folder, the folder being the workspace's
-        if (job.folder) await runCommand('Browse Folder');
+        // the job's commands, run from the Command Palette once the window is up (e.g. one opening
+        // the viewer on the folder)
+        const runCommands = async () => { for (const title of job.commands ?? []) await runCommand(title); };
+        await runCommands();
         // the viewer; in a new profile, the file can open before the extension is ready (in the text
         // editor): then it's closed and opened again in the same window
         const viewerShown = () => page.waitForSelector('iframe.webview', { timeout: 20000 }).then(() => true, () => false);
@@ -330,7 +325,7 @@ async function capture(job) {
             await page.evaluate(() => document.querySelector('.part.editor')?.focus());
             await page.keyboard.down('Control'); await page.keyboard.press('w'); await page.keyboard.up('Control');
             await sleep(1000);
-            if (job.folder) await runCommand('Browse Folder');
+            if (job.commands?.length) await runCommands();
             else spawn('code', [...codeArgs, '--reuse-window', file], { detached: true, stdio: 'ignore' }).unref();
         }
         trace('viewer found, waiting for it to load');
@@ -348,8 +343,9 @@ async function capture(job) {
             }
             return [];
         };
-        // the viewer loaded: its loading screen done (src/common/loadingStatus.ts), and the job's
-        // ready selector, if any, found in it (some viewers paint after their loading screen)
+        // the viewer loaded: its loading screen, if screenshots.json names one (`loading`), done in
+        // every frame that has it, and the job's ready selector, if any, found in it (some viewers
+        // paint after their loading screen)
         const waitLoaded = async () => {
             let loaded = false;
             for (let i = 0; i < 240 && !loaded; i++) {
@@ -357,15 +353,15 @@ async function capture(job) {
                 let ready = !job.ready;
                 for (const frame of await viewerFrames()) {
                     try {
-                        const state = await frame.evaluate((sel) => {
-                            const overlay = document.getElementById('office-loading');
-                            return { done: overlay ? overlay.classList.contains('office-loading--done') : null, ready: !!sel && !!document.querySelector(sel) };
-                        }, job.ready ?? null);
+                        const state = await frame.evaluate((sel, loading) => {
+                            const overlay = loading && document.querySelector(loading.selector);
+                            return { done: overlay ? overlay.matches(loading.done) : null, ready: !!sel && !!document.querySelector(sel) };
+                        }, job.ready ?? null, config.loading ?? null);
                         if (state.done !== null) states.push(state.done);
                         ready ||= state.ready;
                     } catch { /* a frame going away */ }
                 }
-                loaded = states.length > 0 && states.every(Boolean) && ready;
+                loaded = (config.loading ? states.length > 0 && states.every(Boolean) : (await viewerFrames()).length > 0) && ready;
                 if (!loaded) await sleep(500);
             }
             if (!loaded) throw new Error(`the viewer never finished loading${job.ready ? ` (ready: ${job.ready})` : ''}`);
@@ -410,11 +406,10 @@ async function capture(job) {
         if (withSidebar) {
             if (!await partBox('.part.sidebar')) throw new Error('no side bar');
             // the sections other than the file tree and the job's own hidden (by id, with the
-            // profile's keybindings), from a section's header: the keys go to VS Code
-            // not the Parquet schema: its section only exists while a Parquet file is in front (its
-            // `when` in package.json), and hiding it otherwise fails with "command not found"
-            const hidden = ['builtinOutline', 'timeline', ...(job.navigation ? [] : ['navigation']),
-                ...(job.outline ? [] : ['outline'])];
+            // profile's keybindings), from a section's header: the keys go to VS Code. Not those
+            // without an id: such a section only exists while its `when` holds (hiding it
+            // otherwise fails with "command not found")
+            const hidden = Object.keys(VIEWS).filter((view) => !job.sections?.includes(view));
             await page.evaluate(() => document.querySelector('.part.sidebar .pane-header')?.focus());
             for (const view of hidden) {
                 await page.keyboard.down('Control'); await page.keyboard.down('Alt'); await page.keyboard.down('Shift');
@@ -486,13 +481,13 @@ async function capture(job) {
         }
 
         // the viewer loaded again at that size (Developer: Reload Webviews): some fit their content
-        // to the size they open at (the xMind editor's zoom)
+        // to the size they open at (a zoom)
         trace('reloading the viewer');
         await runCommand('Developer: Reload Webviews');
         await waitLoaded();
         trace('loaded again');
         if (withSidebar && hasSections) {
-            // each section filled by the viewer: an outline's sample must have headings
+            // each section filled by the viewer: the sample must give it rows (an outline, headings)
             const countRows = () => page.evaluate((count) => {
                 const panes = [...document.querySelectorAll('.part.sidebar .pane')];
                 return panes.length === count + 1 ? panes.slice(1).map((p) => p.querySelectorAll('.monaco-list-row').length) : [];
@@ -503,11 +498,11 @@ async function capture(job) {
                 if (!(rows.length && rows.every(Boolean))) await sleep(500);
             }
             shownSections.forEach((title, i) => {
-                if (!rows[i]) throw new Error(`the ${title} section is empty${title === 'File Outlines' ? ': the sample needs headings' : ''}`);
+                if (!rows[i]) throw new Error(`the ${title} section is empty: the sample must fill it`);
                 trace(`${title}: ${rows[i]} rows shown`);
             });
             // each section but the last as small as its rows allow, when they don't fill its share
-            // of the height: the last one (the Parquet schema under its pages) gets the rest
+            // of the height: the last one gets the rest
             for (let i = 1; i < shownSections.length; i++) {
                 const target = await page.evaluate((index) => {
                     const pane = document.querySelectorAll('.part.sidebar .pane')[index];
@@ -542,7 +537,7 @@ async function capture(job) {
         }
         await sleep(1500);
         // no blinking text caret, in VS Code or the viewer: it would differ from one run to the next
-        // (not in the documents the viewer shows in frames of their own: the eBook reader lays its
+        // (not in the documents the viewer shows in frames of their own: a viewer can lay its
         // pages out again on any change of theirs)
         for (const frame of [page.mainFrame(), ...(await viewerFrames()).filter((f) => f.url().startsWith('vscode-webview:'))]) {
             try {

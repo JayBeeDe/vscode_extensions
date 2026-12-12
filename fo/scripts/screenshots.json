@@ -1,4 +1,10 @@
 {
+    "sections": {
+        "outline": { "title": "File Outlines", "id": "foss-office.outline" },
+        "navigation": { "title": "Navigation", "id": "foss-office.navigation" },
+        "schema": { "title": "Schema" }
+    },
+    "loading": { "selector": "#office-loading", "done": ".office-loading--done" },
     "profiles": {
         "light": {
             "settings": {
@@ -6,7 +12,7 @@
             }
         },
         "dark": {
-            "cacdhc": true,
+            "extensions": ["../cacdhc"],
             "settings": {
                 "workbench.colorTheme": "Custom Accentuation Color Dark High Contrast",
                 "cacdhc.accentuationColor": "#7764d9"
@@ -21,28 +27,28 @@
         }
     },
     "screenshots": [
-        { "name": "markdown", "file": "test/markdown/Showcase.md", "profiles": ["light", "dark"], "ready": ".vditor-reset h1, .vditor-reset h2", "outline": true,
+        { "name": "markdown", "file": "test/markdown/Showcase.md", "profiles": ["light", "dark"], "ready": ".vditor-reset h1, .vditor-reset h2", "sections": ["outline"],
             "settings": { "foss-office.markdown.sidebar": "none" } },
         {
-            "name": "folder", "file": "test/markdown", "folder": true, "profiles": ["light", "dark"], "ready": ".vditor-reset h1, .vditor-reset h2", "outline": true,
+            "name": "folder", "file": "test/markdown", "folder": true, "commands": ["Browse Folder"], "profiles": ["light", "dark"], "ready": ".vditor-reset h1, .vditor-reset h2", "sections": ["outline"],
             "settings": { "foss-office.markdown.sidebar": "none" }
         },
-        { "name": "document", "file": "test/document/Sample.docx", "profiles": ["light", "dark"], "outline": true, "navigation": true },
-        { "name": "spreadsheet", "file": "test/spreadsheet/Sample.xlsx", "profiles": ["light", "dark"], "navigation": true },
-        { "name": "parquet", "file": "test/parquet/Sample.parquet", "profiles": ["light", "dark"], "navigation": true, "schema": true },
+        { "name": "document", "file": "test/document/Sample.docx", "profiles": ["light", "dark"], "sections": ["outline", "navigation"] },
+        { "name": "spreadsheet", "file": "test/spreadsheet/Sample.xlsx", "profiles": ["light", "dark"], "sections": ["navigation"] },
+        { "name": "parquet", "file": "test/parquet/Sample.parquet", "profiles": ["light", "dark"], "sections": ["navigation", "schema"] },
         {
-            "name": "presentation", "file": "test/presentation/Sample.pptx", "profiles": ["light", "dark"], "navigation": true,
+            "name": "presentation", "file": "test/presentation/Sample.pptx", "profiles": ["light", "dark"], "sections": ["navigation"],
             "steps": [{ "click": [110, 580], "wait": 1500 }],
             "ignore": [[0, 720, 220, 40]]
         },
         {
-            "name": "pdf", "file": "test/pdf/Document.pdf", "profiles": ["light", "dark"], "outline": true, "navigation": true,
+            "name": "pdf", "file": "test/pdf/Document.pdf", "profiles": ["light", "dark"], "sections": ["outline", "navigation"],
             "settings": { "foss-office.pdf.sidebar": "none-outlines" }
         },
         {
-            "name": "ebook", "file": "test/ebook/Alice-in-Wonderland.epub", "profiles": ["light", "dark"], "outline": true, "navigation": true
+            "name": "ebook", "file": "test/ebook/Alice-in-Wonderland.epub", "profiles": ["light", "dark"], "sections": ["outline", "navigation"]
         },
-        { "name": "xmind", "file": "test/xmind/Sample.xmind", "profiles": ["light", "dark"], "navigation": true },
+        { "name": "xmind", "file": "test/xmind/Sample.xmind", "profiles": ["light", "dark"], "sections": ["navigation"] },
         {
             "name": "export", "image": "screenshot-markdown-export-dark.png", "file": "test/markdown/Showcase.md", "profiles": ["export"], "ready": ".vditor-reset h1, .vditor-reset h2",
             "keepLayout": true,

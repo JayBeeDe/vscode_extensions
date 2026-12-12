@@ -6,5 +6,5 @@
 node_modules
 out/
 package-lock.json
-fo/sandbox/
+*/sandbox/
 */CHANGELOG.md
