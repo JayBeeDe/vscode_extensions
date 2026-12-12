@@ -1,34 +1,36 @@
 const vscode = require("vscode");
 
-const themeFilePath = "./themes/theme.json";
+const themeLabel = "Custom Accentuation Color Dark High Contrast";
+const themeScope = `[${themeLabel}]`;
+const colorCustomizationsSetting = "workbench.colorCustomizations";
 const configPropertyName = "cacdhc.accentuationColor";
 const commandName = "extension.changeAccentuationColor";
-const regexHexadecimalColor = new RegExp("^#?[A-Fa-f0-9]{6}$");
+const regexHexadecimalColor = /^#?([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const customLabel = "custom";
 
+// presets shown by the command (black is left out: it would be invisible on the black background)
 const colors = {
-    "black": "#000000",
-    "blue": "#0000FF",
-    "brown": "#A52A2A",
-    "cyan": "#00FFFF",
-    "gold": "#FFD700",
+    "blue": "#0000ff",
+    "brown": "#a52a2a",
+    "cyan": "#00ffff",
+    "gold": "#ffd700",
     "gray": "#808080",
-    "green": "#00FF00",
-    "lime": "#00FF00",
-    "magenta": "#FF00FF",
+    "green": "#00ff00",
+    "magenta": "#ff00ff",
     "maroon": "#800000",
     "navy": "#000080",
     "olive": "#808000",
-    "orange": "#FFA500",
-    "pink": "#FFC0CB",
+    "orange": "#ffa500",
+    "pink": "#ffc0cb",
     "purple": "#800080",
-    "red": "#FF0000",
-    "silver": "#C0C0C0",
+    "red": "#ff0000",
+    "silver": "#c0c0c0",
     "teal": "#008080",
-    "white": "#FFFFFF",
-    "yellow": "#FFFF00"
+    "white": "#ffffff",
+    "yellow": "#ffff00"
 };
 
+// theme colors that take the accent color
 const itemsToUpdate = [
     "activityBar.activeBorder",
     "activityBar.activeFocusBorder",
@@ -149,200 +151,132 @@ const itemsToUpdate = [
     "window.inactiveBorder"
 ];
 
-// 1st wizard to select between pre-selection of colors + custom
-// returns only color name or custom
-function colorChoiceSelect({ example, defaultValue }) {
-    let options = [];
-    Object.entries(colors).sort(([keyA], [keyB]) => keyA.localeCompare(keyB)).forEach(([key, value]) => {
-        options.push(
-            {
-                label: key.toLowerCase(),
-                description: value.toUpperCase()
-            }
-        )
-    });
-    options.push(
-        {
-            label: customLabel
-        }
-    )
-    return vscode.window.showQuickPick(options, {
-        matchOnDescription: true,
-        placeHolder: "Choose an option",
-        title: `Enter the accentuation color (for example: ${example})`,
-        value: hex2colorName(defaultValue) === customLabel ? defaultValue.toUpperCase() : defaultValue
-    });
+// turns a preset name or a hexadecimal code (with or without #) into a lowercase "#rrggbb"-like code
+// returns undefined if the value is neither
+function normalizeColor(value) {
+    if (typeof value !== "string") {
+        return undefined;
+    }
+    const color = value.trim().toLowerCase();
+    if (Object.prototype.hasOwnProperty.call(colors, color)) {
+        return colors[color];
+    }
+    if (regexHexadecimalColor.test(color)) {
+        return color.startsWith("#") ? color : `#${color}`;
+    }
+    return undefined;
 }
 
-// 2nd wizard to choose a custom color
-// returns hexadecimal color or color name from pre-selection of colors
-function colorCustomSelect({ example, defaultValue }) {
-    return vscode.window.showInputBox({
-        placeHolder: "Enter a hexadecimal color",
-        prompt: "Enter a hexadecimal color",
-        title: `Enter the custom accentuation color (for example: ${example})`,
-        value: defaultValue === name2colorHex(defaultValue) ? defaultValue : defaultValue.toLowerCase(),
-        valueSelection: defaultValue === name2colorHex(defaultValue) ? [1, 7] : [0, defaultValue.length]
+// preset name of a color, or custom
+function colorName(colorHex) {
+    const entry = Object.entries(colors).find(([, value]) => value === colorHex);
+    return entry ? entry[0] : customLabel;
+}
+
+function getDefaultColor() {
+    return normalizeColor(vscode.workspace.getConfiguration().inspect(configPropertyName).defaultValue);
+}
+
+// the accent color from the setting; a wrong value is reported, reset, and replaced by the default
+async function getAccentColor() {
+    const config = vscode.workspace.getConfiguration();
+    const value = config.get(configPropertyName);
+    const color = normalizeColor(value);
+    if (color) {
+        return color;
+    }
+    const defaultColor = getDefaultColor();
+    vscode.window.showErrorMessage(`Wrong accentuation color "${value}" in ${configPropertyName}: it must be a hexadecimal color or one of ${Object.keys(colors).join(", ")}. Using ${defaultColor} instead.`);
+    const inspected = config.inspect(configPropertyName);
+    if (inspected.globalValue !== undefined && !normalizeColor(inspected.globalValue)) {
+        await config.update(configPropertyName, undefined, vscode.ConfigurationTarget.Global);
+    }
+    return defaultColor;
+}
+
+// writes the accent color into the user's workbench.colorCustomizations, scoped to this theme only,
+// keeping every other customization of the user
+// returns whether something changed
+async function applyAccentColor(colorHex) {
+    const config = vscode.workspace.getConfiguration();
+    const customizations = config.inspect(colorCustomizationsSetting).globalValue || {};
+    const themeCustomizations = customizations[themeScope] || {};
+    if (itemsToUpdate.every(item => themeCustomizations[item] === colorHex)) {
+        return false;
+    }
+    const updatedThemeCustomizations = { ...themeCustomizations };
+    itemsToUpdate.forEach(item => {
+        updatedThemeCustomizations[item] = colorHex;
     });
-}
-
-// get default setting hexadecimal value from package
-// supposes value is always correct
-function getDefaultColorHex() {
-    return vscode.workspace.getConfiguration().inspect(configPropertyName).defaultValue.toUpperCase();
-}
-
-// check if hexadecimal color or color name from pre-selection
-function checkThemeColor(color, prefixMsg = "", suffixMsg = "") {
-    prefixMsg = prefixMsg + " ";
-    if (!color) {
-        console.log(`No ${prefixMsg}accentuation color provided${suffixMsg}`);
-        return false;
-    }
-    if (color === "" || color === "#") {
-        vscode.window.showErrorMessage(`No ${prefixMsg}accentuation color provided${suffixMsg}`);
-        return false;
-    }
-    // not hexadecimal color and not a color name from pre-selection
-    if (!regexHexadecimalColor.test(color) && name2colorHex(color) === color) {
-        // if (!regexHexadecimalColor.test(color) && name2colorHex(color) === color && hex2colorName(color) !== customLabel) {
-        vscode.window.showErrorMessage(`Wrong ${prefixMsg}accentuation color: must be hexadecimal or one of: ${Object.keys(colors).join(", ")}${suffixMsg}`);
-        return false;
-    }
+    await config.update(colorCustomizationsSetting, { ...customizations, [themeScope]: updatedThemeCustomizations }, vscode.ConfigurationTarget.Global);
     return true;
 }
 
-// function activation
-async function activate(context) {
-    console.log(`Extension ${context.extension.id} is now active!`);
-    const config = vscode.workspace.getConfiguration();
-
-    // extension's vscode setting check and auto-reset to default if incorrect
-    if (!checkThemeColor(config.get(configPropertyName)?.toUpperCase(), `initial configuration ${configPropertyName} `, ": resetting wrong configuration to default...")) {
-        await config.update(configPropertyName, undefined, vscode.ConfigurationTarget.Global);
+async function updateAccentColor({ notify }) {
+    const colorHex = await getAccentColor();
+    try {
+        if (await applyAccentColor(colorHex) && notify) {
+            vscode.window.showInformationMessage(`Accentuation color changed to ${colorHex} (${colorName(colorHex)})`);
+        }
+    } catch (error) {
+        vscode.window.showErrorMessage(`Failed to apply the accentuation color: ${error.message}`);
     }
-
-    // register command to listen for event
-    // this command is just a wizard to help to change the value of the vscode setting
-    let disposable = vscode.commands.registerCommand(commandName, async () => {
-        console.log(`Command ${commandName} invoked`);
-        const config = vscode.workspace.getConfiguration();
-
-        // 1st wizard with first color of the pre-selection as example and current extension's vscode setting value
-        selectedColor = await colorChoiceSelect({ example: Object.keys(colors)[0], defaultValue: hex2colorName(config.get(configPropertyName)) });
-        if (selectedColor?.label === customLabel) {
-            // custom color selected
-            // 2nd wizard with first color of the pre-selection as example and current extension's vscode setting value
-            let defaultValue = name2colorHex(config.get(configPropertyName))
-            if (config.get(configPropertyName) === defaultValue) {
-                // not a hexadecimal value, meaning wrong value, let's take the default value of the extension that we trust
-                defaultValue = getDefaultColorHex();
-            }
-            selectedColor = await colorCustomSelect({ example: name2colorHex(Object.keys(colors)[0]), defaultValue: defaultValue });
-            if (checkThemeColor(selectedColor, customLabel)) {
-                // custom color is correct, let's update the extension's vscode setting
-                await config.update(configPropertyName, name2colorHex(selectedColor), vscode.ConfigurationTarget.Global);
-            }
-        } else if (checkThemeColor(selectedColor?.label)) {
-            // pre-selection color selected, let's update the extension's vscode setting
-            await config.update(configPropertyName, selectedColor.description, vscode.ConfigurationTarget.Global);
-        }
-    });
-
-    context.subscriptions.push(disposable);
-
-    // when configuration has changed (via the command or user manual change of the extension's vscode setting value)
-    const configurationChangeListener = vscode.workspace.onDidChangeConfiguration(event => {
-        if (event.affectsConfiguration(configPropertyName)) {
-            // still needs to check the color value in case of user manual change of the extension's vscode setting value
-            updateAndCheckThemeColor(vscode.workspace.getConfiguration().get(configPropertyName));
-        }
-    });
-
-    context.subscriptions.push(configurationChangeListener);
-
-    console.log(`Command ${commandName} registered`);
 }
 
-// converts color name to color hexadecimal code
-// returns input if not found
-function name2colorHex(colorName) {
-    if (colors.hasOwnProperty(colorName.toLowerCase())) {
-        return colors[colorName.toLowerCase()].toUpperCase();
+// wizard to change the setting: a preset, or custom for any hexadecimal code
+async function changeAccentuationColor() {
+    const current = normalizeColor(vscode.workspace.getConfiguration().get(configPropertyName)) || getDefaultColor();
+    const options = Object.keys(colors).sort().map(name => ({
+        label: name,
+        description: colors[name].toUpperCase() + (colors[name] === current ? " (current)" : "")
+    }));
+    options.push({
+        label: customLabel,
+        description: colorName(current) === customLabel ? `${current.toUpperCase()} (current)` : "any hexadecimal color"
+    });
+    const selected = await vscode.window.showQuickPick(options, {
+        matchOnDescription: true,
+        placeHolder: "Choose a color",
+        title: "Change the accentuation color"
+    });
+    if (!selected) {
+        return;
     }
-    return colorName;
-}
-
-// converts color hexadecimal code to color name
-// returns custom if not found
-function hex2colorName(colorHex) {
-    for (const [key, value] of Object.entries(colors)) {
-        if (colorHex.toUpperCase() === value.toUpperCase()) {
-            return key.toLowerCase();
-        }
-    };
-    return customLabel;
-}
-
-// read the theme json static file, create/update the values (if needed) with the new accentuation hexadecimal code
-// returns if has changed or not
-function updateThemeColor(colorHex) {
-    const themePath = vscode.Uri.file(`${__dirname}/${themeFilePath}`);
-    let theme;
-    (async () => {
-        try {
-            const uint8Array = await vscode.workspace.fs.readFile(themePath);
-            const content = new TextDecoder("utf-8").decode(uint8Array);
-            theme = JSON.parse(content);
-        } catch (error) {
-            console.error(`Failed to read or parse the theme file ${themePath.fsPath}`, error);
-        }
-        let changedFlag = false;
-        itemsToUpdate.forEach(item => {
-            // hexadecimal colors have to be lowercase in theme settings
-            if (!theme.colors[item] || theme.colors[item].toLowerCase() !== colorHex.toLowerCase()) {
-                theme.colors[item] = colorHex.toLowerCase(); // Update with new color
-                changedFlag = true
-            }
+    let color = colors[selected.label];
+    if (selected.label === customLabel) {
+        const value = await vscode.window.showInputBox({
+            title: "Enter the custom accentuation color",
+            prompt: "A hexadecimal color, for example #ffff00",
+            placeHolder: "#rrggbb",
+            value: current,
+            valueSelection: [1, current.length],
+            validateInput: input => normalizeColor(input) ? undefined : "Enter a hexadecimal color such as #ffff00 or #ff0"
         });
-        if (!changedFlag) {
-            return false;
+        color = normalizeColor(value);
+    }
+    if (color) {
+        await vscode.workspace.getConfiguration().update(configPropertyName, color, vscode.ConfigurationTarget.Global);
+    }
+}
+
+async function activate(context) {
+    context.subscriptions.push(vscode.commands.registerCommand(commandName, changeAccentuationColor));
+    context.subscriptions.push(vscode.workspace.onDidChangeConfiguration(event => {
+        if (event.affectsConfiguration(configPropertyName)) {
+            updateAccentColor({ notify: true });
         }
-        (async () => {
-            try {
-                const content = JSON.stringify(theme, null, 4);
-                const uint8Array = new TextEncoder().encode(content);
-                await vscode.workspace.fs.writeFile(themePath, uint8Array);
-            } catch (error) {
-                console.error(`Failed to write to the theme file ${themePath.fsPath}`, error);
-            }
-            vscode.commands.executeCommand("workbench.action.reloadWindow");
-            return true;
-        })();
-    })();
+    }));
+    // applied at every startup, so the setting wins even after an update of the extension
+    await updateAccentColor({ notify: false });
 }
 
-// check (or recheck in case setting change was performed by command) the color
-// in case check is not correct (user manual change of the extension's vscode setting value): reset to default value that we trust
-function updateAndCheckThemeColor(color) {
-    if (checkThemeColor(color, `configuration ${configPropertyName} `, ": resetting wrong configuration to default...")) {
-        colorHex = name2colorHex(color);
-    } else {
-        colorHex = getDefaultColorHex();
-    }
-
-    if (updateThemeColor(colorHex)) {
-        vscode.window.showInformationMessage(`Accentuation color changed to ${colorHex} (${hex2colorName(colorHex)})`);
-    } else {
-        console.log(`Accentuation color was already set to ${colorHex} (${hex2colorName(colorHex)})`);
-    }
-}
-
-function deactivate() {
-    console.log(`Extension ${context.extension.id} is now deactivated!`);
-}
+function deactivate() { }
 
 module.exports = {
     activate,
-    deactivate
+    deactivate,
+    // for tests
+    normalizeColor,
+    itemsToUpdate,
+    themeScope
 };

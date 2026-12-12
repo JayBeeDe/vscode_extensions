@@ -29,19 +29,22 @@ You can customize between predefined colors or choose a custom hexadecimal code.
 
 ## Configuration
 
-There are 2 ways to do it:
+The accent color is the `cacdhc.accentuationColor` setting (yellow, `#ffff00`, by default). There are 2 ways to change it:
 
-- directly via the vscode settings under `cacdhc.accentuationColor`
-either in the vscode settings,
-- via the `extension.changeAccentuationColor` command,
+- in the VS Code settings,
+- with the `Change Accentuation Color` command.
 
-### In the vscode settings
+The new color applies right away, without reloading the window, in VS Code for the desktop as in VS Code for the web.
 
-Put a hexadecimal code in the vscode settings under `cacdhc.accentuationColor` key (create it if it doesn't already exist).
+### In the VS Code settings
 
-### With the Command
+Set `cacdhc.accentuationColor` to a hexadecimal code (`#ffff00`, `#ff0`) or to one of the color names: blue, brown, cyan, gold, gray, green, magenta, maroon, navy, olive, orange, pink, purple, red, silver, teal, white, yellow. A wrong value is reported and replaced by the default.
 
-You can access the `extension.changeAccentuationColor` in the command palette by searching `Change Accentuation Color`
+The extension writes the color into your `workbench.colorCustomizations` setting, under the `[Custom Accentuation Color Dark High Contrast]` key: it applies to this theme only, and your other customizations are kept. To remove it after uninstalling the extension, delete that key from your settings.
+
+### With the command
+
+Search for `Change Accentuation Color` in the command palette
 
 <p align="center">
   <img src="images/1.png" title="Change Accentuation Color" alt="Change Accentuation Color" />
@@ -53,7 +56,7 @@ Then choose a predefined color...
   <img src="images/2.png" title="Enter the accentuation color" alt="Enter the accentuation color" />
 </p>
 
-...or custom and put the hexadecimal color code.
+...or custom, and enter a hexadecimal color code.
 
 <p align="center">
   <img src="images/3.png" title="Enter the custom accentuation color" alt="Enter the custom accentuation color" />

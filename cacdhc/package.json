@@ -61,8 +61,7 @@
   },
   "activationEvents": [
     "onCommand:extension.changeAccentuationColor",
-    "onDidChangeConfiguration:cacdhc.accentuationColor",
-    "*"
+    "onStartupFinished"
   ],
   "contributes": {
     "commands": [
@@ -78,7 +77,7 @@
         "cacdhc.accentuationColor": {
           "type": "string",
           "default": "#ffff00",
-          "description": "Custom accentuation color for the theme",
+          "description": "Accent color of the theme: a hexadecimal code (#ffff00) or a color name (yellow, cyan, red…)",
           "format": "color"
         }
       }
