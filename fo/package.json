@@ -42,14 +42,15 @@
 		"privacy",
 		"no-telemetry",
 		"obsidian",
-		"markdownlint",
+		"spreadsheet",
+		"presentation",
 		"ods"
 	],
 	"homepage": "https://github.com/JayBeeDe/vscode_extensions/tree/main/fo#readme",
 	"bugs": {
 		"url": "https://github.com/JayBeeDe/vscode_extensions/issues"
 	},
-	"qna": "https://github.com/JayBeeDe/vscode_extensions/issues",
+	"qna": "https://github.com/JayBeeDe/vscode_extensions/tree/main/fo#faq",
 	"repository": {
 		"type": "git",
 		"url": "https://github.com/JayBeeDe/vscode_extensions.git",

@@ -9,6 +9,8 @@
   Free and open source software: no paid tier, no account, no "pro" version. Ever.
 </p>
 
+foss-office is a free, open-source (GPL-3.0) office extension for Visual Studio Code, VSCodium and vscode.dev. It opens Microsoft Word, Excel and PowerPoint files, OpenDocument spreadsheets, CSV, PDF, ePub, Parquet, XMind and Markdown in editor tabs, edits most of them, and works offline with no telemetry.
+
 <p align="center">
   <a href="https://marketplace.visualstudio.com/items?itemName=JayBeeDe.foss-office" title="Get it on the VS Code Marketplace"><img src="../.github/images/get-it-on-marketplace.png" alt="Get it on the VS Code Marketplace" width="280" height="64" /></a>
   &nbsp;
@@ -24,6 +26,8 @@
 - **At home in VS Code.** Every viewer follows your light or dark theme and your display language, opens files from a git diff read-only, lists its headings and pages in the Explorer's **File Outlines** and **Navigation** sections, and works in [vscode.dev](https://vscode.dev) too.
 - **Private.** No telemetry, no analytics, no account: your documents stay on your machine. The few optional extras that use the internet when it is there (open equivalents of Office fonts, YouTube thumbnails, remote images) are listed, with how to avoid each, in [Privacy and internet access](#privacy-and-internet-access).
 - **Free, for real.** foss-office is released under the [GPL-3.0](LICENSE), which keeps it and its forks open, and built on open source libraries ([credits](#credits)). It will never ask you for money: if it helps you, a star, a bug report, a translation or a pull request is the best thanks.
+
+Questions? See the [FAQ](#faq).
 
 ## Screenshots
 
@@ -222,6 +226,38 @@ Not listed above:
 - A link you click (or Ctrl+click) opens in your browser or in VS Code, as you asked.
 - The library of the presentation viewer can download its ZIP reader from Cloudflare (`cdnjs.cloudflare.com`), but only if the copy bundled with the extension could not be loaded, which should not happen.
 - VS Code itself has its own telemetry, set by `telemetry.telemetryLevel` in its settings; it does not depend on foss-office.
+
+## FAQ
+
+### How do I open Word, Excel, PowerPoint, PDF, Markdown and other files in VS Code?
+
+Install foss-office, then click the file in the Explorer: it opens in a tab, next to your code.
+
+- **Edit and save:** Markdown (WYSIWYG, with export to PDF, DOCX and HTML), Word documents (`.docx`), spreadsheets (`.xlsx`, `.xls`, `.ods`, `.csv`, `.tsv`), Parquet tables and XMind mind maps
+- **Read-only:** PowerPoint presentations (`.pptx`), PDF and ePub eBooks
+- **Folders:** **Browse Folder** shows any folder as a page of links with its README ([Browsing a folder](#browsing-a-folder))
+
+The full list of extensions is in [Supported formats](#supported-formats).
+
+### Do I need Microsoft Office or LibreOffice installed?
+
+No. Every viewer and editor ships inside the extension. Only the Markdown export to PDF (and the math and diagrams of the DOCX export) uses a Chromium installed on your machine ([Markdown export dependencies](#markdown-export-dependencies)).
+
+### Does it work offline?
+
+Yes. Every viewer works without a network connection, and there is no telemetry. The few optional extras that use the internet when it is there are listed in [Privacy and internet access](#privacy-and-internet-access).
+
+### Does it work in VSCodium and vscode.dev?
+
+Yes. It is published on the [Open VSX Registry](https://open-vsx.org/extension/JayBeeDe/foss-office), which VSCodium uses, as well as on the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=JayBeeDe.foss-office). In [vscode.dev](https://vscode.dev), everything but the Markdown export works.
+
+### How is it related to Office Viewer (`cweijan.vscode-office`)?
+
+foss-office started as a fork of [cweijan/vscode-office](https://github.com/cweijan/vscode-office) (MIT) and is developed on its own, under the GPL-3.0-or-later. What it opens and edits is listed in [Supported formats](#supported-formats).
+
+### Is it really free?
+
+Yes: no paid tier, no account, no "pro" version. Its license, the [GPL-3.0](LICENSE), keeps it and its forks open source.
 
 ## Settings
 
@@ -474,4 +510,4 @@ The libraries behind each viewer are listed in the table in [Supported formats](
 
 foss-office is free software, released under the [GNU General Public License v3.0 or later](LICENSE) (`GPL-3.0-or-later`).
 
-It is a fork of [cweijan/vscode-office](https://github.com/cweijan/vscode-office), released under the MIT License. The code that comes from it keeps its original copyright notice, reproduced at the end of [LICENSE](LICENSE "hello ùy friend").
+It is a fork of [cweijan/vscode-office](https://github.com/cweijan/vscode-office), released under the MIT License. The code that comes from it keeps its original copyright notice, reproduced at the end of [LICENSE](LICENSE).

@@ -2,12 +2,12 @@
 
 [![Workflow Status](https://github.com/JayBeeDe/vscode_extensions/actions/workflows/publish-to-marketplace.yml/badge.svg)](https://github.com/JayBeeDe/vscode_extensions/actions)
 
-This repo contains some vscode extensions & themes:
+This repo contains Visual Studio Code extensions and themes, also published on Open VSX for VSCodium:
 
 |Type|Web Compatible|Name|Description|
 |:---:|:---:|:---:|:---:|
 |Theme|:white_check_mark:|[Custom Accentuation Color Dark High Contrast](./cacdhc/)|VS Code's Dark High Contrast theme with the accent color of your choice: pick a preset or any hex color.|
-|Extension|:white_check_mark:|[foss-office](./fo/)|Open, view and edit Word, Excel, CSV, PowerPoint, PDF, ePub, Parquet, XMind and Markdown files in VS Code|
+|Extension|:white_check_mark:|[foss-office](./fo/)|Free, open-source, offline office extension: open Word, Excel, CSV, PowerPoint, PDF, ePub, Parquet, XMind and Markdown files in VS Code, and edit most of them. On the [VS Code Marketplace](https://marketplace.visualstudio.com/items?itemName=JayBeeDe.foss-office) and [Open VSX](https://open-vsx.org/extension/JayBeeDe/foss-office).|
 |Extension|:x:|[Git View Online](./gvo/)|Open or copy the web URL of a file and its selected lines on GitHub, GitLab, Bitbucket or Forgejo, public or private, hosted or self-hosted.|
 
 ## Development
