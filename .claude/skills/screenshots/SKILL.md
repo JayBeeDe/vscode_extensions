@@ -25,12 +25,12 @@ An extension takes them automatically when it has a `scripts/screenshots.json` f
 - `node .claude/skills/screenshots/scripts/screenshots.mjs --root <ext> <name|name-profile>…` takes them into `<ext>/sandbox/screenshots/out/` (git-ignored) only, each compared with the one in `<ext>/images/`; no name: all of them
 - `… --root <ext> --update <name|name-profile>…` takes them and replaces, in `<ext>/images/`, those that differ (by more than `--threshold`, 99.95% identical pixels by default)
 - `… --root <ext> --show <name>-<profile>` captures nothing: it opens the window exactly as the screenshot would be (same layout, sections, settings, sample, steps) and ends when the user closes it
-- an extension can also give it a command of its own, to run it by hand from its folder without `--root`: `"screenshots": "node ../.claude/skills/screenshots/scripts/screenshots.mjs"` in its `package.json` scripts, then `npm run screenshots -- [--update | --show <name>-<profile>] <name>…`. Optional: the commands above work without it
+- every automated extension also has it as a command of its own, to run it by hand from its folder without `--root`: `"screenshots": "node ../.claude/skills/screenshots/scripts/screenshots.mjs"` in its `package.json` scripts, then `npm run screenshots -- [--update | --show <name>-<profile>] <name>…` (see "Adding automation to an extension")
 - `VERBOSE=1` prints each stage, for a run that fails; a failed capture leaves `failed-<name>-<profile>.png` in the output folder, the window as it was
 
 Each screenshot is a throwaway VS Code (a new profile, the extension loaded from its folder as a development extension), the sample opened from Quick Open once the window is up, then by default the extension's webview (the viewer) waited for, sized (1280x760 by default) and captured with the side bar on its left (300 px wide by default): the Explorer's file tree, the sample alone in its folder, then the sections the entry asks for, VS Code's own Outline and Timeline always hidden. An entry with `window` captures the whole window instead (a theme, a command), and one with `stack` stacks the windows of its profiles into one image. The window is kept focused for VS Code (an open menu or quick input stays open), and the title bar loses its "[Extension Development Host]" prefix.
 
-Requirements: Linux with an X server or XWayland, `code`, `xdotool`, `python3`, and `puppeteer-core`: the extension's own (its `node_modules`), else one installed next to the script (`npm install --no-save puppeteer-core` in `.claude/skills/screenshots/scripts/`, git-ignored), else another extension's of the repository. The extension's `.vscodeignore` should leave out `sandbox/**` and `scripts/**`, so that its package holds neither. The VS Code windows open on the user's desktop: tell the user to leave the mouse and keyboard alone while it runs.
+Requirements: Linux with an X server or XWayland, `code`, `xdotool`, `python3`, and `puppeteer-core`: the extension's own (its `node_modules`), else one installed next to the script (`npm install --no-save puppeteer-core` in `.claude/skills/screenshots/scripts/`, git-ignored), else another extension's of the repository. The VS Code windows open on the user's desktop: tell the user to leave the mouse and keyboard alone while it runs.
 
 ### The configuration file
 
@@ -56,7 +56,15 @@ Requirements: Linux with an X server or XWayland, `code`, `xdotool`, `python3`, 
 - `loading`: the viewer's loading screen, `{"selector": "<its element>", "done": "<selector it matches once loaded>"}`, waited for in every frame that has it; without it, the webview showing (and `ready`) is enough
 - `viewer` (`{"width": …, "height": …}`) and `sidebarWidth`: the sizes, 1280x760 and 300 by default
 
-Adding automation to an extension means writing that file (and the samples it names); neither this skill nor its script changes.
+### Adding automation to an extension
+
+Neither this skill nor its script changes. In the extension's folder:
+
+1. `scripts/screenshots.json`, with the samples it names
+2. the `screenshots` entry in the `scripts` of its `package.json`, exactly `"screenshots": "node ../.claude/skills/screenshots/scripts/screenshots.mjs"`: added when missing, corrected when it runs something else
+3. `sandbox/**` and `scripts/**` in its `.vscodeignore` (created when missing), so that its package holds neither; checked with `npx @vscode/vsce ls`
+
+Whenever this skill runs for an automated extension, check 2 and 3 too, and fix what is missing.
 
 ## When it applies
 

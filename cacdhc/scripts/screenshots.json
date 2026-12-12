@@ -1,0 +1,49 @@
+{
+    "profiles": {
+        "accent": {
+            "settings": {
+                "workbench.colorTheme": "Custom Accentuation Color Dark High Contrast",
+                "window.menuBarVisibility": "classic",
+                "window.commandCenter": true,
+                "workbench.statusBar.visible": true,
+                "breadcrumbs.enabled": true,
+                "editor.minimap.enabled": true,
+                "window.title": "${rootName}",
+                "files.exclude": { "**/sandbox": true, "**/.vscode-test-web": true, "**/node_modules": true }
+            }
+        },
+        "gold": { "extends": "accent", "settings": { "cacdhc.accentuationColor": "#ffd700" } },
+        "cyan": { "extends": "accent", "settings": { "cacdhc.accentuationColor": "#00ffff" } },
+        "brown": { "extends": "accent", "settings": { "cacdhc.accentuationColor": "#a52a2a" } },
+        "gray": { "extends": "accent", "settings": { "cacdhc.accentuationColor": "#808080" } },
+        "orange": { "extends": "accent", "settings": { "cacdhc.accentuationColor": "#ffa500" } },
+        "yellow": { "extends": "accent", "settings": { "cacdhc.accentuationColor": "#ffff00" } }
+    },
+    "screenshots": [
+        {
+            "name": "accents", "image": "screenshot-stacked.png", "file": "themes/theme.json", "workspace": "..",
+            "profiles": ["gold", "cyan", "brown", "gray", "orange"],
+            "window": { "width": 1340, "height": 720 }, "stack": [52, 81],
+            "steps": [
+                { "key": "Control+F", "wait": 600 },
+                { "type": "terminal", "wait": 800 },
+                { "click": ".menubar-menu-button[aria-label=\"Run\"]", "wait": 1000 }
+            ]
+        },
+        {
+            "name": "command", "image": "screenshot-1.png", "file": "extension.js", "profiles": ["yellow"],
+            "window": { "width": 1340, "height": 720 }, "clip": { "part": ".quick-input-widget" },
+            "steps": [{ "key": "F1", "wait": 800 }, { "type": "Change Accent", "wait": 1200 }]
+        },
+        {
+            "name": "presets", "image": "screenshot-2.png", "file": "extension.js", "profiles": ["yellow"],
+            "window": { "width": 1340, "height": 720 }, "clip": { "part": ".quick-input-widget" },
+            "steps": [{ "command": "Change Accentuation Color", "wait": 1000 }, { "key": "ArrowUp", "wait": 800 }]
+        },
+        {
+            "name": "custom", "image": "screenshot-3.png", "file": "extension.js", "profiles": ["yellow"],
+            "window": { "width": 1340, "height": 720 }, "clip": { "part": ".quick-input-widget" },
+            "steps": [{ "command": "Change Accentuation Color", "wait": 1000 }, { "key": "ArrowUp", "wait": 500 }, { "key": "Enter", "wait": 1200 }]
+        }
+    ]
+}
