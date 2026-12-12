@@ -262,8 +262,9 @@ async function capture(job) {
     ];
     spawn('code', [
         ...codeArgs, '--new-window',
-        // the file's folder opened: the Explorer's file tree, breadcrumbs showing the file name only
-        ...(job.folder ? [file] : [path.dirname(file), file]),
+        // the file's folder opened: the Explorer's file tree, breadcrumbs showing the file name only;
+        // the file itself is opened once the window is up (see openFile)
+        job.folder ? file : path.dirname(file),
     ], { detached: true, stdio: 'ignore' }).unref();
 
     trace('VS Code started');
@@ -312,9 +313,32 @@ async function capture(job) {
             await page.keyboard.press('Enter');
             await sleep(2000);
         };
-        // the job's commands, run from the Command Palette once the window is up (e.g. one opening
+        /**
+         * the file opened from Quick Open, in the window: opened from the command line instead, it
+         * comes up in the text editor (VS Code opens it before it knows the extension's editors,
+         * and keeps that editor for it)
+         */
+        const openFile = async () => {
+            if (job.folder) return;
+            for (let i = 0; ; i++) {
+                await page.keyboard.down('Control'); await page.keyboard.press('p'); await page.keyboard.up('Control');
+                const opened = await page.waitForSelector('.quick-input-widget input', { visible: true, timeout: 4000 }).then(() => true, () => false);
+                if (opened) break;
+                if (i === 2) throw new Error('Quick Open did not open');
+                // the focus elsewhere (a dialog): the title bar clicked, for VS Code
+                const bar = await page.evaluate(() => { const b = document.querySelector('.part.titlebar').getBoundingClientRect(); return { x: b.x + b.width * 0.3, y: b.y + b.height / 2 }; });
+                await page.mouse.click(bar.x, bar.y);
+                await sleep(300);
+            }
+            await page.keyboard.type(path.basename(file));
+            await sleep(1500);
+            await page.keyboard.press('Enter');
+            await sleep(2000);
+        };
+        // the job's commands, run from the Command Palette once the file is open (e.g. one opening
         // the viewer on the folder)
         const runCommands = async () => { for (const title of job.commands ?? []) await runCommand(title); };
+        await openFile();
         await runCommands();
         // the viewer; in a new profile, the file can open before the extension is ready (in the text
         // editor): then it's closed and opened again in the same window
@@ -325,8 +349,8 @@ async function capture(job) {
             await page.evaluate(() => document.querySelector('.part.editor')?.focus());
             await page.keyboard.down('Control'); await page.keyboard.press('w'); await page.keyboard.up('Control');
             await sleep(1000);
-            if (job.commands?.length) await runCommands();
-            else spawn('code', [...codeArgs, '--reuse-window', file], { detached: true, stdio: 'ignore' }).unref();
+            await openFile();
+            await runCommands();
         }
         trace('viewer found, waiting for it to load');
 
