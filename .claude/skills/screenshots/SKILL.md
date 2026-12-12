@@ -28,9 +28,9 @@ An extension takes them automatically when it has a `scripts/screenshots.json` f
 - an extension can also give it a command of its own, to run it by hand from its folder without `--root`: `"screenshots": "node ../.claude/skills/screenshots/scripts/screenshots.mjs"` in its `package.json` scripts, then `npm run screenshots -- [--update | --show <name>-<profile>] <name>…`. Optional: the commands above work without it
 - `VERBOSE=1` prints each stage, for a run that fails; a failed capture leaves `failed-<name>-<profile>.png` in the output folder, the window as it was
 
-Each screenshot is a throwaway VS Code (a new profile, the extension loaded from its folder as a development extension), the sample opened, the extension's webview (the viewer) waited for, sized (1280x760 by default) and captured with the side bar on its left (300 px wide by default): the Explorer's file tree, the sample alone in its folder, then the sections the entry asks for, VS Code's own Outline and Timeline always hidden.
+Each screenshot is a throwaway VS Code (a new profile, the extension loaded from its folder as a development extension), the sample opened from Quick Open once the window is up, then by default the extension's webview (the viewer) waited for, sized (1280x760 by default) and captured with the side bar on its left (300 px wide by default): the Explorer's file tree, the sample alone in its folder, then the sections the entry asks for, VS Code's own Outline and Timeline always hidden. An entry with `window` captures the whole window instead (a theme, a command), and one with `stack` stacks the windows of its profiles into one image. The window is kept focused for VS Code (an open menu or quick input stays open), and the title bar loses its "[Extension Development Host]" prefix.
 
-Requirements: Linux with an X server or XWayland, `code`, `xdotool`, `python3`, and `puppeteer-core`, the extension's own (its `node_modules`), else installed next to the script (`npm install --no-save puppeteer-core` in `.claude/skills/screenshots/scripts/`, git-ignored). The VS Code windows open on the user's desktop: tell the user to leave the mouse and keyboard alone while it runs.
+Requirements: Linux with an X server or XWayland, `code`, `xdotool`, `python3`, and `puppeteer-core`: the extension's own (its `node_modules`), else one installed next to the script (`npm install --no-save puppeteer-core` in `.claude/skills/screenshots/scripts/`, git-ignored), else another extension's of the repository. The extension's `.vscodeignore` should leave out `sandbox/**` and `scripts/**`, so that its package holds neither. The VS Code windows open on the user's desktop: tell the user to leave the mouse and keyboard alone while it runs.
 
 ### The configuration file
 
@@ -45,10 +45,13 @@ Requirements: Linux with an X server or XWayland, `code`, `xdotool`, `python3`, 
   - `ready`: a CSS selector waited for in the viewer before the capture
   - `commands`: Command Palette titles run once the window is up (e.g. one opening the viewer on a folder)
   - `folder`: `file` is a folder, opened alone and shown whole in the file tree
-  - `steps`: played in the viewer before the capture, `{"click": [x, y]}` (from its top left corner), `{"key": "ArrowRight"}` or `{"type": "text"}`, each with a `wait` in ms
+  - `steps`: played before the capture, each with a `wait` in ms: `{"click": [x, y]}` (from the viewer's top left corner, the window's with `window`) or `{"click": "<workbench selector>"}` (e.g. a menu of the menu bar), `{"key": "ArrowRight"}` (or a combination, `"Control+F"`), `{"type": "text"}`, `{"command": "<Command Palette title>"}`
   - `ignore`: areas `[x, y, width, height]` of the viewer left out of the comparison (a clock)
   - `keepLayout`: side bar and panel left as VS Code shows them
-  - `clip` (`{"part": "<workbench selector>", "width": …, "height": …}`) and `box` (selectors in the viewer): a part of the workbench instead of the viewer, with a yellow box around those elements
+  - `clip` (`{"part": "<workbench selector>", "width": …, "height": …}`, by default the element's own size) and `box` (selectors in the viewer): a part of the workbench instead of the viewer (e.g. `.quick-input-widget`, the Command Palette or an extension's quick pick), with a yellow box around those elements
+  - `window` (`{"width": …, "height": …}`): the whole window, at that size, captured instead of the viewer (no webview waited for: `ready`, by default a text editor, is waited for in the workbench); with `clip`, the part is taken from that window
+  - `workspace`: the folder opened, by default the sample's (e.g. `".."`, the repository, for its file tree)
+  - `stack` (`[dx, dy]`): the entry's profiles stacked into its one `image` (by default `screenshot-<name>.png`), the first at the back, each next one moved by `dx`, `dy`; made only when all of them are taken in the same run
 - `sections`: the extension's side bar sections, in the Explorer's order, by key: `{"<key>": {"title": "<its title>", "id": "<its view id>"}}`. Those with an `id` are hidden when an entry does not ask for them; one without is never hidden (it only shows while its `when` holds)
 - `loading`: the viewer's loading screen, `{"selector": "<its element>", "done": "<selector it matches once loaded>"}`, waited for in every frame that has it; without it, the webview showing (and `ready`) is enough
 - `viewer` (`{"width": …, "height": …}`) and `sidebarWidth`: the sizes, 1280x760 and 300 by default

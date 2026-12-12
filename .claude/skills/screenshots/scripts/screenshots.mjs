@@ -21,7 +21,7 @@
 // screenshots.json is documented in this skill's SKILL.md ("The configuration file").
 //
 // Needs Linux with an X server or XWayland, `code`, `xdotool`, `python3`, and `puppeteer-core`
-// (the extension's, else one installed in this folder). The VS Code windows open on the desktop while
+// (the extension's, else one installed in this folder, else another extension's of the repository). The VS Code windows open on the desktop while
 // it runs: leave the mouse and keyboard alone.
 import { spawn, execSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -48,9 +48,11 @@ if (!fs.existsSync(configFile)) {
     process.exit(1);
 }
 const config = JSON.parse(fs.readFileSync(configFile, 'utf8'));
-// puppeteer-core: the extension's own, else one installed next to this script
+// puppeteer-core: the extension's own, else one installed next to this script, else another
+// extension's of the repository (the folders next to it)
 const resolvePuppeteer = () => {
-    for (const from of [path.join(ROOT, 'package.json'), path.join(HERE, 'package.json')]) {
+    const siblings = fs.readdirSync(path.dirname(ROOT), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => path.join(path.dirname(ROOT), d.name, 'package.json'));
+    for (const from of [path.join(ROOT, 'package.json'), path.join(HERE, 'package.json'), ...siblings]) {
         try { return createRequire(from).resolve('puppeteer-core'); } catch { /* not there */ }
     }
     console.error(`puppeteer-core not found: install it in the extension, or with \`npm install --no-save puppeteer-core\` in ${HERE}`);
@@ -116,15 +118,19 @@ const BASE_SETTINGS = {
 
 
 // ---- the jobs: one per screenshot and profile
-const jobs = config.screenshots.flatMap((shot) => shot.profiles.map((profile) => ({
+// (an entry with `stack`: one layer per profile, the last one stacking them all into its `image`)
+const jobs = config.screenshots.flatMap((shot) => shot.profiles.map((profile, i) => ({
     ...shot,
     profile,
-    image: shot.image ?? `screenshot-${shot.name}-${profile}.png`,
+    image: shot.stack ? `layer-${shot.name}-${profile}.png` : shot.image ?? `screenshot-${shot.name}-${profile}.png`,
+    ...(shot.stack ? { layers: shot.profiles.map((p) => `layer-${shot.name}-${p}.png`), stackImage: shot.image ?? `screenshot-${shot.name}.png`, lastLayer: i === shot.profiles.length - 1 } : {}),
 }))).filter((job) => !wanted.length || wanted.includes(job.name) || wanted.includes(`${job.name}-${job.profile}`));
 if (show && jobs.length !== 1) {
     console.error(`--show takes one screenshot, as name-profile: ${jobs.length} match`);
     process.exit(1);
 }
+// the layers taken in this run: a stack is made only of those
+const takenLayers = new Set();
 if (!jobs.length) {
     console.error(`nothing matches ${wanted.join(' ')}: names are ${config.screenshots.map((s) => s.name).join(', ')} (or name-profile, e.g. ${config.screenshots[0]?.name}-${config.screenshots[0]?.profiles[0]})`);
     process.exit(1);
@@ -202,7 +208,7 @@ const aloneInFolder = (file) => Object.fromEntries(fs.readdirSync(path.dirname(f
 
 // ---- window size, remembered between runs (the window's borders depend on the desktop)
 const sizeFile = path.join(WORK, 'window.json');
-const readSize = () => { try { return JSON.parse(fs.readFileSync(sizeFile, 'utf8')); } catch { return { width: WIDTH + 10, height: HEIGHT + 36 }; } };
+const readSize = (width, height) => { try { return JSON.parse(fs.readFileSync(sizeFile, 'utf8')); } catch { return { width: width + 10, height: height + 36 }; } };
 
 // ---- images, compared and boxed in the workbench page (no image library needed)
 const toDataUrl = (file) => `data:image/png;base64,${fs.readFileSync(file).toString('base64')}`;
@@ -233,6 +239,17 @@ const drawBox = async (page, png, box) => Buffer.from(await page.evaluate(async 
     return c.toDataURL('image/png').split(',')[1];
 }, `data:image/png;base64,${png.toString('base64')}`, box), 'base64');
 
+/** PNGs stacked, the first at the back, each next one moved by [dx, dy], on a transparent background */
+const stack = async (page, files, [dx, dy]) => Buffer.from(await page.evaluate(async (urls, dx, dy) => {
+    const images = await Promise.all(urls.map((url) => new Promise((resolve, reject) => { const i = new Image(); i.onload = () => resolve(i); i.onerror = reject; i.src = url; })));
+    const c = document.createElement('canvas');
+    c.width = Math.max(...images.map((img, i) => img.width + i * dx));
+    c.height = Math.max(...images.map((img, i) => img.height + i * dy));
+    const g = c.getContext('2d');
+    images.forEach((img, i) => g.drawImage(img, i * dx, i * dy));
+    return c.toDataURL('image/png').split(',')[1];
+}, files.map(toDataUrl), dx, dy), 'base64');
+
 // ---- one screenshot
 async function capture(job) {
     trace('stopping earlier instances');
@@ -241,7 +258,9 @@ async function capture(job) {
     if (portTaken()) throw new Error(`port ${PORT} taken by another program`);
 
     const file = path.join(ROOT, job.file);
-    const withSidebar = !job.keepLayout && !job.clip;
+    const withSidebar = !job.keepLayout && !job.clip && !job.window;
+    // the folder opened: the job's `workspace`, else the file's folder (the folder itself with `folder`)
+    const workspace = job.workspace ? path.resolve(ROOT, job.workspace) : job.folder ? file : path.dirname(file);
     // the sections shown under the file tree, filled by the viewer, in the Explorer's order
     for (const key of job.sections ?? []) if (!SECTIONS[key]) throw new Error(`unknown section ${key}: not in the sections of screenshots.json`);
     const shownSections = Object.keys(SECTIONS).filter((key) => job.sections?.includes(key)).map((key) => SECTIONS[key].title);
@@ -262,9 +281,9 @@ async function capture(job) {
     ];
     spawn('code', [
         ...codeArgs, '--new-window',
-        // the file's folder opened: the Explorer's file tree, breadcrumbs showing the file name only;
-        // the file itself is opened once the window is up (see openFile)
-        job.folder ? file : path.dirname(file),
+        // the folder opened (by default the file's: breadcrumbs showing the file name only); the file
+        // itself is opened once the window is up (see openFile)
+        workspace,
     ], { detached: true, stdio: 'ignore' }).unref();
 
     trace('VS Code started');
@@ -283,6 +302,10 @@ async function capture(job) {
         }
         if (!page) throw new Error('no workbench page');
         trace('workbench found');
+        // the window kept focused for VS Code whatever the desktop does: a window losing the focus
+        // closes its menus and dims its title bar
+        const focusSession = await page.createCDPSession();
+        await focusSession.send('Emulation.setFocusEmulationEnabled', { enabled: true });
         // a new profile's welcome dialog (signing in), closed
         const dismissWelcome = async () => {
             const clicked = await page.evaluate(() => {
@@ -330,7 +353,7 @@ async function capture(job) {
                 await page.mouse.click(bar.x, bar.y);
                 await sleep(300);
             }
-            await page.keyboard.type(path.basename(file));
+            await page.keyboard.type(path.relative(workspace, file));
             await sleep(1500);
             await page.keyboard.press('Enter');
             await sleep(2000);
@@ -343,7 +366,7 @@ async function capture(job) {
         // the viewer; in a new profile, the file can open before the extension is ready (in the text
         // editor): then it's closed and opened again in the same window
         const viewerShown = () => page.waitForSelector('iframe.webview', { timeout: 20000 }).then(() => true, () => false);
-        for (let i = 0; !(await viewerShown()); i++) {
+        for (let i = 0; !job.window && !(await viewerShown()); i++) {
             if (i === 2) throw new Error('the file never opened in its viewer');
             trace('no viewer: opening the file again');
             await page.evaluate(() => document.querySelector('.part.editor')?.focus());
@@ -391,7 +414,15 @@ async function capture(job) {
             if (!loaded) throw new Error(`the viewer never finished loading${job.ready ? ` (ready: ${job.ready})` : ''}`);
             await sleep(3000);
         };
-        await waitLoaded();
+        if (job.window) {
+            // the whole window: the job's ready selector in the workbench, by default a text editor
+            const ready = job.ready ?? '.part.editor .monaco-editor .view-lines';
+            const found = await page.waitForSelector(ready, { visible: true, timeout: 30000 }).then(() => true, () => false);
+            if (!found) throw new Error(`not found in the window: ${ready}`);
+            await sleep(3000);
+        } else {
+            await waitLoaded();
+        }
         trace('loaded');
 
         const partBox = (sel) => page.evaluate((sel) => { const e = document.querySelector(sel); if (!e || !e.offsetWidth || !e.offsetHeight) return null; const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, width: b.width, height: b.height }; }, sel);
@@ -452,13 +483,17 @@ async function capture(job) {
             await sleep(500);
         }
 
-        // the window sized so that the viewer is 1280x760 (unmaximized first)
-        const viewerRect = () => page.evaluate(() => {
+        // the window sized so that the viewer (with `window`, the whole workbench) has its size
+        // (unmaximized first)
+        const [targetWidth, targetHeight] = job.window ? [job.window.width, job.window.height] : [WIDTH, HEIGHT];
+        const viewerRect = () => page.evaluate((whole) => {
+            if (whole) return { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight };
             const r = [...document.querySelectorAll('iframe.webview')].map((f) => f.getBoundingClientRect()).find((b) => b.width > 0 && b.height > 0);
             return r && { x: r.x, y: r.y, width: r.width, height: r.height };
-        });
+        }, !!job.window);
         trace('sizing the window');
-        const size = readSize();
+        // (the size remembered is the viewer's; a whole window starts from its own)
+        const size = job.window ? { width: targetWidth, height: targetHeight } : readSize(WIDTH, HEIGHT);
         let rect;
         for (let i = 0; i < 4; i++) {
             const ids = execSync('xdotool search --name "Extension Development Host" || true').toString().trim().split('\n').filter(Boolean);
@@ -467,16 +502,16 @@ async function capture(job) {
             await sleep(1500);
             if (withSidebar) await sizeSidebar();
             rect = await viewerRect();
-            const dw = WIDTH - Math.round(rect.width);
-            const dh = HEIGHT - Math.round(rect.height);
+            const dw = targetWidth - Math.round(rect.width);
+            const dh = targetHeight - Math.round(rect.height);
             if (job.clip || (!dw && !dh)) break;
             size.width += dw;
             size.height += dh;
         }
-        if (!job.clip && (Math.round(rect.width) !== WIDTH || Math.round(rect.height) !== HEIGHT)) {
-            throw new Error(`the viewer is ${Math.round(rect.width)}x${Math.round(rect.height)}, not ${WIDTH}x${HEIGHT}`);
+        if (!job.clip && (Math.round(rect.width) !== targetWidth || Math.round(rect.height) !== targetHeight)) {
+            throw new Error(`the ${job.window ? 'window' : 'viewer'} is ${Math.round(rect.width)}x${Math.round(rect.height)}, not ${targetWidth}x${targetHeight}`);
         }
-        if (!job.clip) fs.writeFileSync(sizeFile, JSON.stringify(size));
+        if (!job.clip && !job.window) fs.writeFileSync(sizeFile, JSON.stringify(size));
 
         if (withSidebar) {
             const width = Math.round((await partBox('.part.sidebar')).width);
@@ -506,10 +541,12 @@ async function capture(job) {
 
         // the viewer loaded again at that size (Developer: Reload Webviews): some fit their content
         // to the size they open at (a zoom)
-        trace('reloading the viewer');
-        await runCommand('Developer: Reload Webviews');
-        await waitLoaded();
-        trace('loaded again');
+        if (!job.window) {
+            trace('reloading the viewer');
+            await runCommand('Developer: Reload Webviews');
+            await waitLoaded();
+            trace('loaded again');
+        }
         if (withSidebar && hasSections) {
             // each section filled by the viewer: the sample must give it rows (an outline, headings)
             const countRows = () => page.evaluate((count) => {
@@ -552,10 +589,24 @@ async function capture(job) {
         await sleep(1000);
 
         trace(`viewer ${Math.round(rect.width)}x${Math.round(rect.height)}, steps`);
-        // the steps, in the viewer (clicks relative to its top left corner)
+        // the steps: clicks at [x, y] from the viewer's top left corner (the window's, with `window`),
+        // or on a workbench element by selector; keys, alone or combined ("Control+F"); text typed;
+        // commands run from the Command Palette
         for (const step of job.steps ?? []) {
-            if (step.click) await page.mouse.click(rect.x + step.click[0], rect.y + step.click[1]);
-            if (step.key) await page.keyboard.press(step.key);
+            if (step.command) await runCommand(step.command);
+            if (typeof step.click === 'string') {
+                const target = await partBox(step.click);
+                if (!target) throw new Error(`step: not found in the workbench: ${step.click}`);
+                await page.mouse.click(target.x + target.width / 2, target.y + target.height / 2);
+            } else if (step.click) {
+                await page.mouse.click(rect.x + step.click[0], rect.y + step.click[1]);
+            }
+            if (step.key) {
+                const keys = step.key.split('+');
+                for (const key of keys.slice(0, -1)) await page.keyboard.down(key);
+                await page.keyboard.press(keys.at(-1));
+                for (const key of keys.slice(0, -1).reverse()) await page.keyboard.up(key);
+            }
             if (step.type) await page.keyboard.type(step.type);
             await sleep(step.wait ?? 400);
         }
@@ -597,10 +648,31 @@ async function capture(job) {
         const output = path.join(OUT, job.image);
         let shift = { x: 0, y: 0 };
         fs.mkdirSync(OUT, { recursive: true });
+        // the title bar without the "[Extension Development Host] " it shows (the extension being
+        // loaded from its folder)
+        await page.evaluate(() => {
+            const titlebar = document.querySelector('.part.titlebar');
+            if (!titlebar) return;
+            const walker = document.createTreeWalker(titlebar, NodeFilter.SHOW_TEXT);
+            for (let node = walker.nextNode(); node; node = walker.nextNode()) node.textContent = node.textContent.replace('[Extension Development Host] ', '');
+        });
+        await sleep(300);
+        /** a part of the window as a PNG, through DevTools: page.screenshot brings the window to the front, which closes an open menu or quick input */
+        const shoot = async (clip) => {
+            const client = await page.createCDPSession();
+            const { data } = await client.send('Page.captureScreenshot', { format: 'png', clip: { ...clip, scale: 1 } });
+            await client.detach();
+            return Buffer.from(data, 'base64');
+        };
         if (job.clip) {
-            // a part of the workbench, from its top left corner
-            const origin = await page.evaluate((sel) => { const b = document.querySelector(sel).getBoundingClientRect(); return { x: b.x, y: b.y }; }, job.clip.part);
-            let png = Buffer.from(await page.screenshot({ clip: { ...origin, width: job.clip.width, height: job.clip.height } }));
+            // a part of the workbench, from its top left corner (by default its whole box)
+            const origin = await page.evaluate((sel) => {
+                const e = [...document.querySelectorAll(sel)].find((el) => el.offsetWidth && el.offsetHeight);
+                const b = e?.getBoundingClientRect();
+                return b && { x: b.x, y: b.y, width: b.width, height: b.height };
+            }, job.clip.part);
+            if (!origin) throw new Error(`not shown in the workbench: ${job.clip.part}`);
+            let png = await shoot({ x: origin.x, y: origin.y, width: job.clip.width ?? Math.round(origin.width), height: job.clip.height ?? Math.round(origin.height) });
             if (job.box) {
                 // the elements of the viewer to box, 8 px around them
                 let found = null;
@@ -617,6 +689,9 @@ async function capture(job) {
                 png = await drawBox(page, png, box);
             }
             fs.writeFileSync(output, png);
+        } else if (job.window) {
+            // the whole window
+            fs.writeFileSync(output, await shoot({ x: 0, y: 0, width: rect.width, height: rect.height }));
         } else {
             // the side bar and the viewer, side by side
             const sidebar = withSidebar ? await partBox('.part.sidebar') : null;
@@ -624,9 +699,25 @@ async function capture(job) {
             const top = sidebar ? Math.min(sidebar.y, rect.y) : rect.y;
             const bottom = sidebar ? Math.max(sidebar.y + sidebar.height, rect.y + rect.height) : rect.y + rect.height;
             shift = { x: rect.x - left, y: rect.y - top };
-            await page.screenshot({ path: output, clip: { x: left, y: top, width: rect.x + rect.width - left, height: bottom - top } });
+            fs.writeFileSync(output, await shoot({ x: left, y: top, width: rect.x + rect.width - left, height: bottom - top }));
         }
 
+        if (job.layers) {
+            // a layer of a stack: the stack made, over the others taken in this run, once the last
+            // one is taken
+            takenLayers.add(job.image);
+            if (!job.lastLayer) return { layer: true };
+            const missing = job.layers.filter((layer) => !takenLayers.has(layer));
+            if (missing.length) {
+                console.log(`${job.name}: not stacked, layers not taken in this run: ${missing.join(', ')}`);
+                return { layer: true };
+            }
+            const stacked = path.join(OUT, job.stackImage);
+            fs.writeFileSync(stacked, await stack(page, job.layers.map((layer) => path.join(OUT, layer)), job.stack));
+            const current = path.join(IMAGES, job.stackImage);
+            const same = fs.existsSync(current) ? await similarity(page, current, stacked) : null;
+            return { output: stacked, current, same, label: job.name };
+        }
         const current = path.join(IMAGES, job.image);
         // the ignored areas are the viewer's: moved by the side bar on its left
         const ignore = (job.ignore ?? []).map(([x, y, w, h]) => [x + shift.x, y + shift.y, w, h]);
@@ -652,18 +743,20 @@ for (const job of jobs) {
     const label = `${job.name}-${job.profile}`;
     try {
         // a second try when the first fails (a profile's very first start can miss opening the file)
-        const { output, current, same, shown } = await capture(job).catch((e) => {
+        const { output, current, same, shown, layer, label: stackLabel } = await capture(job).catch((e) => {
             console.log(`${label.padEnd(22)} failed once (${e.message}), trying again`);
             return capture(job);
         });
         if (shown) continue;
+        if (layer) { console.log(`${label.padEnd(22)} layer taken`); continue; }
+        const shownLabel = stackLabel ?? label;
         let action = 'kept';
         if (same === null || same < threshold) {
             action = update ? 'replaced' : 'differs';
             if (update) fs.copyFileSync(output, current);
         }
         const note = same === null ? 'new or of another size' : `${same.toFixed(3)}% identical`;
-        results.push(`${label.padEnd(22)} ${note.padEnd(24)} ${action}`);
+        results.push(`${shownLabel.padEnd(22)} ${note.padEnd(24)} ${action}`);
         console.log(results.at(-1));
     } catch (e) {
         results.push(`${label.padEnd(22)} FAILED: ${e.message}`);
