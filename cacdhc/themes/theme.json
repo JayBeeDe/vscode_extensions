@@ -162,7 +162,7 @@
         {
             "scope": "meta.diff.header",
             "settings": {
-                "foreground": "#000080"
+                "foreground": "#569cd6"
             }
         },
         {
