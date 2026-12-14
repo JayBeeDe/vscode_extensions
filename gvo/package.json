@@ -46,27 +46,36 @@
   "dependencies": {
     "nunjucks": "^3.2.4"
   },
-  "main": "extension.js",
+  "main": "./dist/extension.js",
+  "browser": "./dist/extension.js",
   "files": [
-    "cmd.class.js",
-    "extension.constants.js",
-    "extension.js",
-    "file.class.js",
+    "dist",
     "icon.png",
     "images",
     "CHANGELOG.md",
     "LICENSE",
-    "node_modules",
     "README.md"
   ],
   "scripts": {
+    "build": "esbuild extension.js --bundle --outfile=dist/extension.js --format=cjs --platform=browser --target=es2020 --external:vscode --minify",
     "prepackage": "npm install",
-    "package": "npm run prepackage && vsce package --baseContentUrl https://github.com/JayBeeDe/vscode_extensions/blob/main/gvo --baseImagesUrl https://raw.githubusercontent.com/JayBeeDe/vscode_extensions/refs/heads/main/gvo",
-    "desktop": "npm run prepackage && code --wait --extensionDevelopmentPath=${PWD} \"${INIT_CWD:-$PWD}\""
+    "vscode:prepublish": "npm run build",
+    "package": "npm run prepackage && vsce package --no-dependencies --baseContentUrl https://github.com/JayBeeDe/vscode_extensions/blob/main/gvo --baseImagesUrl https://raw.githubusercontent.com/JayBeeDe/vscode_extensions/refs/heads/main/gvo",
+    "desktop": "npm run prepackage && npm run build && code --wait --extensionDevelopmentPath=${PWD} \"${INIT_CWD:-$PWD}\"",
+    "web": "npm run prepackage && npm run build && npx @vscode/test-web --extensionDevelopmentPath=. --open-devtools \"${INIT_CWD:-$PWD}\""
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.1"
   },
   "activationEvents": [
     "onStartupFinished"
   ],
+  "capabilities": {
+    "virtualWorkspaces": true,
+    "untrustedWorkspaces": {
+      "supported": true
+    }
+  },
   "contributes": {
     "commands": [
       {
@@ -85,7 +94,8 @@
         "gitViewOnline.gitPath": {
           "type": "string",
           "default": "git",
-          "description": "Git custom binary path"
+          "description": "Git custom binary path",
+          "markdownDeprecationMessage": "No longer used: Git View Online now reads git information from VS Code's built-in Git extension, or from the `.git` folder in VS Code for the web."
         },
         "gitViewOnline.providers": {
           "type": "array",

@@ -42,6 +42,20 @@ There are multiple ways to trigger those 2 commands:
 
 If applicable, the extension will also target the selected line(s)
 
+The link targets the branch as it is named on the remote: the upstream branch the current branch tracks, on that upstream's remote (else `origin`, else the first remote). A warning is shown when the branch has no upstream, or has commits not pushed yet, as the link may then not work.
+
+### Where it works
+
+The extension doesn't run any `git` command: it reads the repository from VS Code, so it also works in VS Code for the web.
+
+|Where|Git information read from|
+|---|---|
+|VS Code desktop, and remote windows (SSH, WSL, containers, Codespaces)|VS Code's built-in Git extension|
+|[vscode.dev](https://vscode.dev) with a local folder opened, or desktop with the built-in Git extension turned off|The repository's `.git` folder|
+|[github.dev](https://github.dev), or a GitHub repository opened in vscode.dev without cloning it|The GitHub repository being browsed, at the branch or commit being browsed, else at its default branch|
+
+In VS Code for the web, a [worktree or submodule](https://git-scm.com/docs/gitrepository-layout) whose `.git` file points to an absolute path outside the opened folder can't be read.
+
 ### Keybindings
 
 You can override the following default keybindings:
@@ -67,7 +81,6 @@ Here is the list of the settings, their scopes and their default values:
 
 |Scope|Name|Type|Default value|Description|
 |:---:|:---:|:---:|:---:|---|
-|`*`|`gitViewOnline.gitPath`|string|`git`|Binary or absolute path to the git binary|
 |`*`|`gitViewOnline.providers`|array of objects|See below|Custom Regexp to transform git remote URLs|
 |`*`|`gitViewOnline.forceCommitHash`|boolean|`false`|If enabled, always use commit hashes rather than branch name|
 |`*`|`gitViewOnline.strictLineSelection`|boolean|`false`|If enabled, text needs to be selected in order to target line(s)|
@@ -79,9 +92,11 @@ __
 
 ¹ not applicable when `gitViewOnline.copyLinkType` set to `raw`
 
+The `gitViewOnline.gitPath` setting is no longer used: the extension reads git information from VS Code (see [Where it works](#where-it-works)).
+
 #### Providers
 
-`gitViewOnline.providers` is an array of Regexp used to transform the remote URL from the git command to the URL of the Git-based Web platform
+`gitViewOnline.providers` is an array of Regexp used to transform the remote URL of the repository to the URL of the Git-based Web platform
 
 This setting has the following value by default:
 
@@ -96,4 +111,4 @@ This setting has the following value by default:
 ]
 ```
 
-Suppose the `git remote get-url origin` command returns `git@github.com:JayBeeDe/vscode_extensions.git`. Extension will find that the `remoteUrl` matches and will apply the `baseUrl` regex to replace with. As `baseUrl`, `repoPath` is a replacement regexp from the `remoteUrl` search regexp.
+Suppose the remote URL is `git@github.com:JayBeeDe/vscode_extensions.git`, as `git remote get-url origin` would show it. Extension will find that the `remoteUrl` matches and will apply the `baseUrl` regex to replace with. As `baseUrl`, `repoPath` is a replacement regexp from the `remoteUrl` search regexp.

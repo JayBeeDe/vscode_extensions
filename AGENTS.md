@@ -8,7 +8,7 @@ This repository holds several Visual Studio Code extensions, one per top-level f
 | --------- | ---------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------- | ------------------------------------ |
 | `cacdhc/` | Custom Accentuation Color Dark High Contrast (theme) | VS Code's Dark High Contrast theme with a customizable accent color                                                                           | Yes                         | [cacdhc/README.md](cacdhc/README.md) |
 | `fo/`     | foss-office                                          | Editors and viewers for Markdown, Word documents, spreadsheets, Parquet, presentations, PDF, eBooks and xMind, built on open-source libraries | Yes                         | [fo/README.md](fo/README.md)         |
-| `gvo/`    | Git View Online                                      | Opens or copies the web URL of a file on its Git platform (GitHub, GitLab, Bitbucket, Forgejo), public or private, hosted or self-hosted      | No                          | [gvo/README.md](gvo/README.md)       |
+| `gvo/`    | Git View Online                                      | Opens or copies the web URL of a file on its Git platform (GitHub, GitLab, Bitbucket, Forgejo), public or private, hosted or self-hosted      | Yes                         | [gvo/README.md](gvo/README.md)       |
 
 They are published to the VS Code Marketplace by the GitHub Actions workflow in `.github/workflows/`.
 
