@@ -138,7 +138,7 @@
               "remoteUrl",
               "baseUrl",
               "repoPath",
-              "type"
+              "repoType"
             ]
           }
         },
