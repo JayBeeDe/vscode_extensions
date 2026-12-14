@@ -1,0 +1,20 @@
+stateDiagram-v2
+    [*] --> Closed
+    Closed --> Loading : open
+    Loading --> Ready : loaded
+    Loading --> Error : failed
+    Error --> [*]
+
+    state Ready {
+        [*] --> Clean
+        Clean --> Dirty : edit
+        Dirty --> Saving : save
+        Saving --> Clean : written
+        Saving --> Dirty : write failed
+    }
+
+    Ready --> Closed : close
+    note right of Ready
+        The tab title shows a dot
+        while the document is dirty
+    end note

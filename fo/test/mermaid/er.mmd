@@ -1,0 +1,27 @@
+erDiagram
+    WORKBOOK ||--|{ SHEET : contains
+    SHEET ||--o{ ROW : has
+    ROW ||--|{ CELL : has
+    CELL }o--o| FORMAT : uses
+    CELL |o--o| NOTE : "may carry"
+
+    WORKBOOK {
+        string fileName PK
+        string format "xlsx, xls, ods, csv"
+        date modified
+    }
+    SHEET {
+        string name PK
+        int position
+        string tabColor
+    }
+    CELL {
+        string address PK
+        string value
+        string formula
+    }
+    FORMAT {
+        int id PK
+        string numberFormat
+        bool bold
+    }

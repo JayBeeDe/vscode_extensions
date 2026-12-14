@@ -1,0 +1,22 @@
+---
+title: Opening a file
+---
+flowchart LR
+    open([Open a file]) --> format{Office format?}
+    format -->|Yes| viewer[foss-office viewer]
+    format -->|No| vscode[VS Code text editor]
+    viewer --> edit[/Edit/]
+    edit --> save[(Save to disk)]
+    vscode -.->|Reopen With...| viewer
+
+    subgraph Viewers
+        direction TB
+        md[Markdown]
+        docx[Word]
+        xlsx[Spreadsheet]
+        pdf[PDF]
+    end
+    viewer --> Viewers
+
+    classDef accent fill:#f9d71c,stroke:#333,color:#000
+    class viewer accent

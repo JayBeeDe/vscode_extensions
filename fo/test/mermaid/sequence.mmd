@@ -1,0 +1,24 @@
+sequenceDiagram
+    autonumber
+    actor User
+    participant VSC as VS Code
+    participant Ext as Extension host
+    participant Web as Webview
+
+    User->>VSC: Open Sample.docx
+    VSC->>Ext: resolveCustomEditor()
+    activate Ext
+    Ext->>Web: Post the file bytes
+    deactivate Ext
+    Web-->>User: Rendered document
+    User->>Web: Type some text
+    Web->>Ext: Edit event
+    Note over Ext,Web: The document is now dirty
+    alt Ctrl+S
+        Ext->>VSC: Write the file
+    else Close without saving
+        VSC-->>User: Ask to save
+    end
+    loop Every change
+        Web-)Ext: Update the outline
+    end

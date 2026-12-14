@@ -13,6 +13,7 @@ and check what the tables below list.
 | [`pdf/`](pdf/)                   | PDF          | Yes |
 | [`ebook/`](ebook/)               | eBook        | Yes |
 | [`xmind/`](xmind/)               | xMind        | Yes |
+| [`mermaid/`](mermaid/)           | None: Mermaid diagrams, for trying Mermaid editors | No, written by hand ([its README](mermaid/README.md)) |
 
 ## File Outlines section
 
