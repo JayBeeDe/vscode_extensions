@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
 const RUNTIME = 'src/i18n/index.ts';
-const SECTIONS = ['host', 'viewer', 'document', 'spreadsheet', 'markdown', 'pdf'];
+const SECTIONS = ['host', 'viewer', 'document', 'spreadsheet', 'markdown', 'pdf', 'manifest'];
 
 /**
  * The checks, given the language files ({ en: {...} })

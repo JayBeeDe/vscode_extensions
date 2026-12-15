@@ -1725,5 +1725,254 @@
       "ready": "Advertencia: Este PDF no se ha cargado completamente para poder imprimirse."
     },
     "web_fonts_disabled": "Las tipografías web están desactivadas: es imposible usar las tipografías PDF embebidas."
+  },
+  "manifest": {
+    "commands": {
+      "markdownSwitch": "Cambiar el editor de Markdown",
+      "csvSwitch": "Cambiar el editor de CSV",
+      "markdownPaste": "Pegado mejorado en Markdown",
+      "markdownBrowseFolder": "Explorar carpeta"
+    },
+    "views": {
+      "outline": "Esquemas de archivos",
+      "navigation": "Navegación",
+      "parquetSchema": "Esquema"
+    },
+    "editors": {
+      "spreadsheetEditor": "Editor de hojas de cálculo",
+      "documentEditor": "Editor de documentos",
+      "presentationViewer": "Visor de presentaciones",
+      "pdfViewer": "Visor de PDF",
+      "epubViewer": "Lector de libros electrónicos",
+      "xmindEditor": "Editor de xMind",
+      "markdownViewer": "Editor de Markdown",
+      "parquetViewer": "Editor de Parquet"
+    },
+    "categories": {
+      "markdownPdf": "PDF de Markdown",
+      "ebook": "Libro electrónico",
+      "document": "Documento",
+      "presentation": "Presentación"
+    },
+    "settings": {
+      "theme": {
+        "markdownDescription": "Tema de todos los visores y editores de la extensión. Las páginas de los libros electrónicos siguen `#foss-office.epub.theme#`, las páginas de Markdown `#foss-office.markdown.theme#`, las páginas de los documentos `#foss-office.document.theme#` y las páginas PDF `#foss-office.pdf.theme#`.",
+        "enum": {
+          "auto": "Claro u oscuro, según el tema actual de VS Code.",
+          "light": "Siempre claro.",
+          "dark": "Siempre oscuro."
+        }
+      },
+      "openMarkdownFolderViewOnStartup": {
+        "markdownDescription": "Cuando una ventana se abre en una carpeta sin ningún archivo abierto, mostrar la carpeta en el editor de Markdown, como hace **Explorar carpeta**. En un área de trabajo con varias carpetas, la primera. Los archivos restaurados de la última sesión cuentan como abiertos; la página de bienvenida, no."
+      },
+      "markdown": {
+        "theme": {
+          "markdownDescription": "Colores de la página del editor de Markdown (texto, fondo, bloques de código y diagramas); la barra de herramientas, el esquema y los menús siguen `#foss-office.theme#`.",
+          "enum": {
+            "auto": "Sigue `foss-office.theme`.",
+            "light": "Página clara.",
+            "dark": "Página oscura."
+          }
+        },
+        "exportHtml": {
+          "theme": {
+            "markdownDescription": "Colores de la exportación HTML de un archivo Markdown. `auto` sigue `#foss-office.markdown.theme#`. Las exportaciones PDF y Word son siempre claras.",
+            "enum": {
+              "auto": "Sigue `foss-office.markdown.theme`.",
+              "light": "Página clara.",
+              "dark": "Página oscura."
+            }
+          }
+        },
+        "codeMirrorTheme": {
+          "markdownDescription": "Tema de los bloques de código en el editor de Markdown. `auto` sigue la página, es decir `#foss-office.markdown.theme#`.",
+          "enum": {
+            "auto": "Claro u oscuro, según la página.",
+            "light": "Los colores de One Light.",
+            "dark": "Los colores de One Dark."
+          }
+        },
+        "mermaidTheme": {
+          "markdownDescription": "Tema de los diagramas Mermaid en el editor de Markdown. `auto` sigue la página, es decir `#foss-office.markdown.theme#`."
+        },
+        "waitForAllMermaidDiagrams": {
+          "markdownDescription": "Al abrir un archivo Markdown, esperar a que se dibujen todos sus diagramas Mermaid: la pantalla de carga del archivo se mantiene hasta entonces. Desactivado, el archivo se muestra de inmediato y cada diagrama muestra un indicador de carga hasta que se dibuja, con el número de diagramas restantes en la barra de estado."
+        },
+        "editMode": {
+          "markdownDescription": "Modo de edición del editor de Markdown, para todos los archivos Markdown: WYSIWYG o IR (representación instantánea). Cambiar el modo en el editor (con su botón de la barra de herramientas o Ctrl+Alt+Shift+E) cambia este ajuste en la configuración de usuario, y cambiar el ajuste cambia el modo de los editores de Markdown ya abiertos."
+        },
+        "sidebar": {
+          "markdownDescription": "Si la barra lateral del esquema del editor de Markdown, a la izquierda, se abre con el archivo. Si se muestra u oculta mientras tanto con el botón Esquema de la barra de herramientas, no se recuerda.",
+          "enum": {
+            "auto": "Abrir la barra lateral del esquema al abrir el archivo, si tiene encabezados. Los encabezados añadidos después no la abren: ábrala con el botón Esquema de la barra de herramientas.",
+            "none": "No abrir nunca la barra lateral del esquema al abrir un archivo."
+          }
+        },
+        "openSearchResults": {
+          "markdownDescription": "Abrir un archivo Markdown en el que se hace clic en la vista Buscar de VS Code en el editor de Markdown, en la coincidencia, resaltada por su barra de búsqueda. VS Code solo pasa la coincidencia a un editor de texto, así que cada archivo Markdown se abre un momento como texto antes de que el editor de Markdown lo reemplace. Activarlo añade `\"*.md\": \"default\"` y `\"*.markdown\": \"default\"` a `#workbench.editorAssociations#` en la configuración de usuario, y desactivarlo los quita."
+        },
+        "useObsidianTags": {
+          "markdownDescription": "Tratar `#word` como una etiqueta de Obsidian en el editor de Markdown: se muestra como etiqueta, y un doble clic o Ctrl+clic la busca en el área de trabajo. Desactivado, `#word` es texto normal. En ambos casos se guarda tal como está escrito, incluso al principio de una línea (donde markdownlint lo lee como un encabezado sin su espacio, MD018). Se aplica a los archivos Markdown abiertos después."
+        },
+        "workspacePathAsImageBasePath": {
+          "description": "Usar la ruta del área de trabajo como ruta base de las imágenes de Markdown."
+        },
+        "pasteImageToWorkspacePath": {
+          "description": "Pegar las imágenes de Markdown en la ruta del área de trabajo e insertar enlaces de imagen con una barra inicial."
+        },
+        "pasterImgPath": {
+          "description": "Ruta de las imágenes pegadas en Markdown, variables: workspaceDir, fileName, now, date (YYYYMMDD), uuid, ext (extensión del archivo)."
+        },
+        "uiFontSize": {
+          "markdownDescription": "Tamaño de fuente de la barra de herramientas, los menús y los paneles del editor de Markdown, en píxeles."
+        },
+        "editorFontSize": {
+          "markdownDescription": "Tamaño de fuente del texto del documento en el editor de Markdown, en píxeles. Ctrl/Cmd+rueda en el editor lo cambia."
+        },
+        "editorFontFamily": {
+          "markdownDescription": "Fuente del texto del documento en el editor de Markdown."
+        },
+        "boldColor": {
+          "markdownDescription": "Color del texto en negrita en el editor de Markdown.",
+          "enum": {
+            "default": "Ligeramente teñido.",
+            "plain": "El color del texto.",
+            "accent": "El color de los enlaces.",
+            "red": "Rojo."
+          }
+        },
+        "pageWidth": {
+          "markdownDescription": "Ancho máximo del documento en el editor de Markdown.",
+          "enum": {
+            "full": "Todo el ancho del editor.",
+            "a4": "Papel A4, 210 mm.",
+            "a5": "Papel A5, 148 mm.",
+            "b5": "Papel B5, 176 mm.",
+            "letter": "Papel Carta de EE. UU., 8,5 pulgadas.",
+            "768px": "768 píxeles.",
+            "960px": "960 píxeles."
+          }
+        },
+        "editorLineHeight": {
+          "markdownDescription": "Interlineado del texto del documento en el editor de Markdown."
+        },
+        "codeFontFamily": {
+          "markdownDescription": "Fuente de los bloques de código en el editor de Markdown. JetBrains Mono y Fira Code deben estar instaladas."
+        },
+        "codeBlockMaxHeight": {
+          "markdownDescription": "Altura máxima de un bloque de código en el editor de Markdown antes de que se desplace."
+        },
+        "imageMaxWidth": {
+          "markdownDescription": "Ancho máximo de las imágenes en el editor de Markdown, en % del ancho de la página."
+        },
+        "imageMaxHeight": {
+          "markdownDescription": "Altura máxima de las imágenes en el editor de Markdown, en % de la altura de la ventana."
+        },
+        "export": {
+          "chromiumPath": {
+            "markdownDescription": "Ruta del navegador basado en Chromium (Chromium, Chrome, Edge, Brave...) que usan las exportaciones PDF y DOCX. Si está vacía, se buscan las ubicaciones de instalación habituales; una ruta que no existe se notifica, no se reemplaza."
+          }
+        },
+        "puppeteerArgs": {
+          "description": "Argumentos adicionales para Puppeteer/Chromium al exportar a PDF. Ejemplo: [\"--no-sandbox\", \"--disable-setuid-sandbox\"] para servidores Linux que se ejecutan como root."
+        },
+        "pdfMarginTop": {
+          "description": "Margen superior predeterminado del PDF impreso."
+        }
+      },
+      "epub": {
+        "theme": {
+          "markdownDescription": "Colores de las páginas del lector de libros electrónicos; los menús siguen `#foss-office.theme#`. La opción \"Temas\" del lector cambia este ajuste en la configuración de usuario; un valor del área de trabajo tiene prioridad.",
+          "enum": {
+            "auto": "Sigue `foss-office.theme`.",
+            "light": "Páginas blancas, texto negro.",
+            "dark": "Páginas negras, texto blanco."
+          }
+        },
+        "font": {
+          "family": {
+            "markdownDescription": "Fuente del texto del lector de libros electrónicos. La opción \"Fuente\" del lector cambia este ajuste en la configuración de usuario; un valor del área de trabajo tiene prioridad."
+          },
+          "size": {
+            "markdownDescription": "Tamaño del texto del lector de libros electrónicos, en puntos. La opción \"Tamaño de fuente\" del lector cambia este ajuste en la configuración de usuario; un valor del área de trabajo tiene prioridad."
+          }
+        },
+        "lineHeight": {
+          "markdownDescription": "Interlineado del texto del lector de libros electrónicos, como múltiplo del tamaño de fuente. La opción \"Interlineado\" del lector cambia este ajuste en la configuración de usuario; un valor del área de trabajo tiene prioridad."
+        }
+      },
+      "document": {
+        "theme": {
+          "markdownDescription": "Colores de las páginas del editor de documentos (archivos de Word); la barra de herramientas y los menús siguen `#foss-office.theme#`. Solo cambia la visualización: los colores del documento se conservan tal cual, para guardar e imprimir. El botón claro/oscuro de la barra de herramientas cambia este ajuste en la configuración de usuario; un valor del área de trabajo tiene prioridad.",
+          "enum": {
+            "auto": "Sigue `foss-office.theme`.",
+            "light": "Páginas blancas, los colores propios del documento.",
+            "dark": "Páginas negras, los colores del documento invertidos."
+          }
+        },
+        "googleFonts": {
+          "markdownDescription": "Cargar desde Google Fonts equivalentes libres de las fuentes de Office habituales (Carlito para Calibri, Tinos para Times New Roman, Arimo para Arial…), para que los documentos de Word se maqueten como en Word. Cada solicitud comunica a Google su dirección IP y los nombres de las fuentes. Desactivado, no se solicita nada: se usan en su lugar las fuentes instaladas en su equipo, y las líneas pueden cortarse de otra forma que en Word. Se aplica a los documentos abiertos después."
+        }
+      },
+      "pdf": {
+        "theme": {
+          "markdownDescription": "Colores de las páginas del visor de PDF; la barra de herramientas y la barra lateral siguen `#foss-office.theme#`. El botón de modo oscuro del visor (Ctrl/Cmd+L) cambia este ajuste en la configuración de usuario; un valor del área de trabajo tiene prioridad.",
+          "enum": {
+            "auto": "Sigue `foss-office.theme`.",
+            "light": "Los colores propios de las páginas.",
+            "dark": "Los colores de las páginas invertidos: páginas oscuras, texto claro."
+          }
+        },
+        "sidebar": {
+          "markdownDescription": "Si la barra lateral del visor de PDF está abierta al abrir un PDF, y la vista (esquema o miniaturas) que muestra cada vez que se abre. La vista del esquema está vacía para un PDF sin esquema.",
+          "enum": {
+            "autoOutlines": "Se abre con el esquema cuando el PDF tiene uno; abrir la barra lateral muestra el esquema.",
+            "alwaysOutlines": "Se abre siempre con el esquema, vacío cuando el PDF no tiene; abrir la barra lateral muestra el esquema.",
+            "alwaysThumbnails": "Se abre siempre con las miniaturas; abrir la barra lateral muestra las miniaturas.",
+            "noneOutlines": "Cerrada al abrir un PDF; abrir la barra lateral muestra el esquema.",
+            "noneThumbnails": "Cerrada al abrir un PDF; abrir la barra lateral muestra las miniaturas."
+          }
+        },
+        "tool": {
+          "markdownDescription": "La herramienta del cursor con la que empieza el visor de PDF al abrir un PDF. Los botones de herramientas de la barra de herramientas la cambian solo para el PDF abierto.",
+          "enum": {
+            "hand": "Herramienta de mano: arrastrar las páginas las desplaza.",
+            "selection": "Herramienta de selección de texto: arrastrar sobre el texto lo selecciona."
+          }
+        },
+        "scrolling": {
+          "markdownDescription": "Cómo dispone el visor de PDF las páginas para desplazarse por ellas al abrir un PDF. Las opciones de desplazamiento del visor lo cambian solo para el PDF abierto.",
+          "enum": {
+            "vertical": "Las páginas una debajo de otra.",
+            "horizontal": "Las páginas una al lado de otra, desplazadas lateralmente.",
+            "wrapped": "Tantas páginas por fila como quepan, las filas una debajo de otra."
+          }
+        },
+        "spread": {
+          "markdownDescription": "Si el visor de PDF une las páginas de dos en dos (vista de libro) al abrir un PDF. Las opciones de vista de libro del visor lo cambian solo para el PDF abierto.",
+          "enum": {
+            "none": "Cada página por separado.",
+            "odd": "Páginas unidas de dos en dos empezando por una página impar: 1-2, 3-4…",
+            "even": "Páginas unidas de dos en dos empezando por una página par: 1 sola, luego 2-3, 4-5…, como un libro con su portada."
+          }
+        },
+        "zoom": {
+          "markdownDescription": "El zoom con el que el visor de PDF abre un PDF, y al que vuelve Ctrl/Cmd+0. El zoom de la barra de herramientas lo cambia solo para el PDF abierto.",
+          "enum": {
+            "pageWidth": "Las páginas tan anchas como la vista, sin barra de desplazamiento horizontal.",
+            "pageFit": "Una página entera visible a la vez."
+          }
+        }
+      },
+      "presentation": {
+        "clockFormat": {
+          "markdownDescription": "Formato del reloj bajo la lista de diapositivas del visor de presentaciones (mostrado con `#foss-office.presentation.sidebar#`). `auto`: horas y minutos como los escribe el idioma de visualización de VS Code (VS Code no permite que una webview lea el formato regional del sistema). Si no, un patrón: `HH` horas 00–23, `H` 0–23, `hh` horas 01–12, `h` 1–12, `mm` minutos, `ss` segundos, `A` AM/PM, `a` am/pm; cualquier otro carácter, o texto entre `[corchetes]`, se mantiene tal cual. Ejemplos: `HH:mm`, `h:mm A`, `HH:mm:ss`."
+        },
+        "sidebar": {
+          "markdownDescription": "Mostrar la barra lateral de diapositivas del visor de presentaciones: las miniaturas de las diapositivas y, debajo, el temporizador de diapositiva, el reloj y \"Diapositiva x / y\". Desactivada, la diapositiva ocupa todo el ancho; las diapositivas se cambian entonces con el teclado o la rueda del ratón."
+        }
+      }
+    }
   }
 }

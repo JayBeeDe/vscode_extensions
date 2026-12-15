@@ -1,4 +1,5 @@
 {
+    "manifest": "manifest",
     "checks": "skills/translations.mjs",
     "sameInEveryLanguage": [
         "Schema",
@@ -191,19 +192,50 @@
             "spreadsheet.toolbar.autofilter",
             "spreadsheet.contextmenu.hyperlink",
             "markdown.link",
-            "pdf.zoom.@title"
+            "pdf.zoom.@title",
+            "manifest.views.navigation",
+            "manifest.views.parquetSchema",
+            "manifest.categories.markdown",
+            "manifest.categories.pdf"
         ],
         "es": [
-            "pdf.zoom.@title"
+            "pdf.zoom.@title",
+            "manifest.categories.general",
+            "manifest.categories.markdown",
+            "manifest.categories.pdf"
+        ],
+        "fr": [
+            "manifest.views.navigation",
+            "manifest.categories.markdown",
+            "manifest.categories.markdownPdf",
+            "manifest.categories.ebook",
+            "manifest.categories.document",
+            "manifest.categories.pdf",
+            "manifest.settings.markdown.pageWidth.enum.768px",
+            "manifest.settings.markdown.pageWidth.enum.960px"
         ],
         "ja": [
-            "document.contextMenu.deleteShortcut"
+            "document.contextMenu.deleteShortcut",
+            "manifest.categories.markdown",
+            "manifest.categories.markdownPdf",
+            "manifest.categories.pdf"
         ],
         "pt": [
-            "pdf.zoom.@title"
+            "pdf.zoom.@title",
+            "manifest.categories.markdown",
+            "manifest.categories.pdf",
+            "manifest.settings.markdown.pageWidth.enum.768px",
+            "manifest.settings.markdown.pageWidth.enum.960px"
         ],
         "ru": [
-            "document.contextMenu.deleteShortcut"
+            "document.contextMenu.deleteShortcut",
+            "manifest.categories.markdown",
+            "manifest.categories.pdf"
+        ],
+        "zh": [
+            "manifest.categories.markdown",
+            "manifest.categories.markdownPdf",
+            "manifest.categories.pdf"
         ]
     }
 }

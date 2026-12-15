@@ -1741,5 +1741,253 @@
       "ready": "Aviso: o PDF não está totalmente carregado para impressão."
     },
     "web_fonts_disabled": "As fontes web estão desativadas: não foi possível usar fontes incorporadas do PDF."
+  },
+  "manifest": {
+    "commands": {
+      "markdownSwitch": "Alternar o editor de Markdown",
+      "csvSwitch": "Alternar o editor de CSV",
+      "markdownPaste": "Colagem aprimorada no Markdown",
+      "markdownBrowseFolder": "Navegar na pasta"
+    },
+    "views": {
+      "outline": "Estruturas dos arquivos",
+      "navigation": "Navegação",
+      "parquetSchema": "Esquema"
+    },
+    "editors": {
+      "spreadsheetEditor": "Editor de planilhas",
+      "documentEditor": "Editor de documentos",
+      "presentationViewer": "Visualizador de apresentações",
+      "pdfViewer": "Visualizador de PDF",
+      "epubViewer": "Leitor de e-books",
+      "xmindEditor": "Editor de xMind",
+      "markdownViewer": "Editor de Markdown",
+      "parquetViewer": "Editor de Parquet"
+    },
+    "categories": {
+      "general": "Geral",
+      "markdownPdf": "PDF do Markdown",
+      "ebook": "E-book",
+      "document": "Documento",
+      "presentation": "Apresentação"
+    },
+    "settings": {
+      "theme": {
+        "markdownDescription": "Tema de todos os visualizadores e editores da extensão. As páginas dos e-books seguem `#foss-office.epub.theme#`, as páginas Markdown `#foss-office.markdown.theme#`, as páginas dos documentos `#foss-office.document.theme#` e as páginas PDF `#foss-office.pdf.theme#`.",
+        "enum": {
+          "auto": "Claro ou escuro, conforme o tema atual do VS Code.",
+          "light": "Sempre claro.",
+          "dark": "Sempre escuro."
+        }
+      },
+      "openMarkdownFolderViewOnStartup": {
+        "markdownDescription": "Quando uma janela abre em uma pasta sem nenhum arquivo aberto, mostrar a pasta no editor de Markdown, como faz **Navegar na pasta**. Em um espaço de trabalho com várias pastas, a primeira. Os arquivos restaurados da última sessão contam como abertos; a página de boas-vindas, não."
+      },
+      "markdown": {
+        "theme": {
+          "markdownDescription": "Cores da página do editor de Markdown (texto, fundo, blocos de código e diagramas); a barra de ferramentas, a estrutura de tópicos e os menus seguem `#foss-office.theme#`.",
+          "enum": {
+            "auto": "Segue `foss-office.theme`.",
+            "light": "Página clara.",
+            "dark": "Página escura."
+          }
+        },
+        "exportHtml": {
+          "theme": {
+            "markdownDescription": "Cores da exportação HTML de um arquivo Markdown. `auto` segue `#foss-office.markdown.theme#`. As exportações PDF e Word são sempre claras.",
+            "enum": {
+              "auto": "Segue `foss-office.markdown.theme`.",
+              "light": "Página clara.",
+              "dark": "Página escura."
+            }
+          }
+        },
+        "codeMirrorTheme": {
+          "markdownDescription": "Tema dos blocos de código no editor de Markdown. `auto` segue a página, ou seja, `#foss-office.markdown.theme#`.",
+          "enum": {
+            "auto": "Claro ou escuro, conforme a página.",
+            "light": "As cores do One Light.",
+            "dark": "As cores do One Dark."
+          }
+        },
+        "mermaidTheme": {
+          "markdownDescription": "Tema dos diagramas Mermaid no editor de Markdown. `auto` segue a página, ou seja, `#foss-office.markdown.theme#`."
+        },
+        "waitForAllMermaidDiagrams": {
+          "markdownDescription": "Ao abrir um arquivo Markdown, esperar que todos os seus diagramas Mermaid sejam desenhados: a tela de carregamento do arquivo permanece até lá. Desativado, o arquivo aparece imediatamente e cada diagrama mostra um indicador de carregamento até ser desenhado, com o número de diagramas restantes na barra de status."
+        },
+        "editMode": {
+          "markdownDescription": "Modo de edição do editor de Markdown, para todos os arquivos Markdown: WYSIWYG ou IR (renderização instantânea). Trocar o modo no editor (pelo botão da barra de ferramentas ou Ctrl+Alt+Shift+E) altera esta configuração nas configurações do usuário, e alterar a configuração troca o modo dos editores de Markdown já abertos."
+        },
+        "sidebar": {
+          "markdownDescription": "Se a barra lateral da estrutura de tópicos do editor de Markdown, à esquerda, abre com o arquivo. Mostrada ou ocultada nesse meio-tempo pelo botão Estrutura de tópicos da barra de ferramentas, ela não é lembrada.",
+          "enum": {
+            "auto": "Abrir a barra lateral da estrutura de tópicos ao abrir o arquivo, se ele tiver títulos. Títulos adicionados depois não a abrem: abra-a pelo botão Estrutura de tópicos da barra de ferramentas.",
+            "none": "Nunca abrir a barra lateral da estrutura de tópicos ao abrir um arquivo."
+          }
+        },
+        "openSearchResults": {
+          "markdownDescription": "Abrir um arquivo Markdown clicado na exibição Pesquisar do VS Code no editor de Markdown, na ocorrência, destacada pela barra de localização. O VS Code só passa a ocorrência para um editor de texto, então cada arquivo Markdown abre por um instante como texto antes que o editor de Markdown o substitua. Ativar isso adiciona `\"*.md\": \"default\"` e `\"*.markdown\": \"default\"` a `#workbench.editorAssociations#` nas configurações do usuário, e desativar os remove."
+        },
+        "useObsidianTags": {
+          "markdownDescription": "Tratar `#word` como uma tag do Obsidian no editor de Markdown: mostrada como tag, e um clique duplo ou Ctrl+clique a pesquisa no espaço de trabalho. Desativado, `#word` é texto simples. Em ambos os casos, é salvo como foi escrito, mesmo no início de uma linha (onde o markdownlint o lê como um título sem o espaço, MD018). Aplica-se aos arquivos Markdown abertos depois."
+        },
+        "workspacePathAsImageBasePath": {
+          "description": "Usar o caminho do espaço de trabalho como caminho base das imagens do Markdown."
+        },
+        "pasteImageToWorkspacePath": {
+          "description": "Colar as imagens do Markdown no caminho do espaço de trabalho e inserir links de imagem com uma barra inicial."
+        },
+        "pasterImgPath": {
+          "description": "Caminho das imagens coladas no Markdown, variáveis: workspaceDir, fileName, now, date (YYYYMMDD), uuid, ext (extensão do arquivo)."
+        },
+        "uiFontSize": {
+          "markdownDescription": "Tamanho da fonte da barra de ferramentas, dos menus e dos painéis do editor de Markdown, em pixels."
+        },
+        "editorFontSize": {
+          "markdownDescription": "Tamanho da fonte do texto do documento no editor de Markdown, em pixels. Ctrl/Cmd+roda do mouse no editor o altera."
+        },
+        "editorFontFamily": {
+          "markdownDescription": "Fonte do texto do documento no editor de Markdown."
+        },
+        "boldColor": {
+          "markdownDescription": "Cor do texto em negrito no editor de Markdown.",
+          "enum": {
+            "default": "Levemente tingido.",
+            "plain": "A cor do texto.",
+            "accent": "A cor dos links.",
+            "red": "Vermelho."
+          }
+        },
+        "pageWidth": {
+          "markdownDescription": "Largura máxima do documento no editor de Markdown.",
+          "enum": {
+            "full": "A largura total do editor.",
+            "a4": "Papel A4, 210 mm.",
+            "a5": "Papel A5, 148 mm.",
+            "b5": "Papel B5, 176 mm.",
+            "letter": "Papel Carta dos EUA, 8,5 pol."
+          }
+        },
+        "editorLineHeight": {
+          "markdownDescription": "Espaçamento entre linhas do texto do documento no editor de Markdown."
+        },
+        "codeFontFamily": {
+          "markdownDescription": "Fonte dos blocos de código no editor de Markdown. JetBrains Mono e Fira Code precisam estar instaladas."
+        },
+        "codeBlockMaxHeight": {
+          "markdownDescription": "Altura máxima de um bloco de código no editor de Markdown antes de rolar."
+        },
+        "imageMaxWidth": {
+          "markdownDescription": "Largura máxima das imagens no editor de Markdown, em % da largura da página."
+        },
+        "imageMaxHeight": {
+          "markdownDescription": "Altura máxima das imagens no editor de Markdown, em % da altura da janela."
+        },
+        "export": {
+          "chromiumPath": {
+            "markdownDescription": "Caminho do navegador baseado no Chromium (Chromium, Chrome, Edge, Brave...) usado pelas exportações PDF e DOCX. Vazio, os locais de instalação habituais são procurados; um caminho que não existe é informado, não substituído."
+          }
+        },
+        "puppeteerArgs": {
+          "description": "Argumentos adicionais para o Puppeteer/Chromium ao exportar PDF. Exemplo: [\"--no-sandbox\", \"--disable-setuid-sandbox\"] para servidores Linux executados como root."
+        },
+        "pdfMarginTop": {
+          "description": "Margem superior padrão do PDF impresso."
+        }
+      },
+      "epub": {
+        "theme": {
+          "markdownDescription": "Cores das páginas do leitor de e-books; os menus seguem `#foss-office.theme#`. A opção \"Temas\" do leitor altera esta configuração nas configurações do usuário; um valor do espaço de trabalho tem prioridade.",
+          "enum": {
+            "auto": "Segue `foss-office.theme`.",
+            "light": "Páginas brancas, texto preto.",
+            "dark": "Páginas pretas, texto branco."
+          }
+        },
+        "font": {
+          "family": {
+            "markdownDescription": "Fonte do texto do leitor de e-books. A opção \"Fonte\" do leitor altera esta configuração nas configurações do usuário; um valor do espaço de trabalho tem prioridade."
+          },
+          "size": {
+            "markdownDescription": "Tamanho do texto do leitor de e-books, em pontos. A opção \"Tamanho da fonte\" do leitor altera esta configuração nas configurações do usuário; um valor do espaço de trabalho tem prioridade."
+          }
+        },
+        "lineHeight": {
+          "markdownDescription": "Espaçamento entre linhas do texto do leitor de e-books, como múltiplo do tamanho da fonte. A opção \"Espaçamento entre linhas\" do leitor altera esta configuração nas configurações do usuário; um valor do espaço de trabalho tem prioridade."
+        }
+      },
+      "document": {
+        "theme": {
+          "markdownDescription": "Cores das páginas do editor de documentos (arquivos do Word); a barra de ferramentas e os menus seguem `#foss-office.theme#`. Só a exibição muda: as cores do documento são mantidas como estão, para salvar e imprimir. O botão claro/escuro da barra de ferramentas altera esta configuração nas configurações do usuário; um valor do espaço de trabalho tem prioridade.",
+          "enum": {
+            "auto": "Segue `foss-office.theme`.",
+            "light": "Páginas brancas, as cores próprias do documento.",
+            "dark": "Páginas pretas, as cores do documento invertidas."
+          }
+        },
+        "googleFonts": {
+          "markdownDescription": "Carregar do Google Fonts equivalentes abertos de fontes comuns do Office (Carlito para Calibri, Tinos para Times New Roman, Arimo para Arial…), para que os documentos do Word sejam diagramados como no Word. Cada solicitação informa ao Google seu endereço IP e os nomes das fontes. Desativado, nada é solicitado: as fontes instaladas no seu computador são usadas no lugar, e as linhas podem quebrar de outra forma que no Word. Aplica-se aos documentos abertos depois."
+        }
+      },
+      "pdf": {
+        "theme": {
+          "markdownDescription": "Cores das páginas do visualizador de PDF; a barra de ferramentas e o painel lateral seguem `#foss-office.theme#`. O botão do modo escuro do visualizador (Ctrl/Cmd+L) altera esta configuração nas configurações do usuário; um valor do espaço de trabalho tem prioridade.",
+          "enum": {
+            "auto": "Segue `foss-office.theme`.",
+            "light": "As cores próprias das páginas.",
+            "dark": "As cores das páginas invertidas: páginas escuras, texto claro."
+          }
+        },
+        "sidebar": {
+          "markdownDescription": "Se o painel lateral do visualizador de PDF fica aberto ao abrir um PDF, e a exibição (estrutura ou miniaturas) que ele mostra cada vez que abre. A exibição da estrutura fica vazia para um PDF sem estrutura.",
+          "enum": {
+            "autoOutlines": "Abre com a estrutura quando o PDF tem uma; abrir o painel lateral mostra a estrutura.",
+            "alwaysOutlines": "Abre sempre com a estrutura, vazia quando o PDF não tem; abrir o painel lateral mostra a estrutura.",
+            "alwaysThumbnails": "Abre sempre com as miniaturas; abrir o painel lateral mostra as miniaturas.",
+            "noneOutlines": "Fechado ao abrir um PDF; abrir o painel lateral mostra a estrutura.",
+            "noneThumbnails": "Fechado ao abrir um PDF; abrir o painel lateral mostra as miniaturas."
+          }
+        },
+        "tool": {
+          "markdownDescription": "A ferramenta do cursor com que o visualizador de PDF começa ao abrir um PDF. Os botões de ferramenta da barra de ferramentas a trocam só para o PDF aberto.",
+          "enum": {
+            "hand": "Ferramenta de mão: arrastar as páginas as rola.",
+            "selection": "Ferramenta de seleção de texto: arrastar sobre o texto o seleciona."
+          }
+        },
+        "scrolling": {
+          "markdownDescription": "Como o visualizador de PDF dispõe as páginas para rolar ao abrir um PDF. As opções de rolagem do visualizador o alteram só para o PDF aberto.",
+          "enum": {
+            "vertical": "As páginas uma abaixo da outra.",
+            "horizontal": "As páginas lado a lado, roladas na horizontal.",
+            "wrapped": "Tantas páginas por linha quanto couberem, as linhas uma abaixo da outra."
+          }
+        },
+        "spread": {
+          "markdownDescription": "Se o visualizador de PDF junta as páginas de duas em duas (páginas espelhadas) ao abrir um PDF. As opções de páginas espelhadas do visualizador o alteram só para o PDF aberto.",
+          "enum": {
+            "none": "Cada página sozinha.",
+            "odd": "Páginas juntas de duas em duas começando por uma página ímpar: 1-2, 3-4…",
+            "even": "Páginas juntas de duas em duas começando por uma página par: 1 sozinha, depois 2-3, 4-5…, como um livro com sua capa."
+          }
+        },
+        "zoom": {
+          "markdownDescription": "O zoom com que o visualizador de PDF abre um PDF, e aquele ao qual Ctrl/Cmd+0 volta. O zoom da barra de ferramentas o altera só para o PDF aberto.",
+          "enum": {
+            "pageWidth": "As páginas tão largas quanto a exibição, sem barra de rolagem horizontal.",
+            "pageFit": "Uma página inteira visível de uma vez."
+          }
+        }
+      },
+      "presentation": {
+        "clockFormat": {
+          "markdownDescription": "Formato do relógio sob a lista de slides do visualizador de apresentações (mostrado com `#foss-office.presentation.sidebar#`). `auto`: horas e minutos como o idioma de exibição do VS Code os escreve (o VS Code não deixa uma webview ler o formato regional do sistema). Caso contrário, um padrão: `HH` horas 00–23, `H` 0–23, `hh` horas 01–12, `h` 1–12, `mm` minutos, `ss` segundos, `A` AM/PM, `a` am/pm; qualquer outro caractere, ou texto entre `[colchetes]`, é mantido como está. Exemplos: `HH:mm`, `h:mm A`, `HH:mm:ss`."
+        },
+        "sidebar": {
+          "markdownDescription": "Mostrar a barra lateral de slides do visualizador de apresentações: as miniaturas dos slides e, abaixo delas, o cronômetro do slide, o relógio e \"Slide x / y\". Desativada, o slide ocupa toda a largura; os slides são então trocados pelo teclado ou pela roda do mouse."
+        }
+      }
+    }
   }
 }

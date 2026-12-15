@@ -3,7 +3,7 @@ import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { vditorDevPlugin, vditorProdBuildPlugin } from './vite/vditorPlugin'
-import { i18nCheckPlugin } from './vite/i18nCheckPlugin'
+import { i18nCheckPlugin, i18nManifestStripPlugin } from './vite/i18nCheckPlugin'
 
 const cwd = process.cwd()
 const argv = process.argv
@@ -21,6 +21,7 @@ if (argv.join(',').includes('mode')) {
 export default defineConfig(({ command, mode }) => ({
   plugins: [
     i18nCheckPlugin(),
+    i18nManifestStripPlugin(),
     react(),
     command === 'serve' ?
       vditorDevPlugin() : vditorProdBuildPlugin()

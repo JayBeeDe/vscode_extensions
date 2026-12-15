@@ -74,6 +74,22 @@ function createNodeShimPlugin() {
     };
 }
 
+/**
+ * i18n/<language>.json bundled without its `manifest` section: VS Code reads those texts from the
+ * package.nls*.json files the build writes, the code never does
+ */
+function createI18nManifestStripPlugin() {
+    return {
+        name: 'i18n manifest strip',
+        setup(build) {
+            build.onLoad({ filter: /[\\/]i18n[\\/][\w-]+\.json$/ }, (args) => {
+                const { manifest: _manifest, ...messages } = JSON.parse(readFileSync(args.path, 'utf8'));
+                return { contents: JSON.stringify(messages), loader: 'json' };
+            });
+        },
+    };
+}
+
 function createBuildNoticePlugin() {
     return {
         name: 'build notice',
@@ -114,6 +130,7 @@ function buildDesktopExtension() {
         },
         plugins: [
             ...createDesktopAssetCopyPlugins(shouldWatch),
+            createI18nManifestStripPlugin(),
             createBuildNoticePlugin(),
         ],
     })
@@ -140,6 +157,7 @@ function buildWebExtension() {
         },
         plugins: [
             createNodeShimPlugin(),
+            createI18nManifestStripPlugin(),
             createBuildNoticePlugin(),
         ],
     })

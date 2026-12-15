@@ -1,4 +1,5 @@
 import type { Plugin } from 'vite'
+import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { checkI18n } from '../../.claude/skills/translations/scripts/translations.mjs'
 
@@ -32,6 +33,22 @@ export function i18nCheckPlugin(): Plugin {
       server.watcher.on('change', path => {
         if (/[\\/]i18n[\\/][\w-]+\.json$/.test(path)) void report()
       })
+    },
+  }
+}
+
+/**
+ * i18n/<language>.json bundled without its `manifest` section: VS Code reads those texts from the
+ * package.nls*.json files the build writes, the webviews never do
+ */
+export function i18nManifestStripPlugin(): Plugin {
+  return {
+    name: 'office-i18n-manifest-strip',
+    enforce: 'pre',
+    load(id) {
+      if (!/[\\/]i18n[\\/][\w-]+\.json$/.test(id)) return null
+      const { manifest: _manifest, ...messages } = JSON.parse(readFileSync(id, 'utf8'))
+      return JSON.stringify(messages)
     },
   }
 }

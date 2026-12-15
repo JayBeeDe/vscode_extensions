@@ -1767,5 +1767,257 @@
       "ready": "Warning: The PDF is not fully loaded for printing."
     },
     "web_fonts_disabled": "Web fonts are disabled: unable to use embedded PDF fonts."
+  },
+  "manifest": {
+    "commands": {
+      "markdownSwitch": "Switch markdown editor",
+      "csvSwitch": "Switch CSV editor",
+      "markdownPaste": "Enhance paste in markdown",
+      "markdownBrowseFolder": "Browse Folder"
+    },
+    "views": {
+      "outline": "File Outlines",
+      "navigation": "Navigation",
+      "parquetSchema": "Schema"
+    },
+    "editors": {
+      "spreadsheetEditor": "Spreadsheet Editor",
+      "documentEditor": "Document Editor",
+      "presentationViewer": "Presentation Viewer",
+      "pdfViewer": "PDF Viewer",
+      "epubViewer": "eBook Viewer",
+      "xmindEditor": "xMind Editor",
+      "markdownViewer": "Markdown Editor",
+      "parquetViewer": "Parquet Editor"
+    },
+    "categories": {
+      "general": "General",
+      "markdown": "Markdown",
+      "markdownPdf": "Markdown PDF",
+      "ebook": "eBook",
+      "document": "Document",
+      "pdf": "PDF",
+      "presentation": "Presentation"
+    },
+    "settings": {
+      "theme": {
+        "markdownDescription": "Theme of every viewer and editor of the extension. The eBook pages follow `#foss-office.epub.theme#`, the Markdown pages `#foss-office.markdown.theme#`, the document pages `#foss-office.document.theme#` and the PDF pages `#foss-office.pdf.theme#`.",
+        "enum": {
+          "auto": "Light or dark, following the current VS Code theme.",
+          "light": "Always light.",
+          "dark": "Always dark."
+        }
+      },
+      "openMarkdownFolderViewOnStartup": {
+        "markdownDescription": "When a window opens on a folder with no file open, show the folder in the Markdown editor, as **Browse Folder** does. In a workspace of several folders, the first one. Files restored from the last session count as open; the Welcome page doesn't."
+      },
+      "markdown": {
+        "theme": {
+          "markdownDescription": "Colours of the Markdown editor's page (text, background, code blocks and diagrams); the toolbar, outline and menus follow `#foss-office.theme#`.",
+          "enum": {
+            "auto": "Follows `foss-office.theme`.",
+            "light": "Light page.",
+            "dark": "Dark page."
+          }
+        },
+        "exportHtml": {
+          "theme": {
+            "markdownDescription": "Colours of the HTML export of a Markdown file. `auto` follows `#foss-office.markdown.theme#`. PDF and Word exports are always light.",
+            "enum": {
+              "auto": "Follows `foss-office.markdown.theme`.",
+              "light": "Light page.",
+              "dark": "Dark page."
+            }
+          }
+        },
+        "codeMirrorTheme": {
+          "markdownDescription": "Theme of the code blocks in the Markdown editor. `auto` follows the page, so `#foss-office.markdown.theme#`.",
+          "enum": {
+            "auto": "Light or dark, following the page.",
+            "light": "The One Light colours.",
+            "dark": "The One Dark colours."
+          }
+        },
+        "mermaidTheme": {
+          "markdownDescription": "Theme of the Mermaid diagrams in the Markdown editor. `auto` follows the page, so `#foss-office.markdown.theme#`."
+        },
+        "waitForAllMermaidDiagrams": {
+          "markdownDescription": "When a Markdown file opens, wait for all its Mermaid diagrams to be drawn: the file's loading screen stays until then. Off, the file shows at once and each diagram shows a spinner until it is drawn, with the number of diagrams left in the status bar."
+        },
+        "editMode": {
+          "markdownDescription": "Edit mode of the Markdown editor, for every Markdown file: WYSIWYG or IR (instant rendering). Switching the mode in the editor (its toolbar button or Ctrl+Alt+Shift+E) changes this setting in the user settings, and changing it switches the Markdown editors already open."
+        },
+        "sidebar": {
+          "markdownDescription": "Whether the Markdown editor's outline sidebar, on the left, opens with the file. Shown or hidden with the toolbar's Outline button meanwhile, it is not remembered.",
+          "enum": {
+            "auto": "Open the outline sidebar when the file opens, if it has headings. Headings added later don't open it: open it with the toolbar's Outline button.",
+            "none": "Never open the outline sidebar when a file opens."
+          }
+        },
+        "openSearchResults": {
+          "markdownDescription": "Open a Markdown file clicked in VS Code's Search view in the Markdown editor at the match, highlighted by its find bar. VS Code gives the match only to a text editor, so every Markdown file then opens as text for a moment before the Markdown editor replaces it. Turning this on adds `\"*.md\": \"default\"` and `\"*.markdown\": \"default\"` to `#workbench.editorAssociations#` in the user settings, and turning it off removes them."
+        },
+        "useObsidianTags": {
+          "markdownDescription": "Treat `#word` as an Obsidian tag in the Markdown editor: shown as a tag, and a double-click or Ctrl+click searches the workspace for it. When off, `#word` is plain text. Either way, it is saved as written, even at the start of a line (where markdownlint reads it as a heading missing its space, MD018). Applies to Markdown files opened afterwards."
+        },
+        "workspacePathAsImageBasePath": {
+          "description": "Using workspace path as markdown image base path."
+        },
+        "pasteImageToWorkspacePath": {
+          "description": "Paste markdown images into the workspace path and insert image links with a leading slash."
+        },
+        "pasterImgPath": {
+          "description": "Markdown paste image path, variables: workspaceDir, fileName, now, date (YYYYMMDD), uuid, ext (file extension)."
+        },
+        "uiFontSize": {
+          "markdownDescription": "Font size of the Markdown editor's toolbar, menus and panels, in pixels."
+        },
+        "editorFontSize": {
+          "markdownDescription": "Font size of the document text in the Markdown editor, in pixels. Ctrl/Cmd+wheel in the editor changes it."
+        },
+        "editorFontFamily": {
+          "markdownDescription": "Font of the document text in the Markdown editor."
+        },
+        "boldColor": {
+          "markdownDescription": "Colour of bold text in the Markdown editor.",
+          "enum": {
+            "default": "Slightly tinted.",
+            "plain": "The text colour.",
+            "accent": "The link colour.",
+            "red": "Red."
+          }
+        },
+        "pageWidth": {
+          "markdownDescription": "Maximum width of the document in the Markdown editor.",
+          "enum": {
+            "full": "The full width of the editor.",
+            "a4": "A4 paper, 210 mm.",
+            "a5": "A5 paper, 148 mm.",
+            "b5": "B5 paper, 176 mm.",
+            "letter": "US Letter paper, 8.5 in.",
+            "768px": "768 pixels.",
+            "960px": "960 pixels."
+          }
+        },
+        "editorLineHeight": {
+          "markdownDescription": "Line spacing of the document text in the Markdown editor."
+        },
+        "codeFontFamily": {
+          "markdownDescription": "Font of the code blocks in the Markdown editor. JetBrains Mono and Fira Code need to be installed."
+        },
+        "codeBlockMaxHeight": {
+          "markdownDescription": "Maximum height of a code block in the Markdown editor before it scrolls."
+        },
+        "imageMaxWidth": {
+          "markdownDescription": "Maximum width of images in the Markdown editor, in % of the page width."
+        },
+        "imageMaxHeight": {
+          "markdownDescription": "Maximum height of images in the Markdown editor, in % of the window height."
+        },
+        "export": {
+          "chromiumPath": {
+            "markdownDescription": "Path of the Chromium-based browser (Chromium, Chrome, Edge, Brave...) the PDF and DOCX exports use. When empty, the usual install locations are searched; a path that does not exist is reported, not replaced."
+          }
+        },
+        "puppeteerArgs": {
+          "description": "Additional arguments to pass to Puppeteer/Chromium when exporting PDF. Example: [\"--no-sandbox\", \"--disable-setuid-sandbox\"] for Linux servers running as root."
+        },
+        "pdfMarginTop": {
+          "description": "Printed pdf default top margin."
+        }
+      },
+      "epub": {
+        "theme": {
+          "markdownDescription": "Colours of the eBook reader's pages; the menus follow `#foss-office.theme#`. The reader's \"Themes\" choice changes this setting in the user settings; a workspace value overrides it.",
+          "enum": {
+            "auto": "Follows `foss-office.theme`.",
+            "light": "White pages, black text.",
+            "dark": "Black pages, white text."
+          }
+        },
+        "font": {
+          "family": {
+            "markdownDescription": "Font of the eBook reader's text. The reader's \"Font\" choice changes this setting in the user settings; a workspace value overrides it."
+          },
+          "size": {
+            "markdownDescription": "Size of the eBook reader's text, in points. The reader's \"Font Size\" choice changes this setting in the user settings; a workspace value overrides it."
+          }
+        },
+        "lineHeight": {
+          "markdownDescription": "Line spacing of the eBook reader's text, as a multiple of the font size. The reader's \"Line Spacing\" choice changes this setting in the user settings; a workspace value overrides it."
+        }
+      },
+      "document": {
+        "theme": {
+          "markdownDescription": "Colours of the document editor's pages (Word files); the toolbar and menus follow `#foss-office.theme#`. Only the display changes: the document's colours are kept as they are, for saving and printing. The toolbar's light/dark button changes this setting in the user settings; a workspace value overrides it.",
+          "enum": {
+            "auto": "Follows `foss-office.theme`.",
+            "light": "White pages, the document's own colours.",
+            "dark": "Black pages, the document's colours shown inverted."
+          }
+        },
+        "googleFonts": {
+          "markdownDescription": "Load open equivalents of common Office fonts from Google Fonts (Carlito for Calibri, Tinos for Times New Roman, Arimo for Arial…), so that Word documents are laid out as Word does. Each request tells Google your IP address and the names of the fonts. When off, nothing is requested: the fonts installed on your machine are used instead, and lines may break differently than in Word. Applies to the documents opened afterwards."
+        }
+      },
+      "pdf": {
+        "theme": {
+          "markdownDescription": "Colours of the PDF viewer's pages; the toolbar and the sidebar follow `#foss-office.theme#`. The viewer's dark mode button (Ctrl/Cmd+L) changes this setting in the user settings; a workspace value overrides it.",
+          "enum": {
+            "auto": "Follows `foss-office.theme`.",
+            "light": "The pages' own colours.",
+            "dark": "The pages' colours shown inverted: dark pages, light text."
+          }
+        },
+        "sidebar": {
+          "markdownDescription": "Whether the PDF viewer's sidebar is open when a PDF opens, and the view (outline or thumbnails) it shows each time it opens. The outline view is empty for a PDF without an outline.",
+          "enum": {
+            "autoOutlines": "Opens with the outline when the PDF has one; opening the sidebar shows the outline.",
+            "alwaysOutlines": "Always opens with the outline, empty when the PDF has none; opening the sidebar shows the outline.",
+            "alwaysThumbnails": "Always opens with the thumbnails; opening the sidebar shows the thumbnails.",
+            "noneOutlines": "Closed when a PDF opens; opening the sidebar shows the outline.",
+            "noneThumbnails": "Closed when a PDF opens; opening the sidebar shows the thumbnails."
+          }
+        },
+        "tool": {
+          "markdownDescription": "The cursor tool the PDF viewer starts with when a PDF opens. The toolbar's tool buttons switch it for the open PDF only.",
+          "enum": {
+            "hand": "Hand tool: dragging the pages scrolls them.",
+            "selection": "Text selection tool: dragging over the text selects it."
+          }
+        },
+        "scrolling": {
+          "markdownDescription": "How the PDF viewer lays out the pages to scroll through when a PDF opens. The viewer's scrolling choices change it for the open PDF only.",
+          "enum": {
+            "vertical": "The pages one below the other.",
+            "horizontal": "The pages side by side, scrolled sideways.",
+            "wrapped": "As many pages per row as fit, the rows one below the other."
+          }
+        },
+        "spread": {
+          "markdownDescription": "Whether the PDF viewer joins the pages in pairs (spreads) when a PDF opens. The viewer's spread choices change it for the open PDF only.",
+          "enum": {
+            "none": "Each page on its own.",
+            "odd": "Pages joined in pairs starting with an odd page: 1-2, 3-4…",
+            "even": "Pages joined in pairs starting with an even page: 1 alone, then 2-3, 4-5…, like a book with its cover."
+          }
+        },
+        "zoom": {
+          "markdownDescription": "The zoom the PDF viewer opens a PDF with, and the one Ctrl/Cmd+0 goes back to. The toolbar's zoom changes it for the open PDF only.",
+          "enum": {
+            "pageWidth": "The pages as wide as the view, without a horizontal scrollbar.",
+            "pageFit": "A whole page visible at once."
+          }
+        }
+      },
+      "presentation": {
+        "clockFormat": {
+          "markdownDescription": "Format of the clock under the presentation viewer's slide list (shown with `#foss-office.presentation.sidebar#`). `auto`: hours and minutes as the VS Code display language writes them (VS Code does not let a webview read the system's regional format). Otherwise a pattern: `HH` hours 00–23, `H` 0–23, `hh` hours 01–12, `h` 1–12, `mm` minutes, `ss` seconds, `A` AM/PM, `a` am/pm; any other character, or text in `[brackets]`, is kept as is. Examples: `HH:mm`, `h:mm A`, `HH:mm:ss`."
+        },
+        "sidebar": {
+          "markdownDescription": "Show the presentation viewer's slide side bar: the slide thumbnails, and under them the slide timer, the clock and \"Slide x / y\". Turned off, the slide takes the whole width; the slides are then changed with the keyboard or the mouse wheel."
+        }
+      }
+    }
   }
 }

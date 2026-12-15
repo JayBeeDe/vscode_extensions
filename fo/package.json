@@ -147,6 +147,7 @@
 	"browser": "./out/extension.web.js",
 	"files": [
 		"out",
+		"package.nls*.json",
 		"resource",
 		"lib",
 		"icon.png",
@@ -162,7 +163,7 @@
 		"lint:fix": "eslint \"src/**/*.{ts,tsx}\" --fix",
 		"i18n:check": "node ../.claude/skills/translations/scripts/translations.mjs",
 		"screenshots": "node ../.claude/skills/screenshots/scripts/screenshots.mjs",
-		"build": "vite build --mode=production",
+		"build": "node ../.claude/skills/translations/scripts/translations.mjs --nls && vite build --mode=production",
 		"package": "vsce package --no-dependencies --baseContentUrl https://github.com/JayBeeDe/vscode_extensions/blob/main/fo --baseImagesUrl https://raw.githubusercontent.com/JayBeeDe/vscode_extensions/refs/heads/main/fo",
 		"vscode:prepublish": "npm run build"
 	},
@@ -318,22 +319,22 @@
 		"commands": [
 			{
 				"command": "office.markdown.switch",
-				"title": "Switch markdown editor",
+				"title": "%commands.markdownSwitch%",
 				"icon": "$(edit)"
 			},
 			{
 				"command": "office.csv.switch",
-				"title": "Switch CSV editor",
+				"title": "%commands.csvSwitch%",
 				"icon": "$(edit)"
 			},
 			{
 				"command": "office.markdown.paste",
-				"title": "Enhance paste in markdown",
+				"title": "%commands.markdownPaste%",
 				"enablement": "!office.extensionHost.web"
 			},
 			{
 				"command": "office.markdown.browseFolder",
-				"title": "Browse Folder",
+				"title": "%commands.markdownBrowseFolder%",
 				"icon": "$(list-tree)"
 			}
 		],
@@ -341,19 +342,19 @@
 			"explorer": [
 				{
 					"id": "foss-office.outline",
-					"name": "File Outlines",
+					"name": "%views.outline%",
 					"icon": "$(list-tree)",
 					"visibility": "visible"
 				},
 				{
 					"id": "foss-office.navigation",
-					"name": "Navigation",
+					"name": "%views.navigation%",
 					"icon": "$(list-ordered)",
 					"visibility": "visible"
 				},
 				{
 					"id": "foss-office.parquetSchema",
-					"name": "Schema",
+					"name": "%views.parquetSchema%",
 					"icon": "$(symbol-structure)",
 					"visibility": "visible",
 					"when": "foss-office.parquetActive"
@@ -386,7 +387,7 @@
 		"customEditors": [
 			{
 				"viewType": "foss-office.spreadsheetEditor",
-				"displayName": "Spreadsheet Editor",
+				"displayName": "%editors.spreadsheetEditor%",
 				"selector": [
 					{
 						"filenamePattern": "*.xls"
@@ -428,7 +429,7 @@
 			},
 			{
 				"viewType": "foss-office.documentEditor",
-				"displayName": "Document Editor",
+				"displayName": "%editors.documentEditor%",
 				"selector": [
 					{
 						"filenamePattern": "file:/**/*.docx"
@@ -452,7 +453,7 @@
 			},
 			{
 				"viewType": "foss-office.presentationViewer",
-				"displayName": "Presentation Viewer",
+				"displayName": "%editors.presentationViewer%",
 				"selector": [
 					{
 						"filenamePattern": "*.pptx"
@@ -476,7 +477,7 @@
 			},
 			{
 				"viewType": "foss-office.pdfViewer",
-				"displayName": "PDF Viewer",
+				"displayName": "%editors.pdfViewer%",
 				"selector": [
 					{
 						"filenamePattern": "*.pdf"
@@ -485,7 +486,7 @@
 			},
 			{
 				"viewType": "foss-office.epubViewer",
-				"displayName": "eBook Viewer",
+				"displayName": "%editors.epubViewer%",
 				"selector": [
 					{
 						"filenamePattern": "*.epub"
@@ -494,7 +495,7 @@
 			},
 			{
 				"viewType": "foss-office.xmindEditor",
-				"displayName": "xMind Editor",
+				"displayName": "%editors.xmindEditor%",
 				"selector": [
 					{
 						"filenamePattern": "*.xmind"
@@ -503,7 +504,7 @@
 			},
 			{
 				"viewType": "foss-office.markdownViewer",
-				"displayName": "Markdown Editor",
+				"displayName": "%editors.markdownViewer%",
 				"selector": [
 					{
 						"filenamePattern": "file:/**/*.md"
@@ -530,7 +531,7 @@
 			},
 			{
 				"viewType": "foss-office.parquetViewer",
-				"displayName": "Parquet Editor",
+				"displayName": "%editors.parquetViewer%",
 				"selector": [
 					{
 						"filenamePattern": "*.parquet"
@@ -540,7 +541,7 @@
 		],
 		"configuration": [
 			{
-				"title": "General",
+				"title": "%categories.general%",
 				"order": 0,
 				"properties": {
 					"foss-office.theme": {
@@ -551,22 +552,22 @@
 							"dark"
 						],
 						"enumDescriptions": [
-							"Light or dark, following the current VS Code theme.",
-							"Always light.",
-							"Always dark."
+							"%settings.theme.enum.auto%",
+							"%settings.theme.enum.light%",
+							"%settings.theme.enum.dark%"
 						],
 						"default": "auto",
-						"markdownDescription": "Theme of every viewer and editor of the extension. The eBook pages follow `#foss-office.epub.theme#`, the Markdown pages `#foss-office.markdown.theme#`, the document pages `#foss-office.document.theme#` and the PDF pages `#foss-office.pdf.theme#`."
+						"markdownDescription": "%settings.theme.markdownDescription%"
 					},
 					"foss-office.openMarkdownFolderViewOnStartup": {
 						"type": "boolean",
 						"default": false,
-						"markdownDescription": "When a window opens on a folder with no file open, show the folder in the Markdown editor, as **Browse Folder** does. In a workspace of several folders, the first one. Files restored from the last session count as open; the Welcome page doesn't."
+						"markdownDescription": "%settings.openMarkdownFolderViewOnStartup.markdownDescription%"
 					}
 				}
 			},
 			{
-				"title": "Markdown",
+				"title": "%categories.markdown%",
 				"order": 1,
 				"properties": {
 					"foss-office.markdown.theme": {
@@ -577,12 +578,12 @@
 							"dark"
 						],
 						"enumDescriptions": [
-							"Follows `foss-office.theme`.",
-							"Light page.",
-							"Dark page."
+							"%settings.markdown.theme.enum.auto%",
+							"%settings.markdown.theme.enum.light%",
+							"%settings.markdown.theme.enum.dark%"
 						],
 						"default": "auto",
-						"markdownDescription": "Colours of the Markdown editor's page (text, background, code blocks and diagrams); the toolbar, outline and menus follow `#foss-office.theme#`."
+						"markdownDescription": "%settings.markdown.theme.markdownDescription%"
 					},
 					"foss-office.markdown.exportHtml.theme": {
 						"type": "string",
@@ -592,12 +593,12 @@
 							"dark"
 						],
 						"enumDescriptions": [
-							"Follows `foss-office.markdown.theme`.",
-							"Light page.",
-							"Dark page."
+							"%settings.markdown.exportHtml.theme.enum.auto%",
+							"%settings.markdown.exportHtml.theme.enum.light%",
+							"%settings.markdown.exportHtml.theme.enum.dark%"
 						],
 						"default": "auto",
-						"markdownDescription": "Colours of the HTML export of a Markdown file. `auto` follows `#foss-office.markdown.theme#`. PDF and Word exports are always light."
+						"markdownDescription": "%settings.markdown.exportHtml.theme.markdownDescription%"
 					},
 					"foss-office.markdown.codeMirrorTheme": {
 						"type": "string",
@@ -607,11 +608,11 @@
 							"dark"
 						],
 						"default": "auto",
-						"markdownDescription": "Theme of the code blocks in the Markdown editor. `auto` follows the page, so `#foss-office.markdown.theme#`.",
+						"markdownDescription": "%settings.markdown.codeMirrorTheme.markdownDescription%",
 						"markdownEnumDescriptions": [
-							"Light or dark, following the page.",
-							"The One Light colours.",
-							"The One Dark colours."
+							"%settings.markdown.codeMirrorTheme.enum.auto%",
+							"%settings.markdown.codeMirrorTheme.enum.light%",
+							"%settings.markdown.codeMirrorTheme.enum.dark%"
 						]
 					},
 					"foss-office.markdown.mermaidTheme": {
@@ -626,12 +627,12 @@
 							"dark-dracula"
 						],
 						"default": "auto",
-						"markdownDescription": "Theme of the Mermaid diagrams in the Markdown editor. `auto` follows the page, so `#foss-office.markdown.theme#`."
+						"markdownDescription": "%settings.markdown.mermaidTheme.markdownDescription%"
 					},
 					"foss-office.markdown.waitForAllMermaidDiagrams": {
 						"type": "boolean",
 						"default": false,
-						"markdownDescription": "When a Markdown file opens, wait for all its Mermaid diagrams to be drawn: the file's loading screen stays until then. Off, the file shows at once and each diagram shows a spinner until it is drawn, with the number of diagrams left in the status bar."
+						"markdownDescription": "%settings.markdown.waitForAllMermaidDiagrams.markdownDescription%"
 					},
 					"foss-office.markdown.editMode": {
 						"type": "string",
@@ -640,7 +641,7 @@
 							"ir"
 						],
 						"default": "wysiwyg",
-						"markdownDescription": "Edit mode of the Markdown editor, for every Markdown file: WYSIWYG or IR (instant rendering). Switching the mode in the editor (its toolbar button or Ctrl+Alt+Shift+E) changes this setting in the user settings, and changing it switches the Markdown editors already open."
+						"markdownDescription": "%settings.markdown.editMode.markdownDescription%"
 					},
 					"foss-office.markdown.sidebar": {
 						"type": "string",
@@ -650,49 +651,49 @@
 						],
 						"default": "auto",
 						"markdownEnumDescriptions": [
-							"Open the outline sidebar when the file opens, if it has headings. Headings added later don't open it: open it with the toolbar's Outline button.",
-							"Never open the outline sidebar when a file opens."
+							"%settings.markdown.sidebar.enum.auto%",
+							"%settings.markdown.sidebar.enum.none%"
 						],
-						"markdownDescription": "Whether the Markdown editor's outline sidebar, on the left, opens with the file. Shown or hidden with the toolbar's Outline button meanwhile, it is not remembered."
+						"markdownDescription": "%settings.markdown.sidebar.markdownDescription%"
 					},
 					"foss-office.markdown.openSearchResults": {
 						"type": "boolean",
 						"default": false,
-						"markdownDescription": "Open a Markdown file clicked in VS Code's Search view in the Markdown editor at the match, highlighted by its find bar. VS Code gives the match only to a text editor, so every Markdown file then opens as text for a moment before the Markdown editor replaces it. Turning this on adds `\"*.md\": \"default\"` and `\"*.markdown\": \"default\"` to `#workbench.editorAssociations#` in the user settings, and turning it off removes them."
+						"markdownDescription": "%settings.markdown.openSearchResults.markdownDescription%"
 					},
 					"foss-office.markdown.useObsidianTags": {
 						"type": "boolean",
 						"default": false,
-						"markdownDescription": "Treat `#word` as an Obsidian tag in the Markdown editor: shown as a tag, and a double-click or Ctrl+click searches the workspace for it. When off, `#word` is plain text. Either way, it is saved as written, even at the start of a line (where markdownlint reads it as a heading missing its space, MD018). Applies to Markdown files opened afterwards."
+						"markdownDescription": "%settings.markdown.useObsidianTags.markdownDescription%"
 					},
 					"foss-office.markdown.workspacePathAsImageBasePath": {
 						"type": "boolean",
 						"default": false,
-						"description": "Using workspace path as markdown image base path."
+						"description": "%settings.markdown.workspacePathAsImageBasePath.description%"
 					},
 					"foss-office.markdown.pasteImageToWorkspacePath": {
 						"type": "boolean",
 						"default": false,
-						"description": "Paste markdown images into the workspace path and insert image links with a leading slash."
+						"description": "%settings.markdown.pasteImageToWorkspacePath.description%"
 					},
 					"foss-office.markdown.pasterImgPath": {
 						"type": "string",
 						"default": "image/${fileName}/${now}.${ext}",
-						"description": "Markdown paste image path, variables: workspaceDir, fileName, now, date (YYYYMMDD), uuid, ext (file extension)."
+						"description": "%settings.markdown.pasterImgPath.description%"
 					},
 					"foss-office.markdown.uiFontSize": {
 						"type": "number",
 						"minimum": 10,
 						"maximum": 24,
 						"default": 13,
-						"markdownDescription": "Font size of the Markdown editor's toolbar, menus and panels, in pixels."
+						"markdownDescription": "%settings.markdown.uiFontSize.markdownDescription%"
 					},
 					"foss-office.markdown.editorFontSize": {
 						"type": "number",
 						"minimum": 10,
 						"maximum": 24,
 						"default": 13,
-						"markdownDescription": "Font size of the document text in the Markdown editor, in pixels. Ctrl/Cmd+wheel in the editor changes it."
+						"markdownDescription": "%settings.markdown.editorFontSize.markdownDescription%"
 					},
 					"foss-office.markdown.editorFontFamily": {
 						"type": "string",
@@ -710,7 +711,7 @@
 							"courier"
 						],
 						"default": "default",
-						"markdownDescription": "Font of the document text in the Markdown editor."
+						"markdownDescription": "%settings.markdown.editorFontFamily.markdownDescription%"
 					},
 					"foss-office.markdown.boldColor": {
 						"type": "string",
@@ -721,13 +722,13 @@
 							"red"
 						],
 						"markdownEnumDescriptions": [
-							"Slightly tinted.",
-							"The text colour.",
-							"The link colour.",
-							"Red."
+							"%settings.markdown.boldColor.enum.default%",
+							"%settings.markdown.boldColor.enum.plain%",
+							"%settings.markdown.boldColor.enum.accent%",
+							"%settings.markdown.boldColor.enum.red%"
 						],
 						"default": "default",
-						"markdownDescription": "Colour of bold text in the Markdown editor."
+						"markdownDescription": "%settings.markdown.boldColor.markdownDescription%"
 					},
 					"foss-office.markdown.pageWidth": {
 						"type": "string",
@@ -741,23 +742,23 @@
 							"960px"
 						],
 						"markdownEnumDescriptions": [
-							"The full width of the editor.",
-							"A4 paper, 210 mm.",
-							"A5 paper, 148 mm.",
-							"B5 paper, 176 mm.",
-							"US Letter paper, 8.5 in.",
-							"768 pixels.",
-							"960 pixels."
+							"%settings.markdown.pageWidth.enum.full%",
+							"%settings.markdown.pageWidth.enum.a4%",
+							"%settings.markdown.pageWidth.enum.a5%",
+							"%settings.markdown.pageWidth.enum.b5%",
+							"%settings.markdown.pageWidth.enum.letter%",
+							"%settings.markdown.pageWidth.enum.768px%",
+							"%settings.markdown.pageWidth.enum.960px%"
 						],
 						"default": "full",
-						"markdownDescription": "Maximum width of the document in the Markdown editor."
+						"markdownDescription": "%settings.markdown.pageWidth.markdownDescription%"
 					},
 					"foss-office.markdown.editorLineHeight": {
 						"type": "number",
 						"minimum": 1,
 						"maximum": 3,
 						"default": 1.7,
-						"markdownDescription": "Line spacing of the document text in the Markdown editor."
+						"markdownDescription": "%settings.markdown.editorLineHeight.markdownDescription%"
 					},
 					"foss-office.markdown.codeFontFamily": {
 						"type": "string",
@@ -772,7 +773,7 @@
 							"fira-code"
 						],
 						"default": "default",
-						"markdownDescription": "Font of the code blocks in the Markdown editor. JetBrains Mono and Fira Code need to be installed."
+						"markdownDescription": "%settings.markdown.codeFontFamily.markdownDescription%"
 					},
 					"foss-office.markdown.codeBlockMaxHeight": {
 						"type": "string",
@@ -784,31 +785,31 @@
 							"800px"
 						],
 						"default": "none",
-						"markdownDescription": "Maximum height of a code block in the Markdown editor before it scrolls."
+						"markdownDescription": "%settings.markdown.codeBlockMaxHeight.markdownDescription%"
 					},
 					"foss-office.markdown.imageMaxWidth": {
 						"type": "number",
 						"minimum": 10,
 						"maximum": 100,
 						"default": 100,
-						"markdownDescription": "Maximum width of images in the Markdown editor, in % of the page width."
+						"markdownDescription": "%settings.markdown.imageMaxWidth.markdownDescription%"
 					},
 					"foss-office.markdown.imageMaxHeight": {
 						"type": "number",
 						"minimum": 10,
 						"maximum": 100,
 						"default": 70,
-						"markdownDescription": "Maximum height of images in the Markdown editor, in % of the window height."
+						"markdownDescription": "%settings.markdown.imageMaxHeight.markdownDescription%"
 					}
 				}
 			},
 			{
-				"title": "Markdown PDF",
+				"title": "%categories.markdownPdf%",
 				"order": 2,
 				"properties": {
 					"foss-office.markdown.export.chromiumPath": {
 						"type": "string",
-						"markdownDescription": "Path of the Chromium-based browser (Chromium, Chrome, Edge, Brave...) the PDF and DOCX exports use. When empty, the usual install locations are searched; a path that does not exist is reported, not replaced."
+						"markdownDescription": "%settings.markdown.export.chromiumPath.markdownDescription%"
 					},
 					"foss-office.markdown.puppeteerArgs": {
 						"type": "array",
@@ -816,17 +817,17 @@
 							"type": "string"
 						},
 						"default": [],
-						"description": "Additional arguments to pass to Puppeteer/Chromium when exporting PDF. Example: [\"--no-sandbox\", \"--disable-setuid-sandbox\"] for Linux servers running as root."
+						"description": "%settings.markdown.puppeteerArgs.description%"
 					},
 					"foss-office.markdown.pdfMarginTop": {
 						"type": "integer",
 						"default": 25,
-						"description": "Printed pdf default top margin."
+						"description": "%settings.markdown.pdfMarginTop.description%"
 					}
 				}
 			},
 			{
-				"title": "eBook",
+				"title": "%categories.ebook%",
 				"order": 3,
 				"properties": {
 					"foss-office.epub.theme": {
@@ -837,12 +838,12 @@
 							"dark"
 						],
 						"enumDescriptions": [
-							"Follows `foss-office.theme`.",
-							"White pages, black text.",
-							"Black pages, white text."
+							"%settings.epub.theme.enum.auto%",
+							"%settings.epub.theme.enum.light%",
+							"%settings.epub.theme.enum.dark%"
 						],
 						"default": "auto",
-						"markdownDescription": "Colours of the eBook reader's pages; the menus follow `#foss-office.theme#`. The reader's \"Themes\" choice changes this setting in the user settings; a workspace value overrides it."
+						"markdownDescription": "%settings.epub.theme.markdownDescription%"
 					},
 					"foss-office.epub.font.family": {
 						"type": "string",
@@ -855,7 +856,7 @@
 							"Arbutus Slab"
 						],
 						"default": "System",
-						"markdownDescription": "Font of the eBook reader's text. The reader's \"Font\" choice changes this setting in the user settings; a workspace value overrides it."
+						"markdownDescription": "%settings.epub.font.family.markdownDescription%"
 					},
 					"foss-office.epub.font.size": {
 						"type": "number",
@@ -868,7 +869,7 @@
 							16
 						],
 						"default": 13,
-						"markdownDescription": "Size of the eBook reader's text, in points. The reader's \"Font Size\" choice changes this setting in the user settings; a workspace value overrides it."
+						"markdownDescription": "%settings.epub.font.size.markdownDescription%"
 					},
 					"foss-office.epub.line-height": {
 						"type": "number",
@@ -884,12 +885,12 @@
 							3
 						],
 						"default": 1.6,
-						"markdownDescription": "Line spacing of the eBook reader's text, as a multiple of the font size. The reader's \"Line Spacing\" choice changes this setting in the user settings; a workspace value overrides it."
+						"markdownDescription": "%settings.epub.lineHeight.markdownDescription%"
 					}
 				}
 			},
 			{
-				"title": "Document",
+				"title": "%categories.document%",
 				"order": 4,
 				"properties": {
 					"foss-office.document.theme": {
@@ -900,22 +901,22 @@
 							"dark"
 						],
 						"enumDescriptions": [
-							"Follows `foss-office.theme`.",
-							"White pages, the document's own colours.",
-							"Black pages, the document's colours shown inverted."
+							"%settings.document.theme.enum.auto%",
+							"%settings.document.theme.enum.light%",
+							"%settings.document.theme.enum.dark%"
 						],
 						"default": "auto",
-						"markdownDescription": "Colours of the document editor's pages (Word files); the toolbar and menus follow `#foss-office.theme#`. Only the display changes: the document's colours are kept as they are, for saving and printing. The toolbar's light/dark button changes this setting in the user settings; a workspace value overrides it."
+						"markdownDescription": "%settings.document.theme.markdownDescription%"
 					},
 					"foss-office.document.googleFonts": {
 						"type": "boolean",
 						"default": true,
-						"markdownDescription": "Load open equivalents of common Office fonts from Google Fonts (Carlito for Calibri, Tinos for Times New Roman, Arimo for Arial…), so that Word documents are laid out as Word does. Each request tells Google your IP address and the names of the fonts. When off, nothing is requested: the fonts installed on your machine are used instead, and lines may break differently than in Word. Applies to the documents opened afterwards."
+						"markdownDescription": "%settings.document.googleFonts.markdownDescription%"
 					}
 				}
 			},
 			{
-				"title": "PDF",
+				"title": "%categories.pdf%",
 				"order": 5,
 				"properties": {
 					"foss-office.pdf.theme": {
@@ -926,12 +927,12 @@
 							"dark"
 						],
 						"enumDescriptions": [
-							"Follows `foss-office.theme`.",
-							"The pages' own colours.",
-							"The pages' colours shown inverted: dark pages, light text."
+							"%settings.pdf.theme.enum.auto%",
+							"%settings.pdf.theme.enum.light%",
+							"%settings.pdf.theme.enum.dark%"
 						],
 						"default": "auto",
-						"markdownDescription": "Colours of the PDF viewer's pages; the toolbar and the sidebar follow `#foss-office.theme#`. The viewer's dark mode button (Ctrl/Cmd+L) changes this setting in the user settings; a workspace value overrides it."
+						"markdownDescription": "%settings.pdf.theme.markdownDescription%"
 					},
 					"foss-office.pdf.sidebar": {
 						"type": "string",
@@ -943,14 +944,14 @@
 							"none-thumbnails"
 						],
 						"enumDescriptions": [
-							"Opens with the outline when the PDF has one; opening the sidebar shows the outline.",
-							"Always opens with the outline, empty when the PDF has none; opening the sidebar shows the outline.",
-							"Always opens with the thumbnails; opening the sidebar shows the thumbnails.",
-							"Closed when a PDF opens; opening the sidebar shows the outline.",
-							"Closed when a PDF opens; opening the sidebar shows the thumbnails."
+							"%settings.pdf.sidebar.enum.autoOutlines%",
+							"%settings.pdf.sidebar.enum.alwaysOutlines%",
+							"%settings.pdf.sidebar.enum.alwaysThumbnails%",
+							"%settings.pdf.sidebar.enum.noneOutlines%",
+							"%settings.pdf.sidebar.enum.noneThumbnails%"
 						],
 						"default": "auto-outlines",
-						"markdownDescription": "Whether the PDF viewer's sidebar is open when a PDF opens, and the view (outline or thumbnails) it shows each time it opens. The outline view is empty for a PDF without an outline."
+						"markdownDescription": "%settings.pdf.sidebar.markdownDescription%"
 					},
 					"foss-office.pdf.tool": {
 						"type": "string",
@@ -959,11 +960,11 @@
 							"selection"
 						],
 						"enumDescriptions": [
-							"Hand tool: dragging the pages scrolls them.",
-							"Text selection tool: dragging over the text selects it."
+							"%settings.pdf.tool.enum.hand%",
+							"%settings.pdf.tool.enum.selection%"
 						],
 						"default": "hand",
-						"markdownDescription": "The cursor tool the PDF viewer starts with when a PDF opens. The toolbar's tool buttons switch it for the open PDF only."
+						"markdownDescription": "%settings.pdf.tool.markdownDescription%"
 					},
 					"foss-office.pdf.scrolling": {
 						"type": "string",
@@ -973,12 +974,12 @@
 							"wrapped"
 						],
 						"enumDescriptions": [
-							"The pages one below the other.",
-							"The pages side by side, scrolled sideways.",
-							"As many pages per row as fit, the rows one below the other."
+							"%settings.pdf.scrolling.enum.vertical%",
+							"%settings.pdf.scrolling.enum.horizontal%",
+							"%settings.pdf.scrolling.enum.wrapped%"
 						],
 						"default": "vertical",
-						"markdownDescription": "How the PDF viewer lays out the pages to scroll through when a PDF opens. The viewer's scrolling choices change it for the open PDF only."
+						"markdownDescription": "%settings.pdf.scrolling.markdownDescription%"
 					},
 					"foss-office.pdf.spread": {
 						"type": "string",
@@ -988,12 +989,12 @@
 							"even"
 						],
 						"enumDescriptions": [
-							"Each page on its own.",
-							"Pages joined in pairs starting with an odd page: 1-2, 3-4…",
-							"Pages joined in pairs starting with an even page: 1 alone, then 2-3, 4-5…, like a book with its cover."
+							"%settings.pdf.spread.enum.none%",
+							"%settings.pdf.spread.enum.odd%",
+							"%settings.pdf.spread.enum.even%"
 						],
 						"default": "none",
-						"markdownDescription": "Whether the PDF viewer joins the pages in pairs (spreads) when a PDF opens. The viewer's spread choices change it for the open PDF only."
+						"markdownDescription": "%settings.pdf.spread.markdownDescription%"
 					},
 					"foss-office.pdf.zoom": {
 						"type": "string",
@@ -1002,27 +1003,27 @@
 							"page-fit"
 						],
 						"enumDescriptions": [
-							"The pages as wide as the view, without a horizontal scrollbar.",
-							"A whole page visible at once."
+							"%settings.pdf.zoom.enum.pageWidth%",
+							"%settings.pdf.zoom.enum.pageFit%"
 						],
 						"default": "page-width",
-						"markdownDescription": "The zoom the PDF viewer opens a PDF with, and the one Ctrl/Cmd+0 goes back to. The toolbar's zoom changes it for the open PDF only."
+						"markdownDescription": "%settings.pdf.zoom.markdownDescription%"
 					}
 				}
 			},
 			{
-				"title": "Presentation",
+				"title": "%categories.presentation%",
 				"order": 6,
 				"properties": {
 					"foss-office.presentation.clockFormat": {
 						"type": "string",
 						"default": "auto",
-						"markdownDescription": "Format of the clock under the presentation viewer's slide list (shown with `#foss-office.presentation.sidebar#`). `auto`: hours and minutes as the VS Code display language writes them (VS Code does not let a webview read the system's regional format). Otherwise a pattern: `HH` hours 00–23, `H` 0–23, `hh` hours 01–12, `h` 1–12, `mm` minutes, `ss` seconds, `A` AM/PM, `a` am/pm; any other character, or text in `[brackets]`, is kept as is. Examples: `HH:mm`, `h:mm A`, `HH:mm:ss`."
+						"markdownDescription": "%settings.presentation.clockFormat.markdownDescription%"
 					},
 					"foss-office.presentation.sidebar": {
 						"type": "boolean",
 						"default": true,
-						"markdownDescription": "Show the presentation viewer's slide side bar: the slide thumbnails, and under them the slide timer, the clock and \"Slide x / y\". Turned off, the slide takes the whole width; the slides are then changed with the keyboard or the mouse wheel."
+						"markdownDescription": "%settings.presentation.sidebar.markdownDescription%"
 					}
 				}
 			}

@@ -1743,5 +1743,253 @@
       "ready": "Warnung: Die PDF-Datei ist nicht vollständig geladen, dies ist für das Drucken aber empfohlen."
     },
     "web_fonts_disabled": "Web-Schriftarten sind deaktiviert: Eingebettete PDF-Schriftarten konnten nicht geladen werden."
+  },
+  "manifest": {
+    "commands": {
+      "markdownSwitch": "Markdown-Editor umschalten",
+      "csvSwitch": "CSV-Editor umschalten",
+      "markdownPaste": "Erweitertes Einfügen in Markdown",
+      "markdownBrowseFolder": "Ordner durchsuchen"
+    },
+    "views": {
+      "outline": "Dateigliederungen"
+    },
+    "editors": {
+      "spreadsheetEditor": "Tabellen-Editor",
+      "documentEditor": "Dokument-Editor",
+      "presentationViewer": "Präsentationsanzeige",
+      "pdfViewer": "PDF-Anzeige",
+      "epubViewer": "E-Book-Reader",
+      "xmindEditor": "xMind-Editor",
+      "markdownViewer": "Markdown-Editor",
+      "parquetViewer": "Parquet-Editor"
+    },
+    "categories": {
+      "general": "Allgemein",
+      "markdownPdf": "Markdown-PDF",
+      "ebook": "E-Book",
+      "document": "Dokument",
+      "presentation": "Präsentation"
+    },
+    "settings": {
+      "theme": {
+        "markdownDescription": "Design aller Anzeigen und Editoren der Erweiterung. Die E-Book-Seiten folgen `#foss-office.epub.theme#`, die Markdown-Seiten `#foss-office.markdown.theme#`, die Dokumentseiten `#foss-office.document.theme#` und die PDF-Seiten `#foss-office.pdf.theme#`.",
+        "enum": {
+          "auto": "Hell oder dunkel, je nach aktuellem VS Code-Design.",
+          "light": "Immer hell.",
+          "dark": "Immer dunkel."
+        }
+      },
+      "openMarkdownFolderViewOnStartup": {
+        "markdownDescription": "Wenn sich ein Fenster für einen Ordner öffnet, ohne dass eine Datei geöffnet ist, den Ordner im Markdown-Editor anzeigen, wie **Ordner durchsuchen**. In einem Arbeitsbereich mit mehreren Ordnern den ersten. Aus der letzten Sitzung wiederhergestellte Dateien zählen als geöffnet, die Willkommensseite nicht."
+      },
+      "markdown": {
+        "theme": {
+          "markdownDescription": "Farben der Seite des Markdown-Editors (Text, Hintergrund, Codeblöcke und Diagramme); Symbolleiste, Gliederung und Menüs folgen `#foss-office.theme#`.",
+          "enum": {
+            "auto": "Folgt `foss-office.theme`.",
+            "light": "Helle Seite.",
+            "dark": "Dunkle Seite."
+          }
+        },
+        "exportHtml": {
+          "theme": {
+            "markdownDescription": "Farben des HTML-Exports einer Markdown-Datei. `auto` folgt `#foss-office.markdown.theme#`. PDF- und Word-Exporte sind immer hell.",
+            "enum": {
+              "auto": "Folgt `foss-office.markdown.theme`.",
+              "light": "Helle Seite.",
+              "dark": "Dunkle Seite."
+            }
+          }
+        },
+        "codeMirrorTheme": {
+          "markdownDescription": "Design der Codeblöcke im Markdown-Editor. `auto` folgt der Seite, also `#foss-office.markdown.theme#`.",
+          "enum": {
+            "auto": "Hell oder dunkel, je nach Seite.",
+            "light": "Die Farben von One Light.",
+            "dark": "Die Farben von One Dark."
+          }
+        },
+        "mermaidTheme": {
+          "markdownDescription": "Design der Mermaid-Diagramme im Markdown-Editor. `auto` folgt der Seite, also `#foss-office.markdown.theme#`."
+        },
+        "waitForAllMermaidDiagrams": {
+          "markdownDescription": "Beim Öffnen einer Markdown-Datei warten, bis alle ihre Mermaid-Diagramme gezeichnet sind: Der Ladebildschirm der Datei bleibt bis dahin sichtbar. Wenn deaktiviert, wird die Datei sofort angezeigt, und jedes Diagramm zeigt eine Ladeanzeige, bis es gezeichnet ist, mit der Zahl der verbleibenden Diagramme in der Statusleiste."
+        },
+        "editMode": {
+          "markdownDescription": "Bearbeitungsmodus des Markdown-Editors für alle Markdown-Dateien: WYSIWYG oder IR (sofortiges Rendern). Ein Wechsel des Modus im Editor (über seine Schaltfläche in der Symbolleiste oder Ctrl+Alt+Shift+E) ändert diese Einstellung in den Benutzereinstellungen, und eine Änderung der Einstellung schaltet die bereits geöffneten Markdown-Editoren um."
+        },
+        "sidebar": {
+          "markdownDescription": "Ob sich die Gliederungsleiste des Markdown-Editors links mit der Datei öffnet. Wird sie zwischendurch mit der Schaltfläche „Gliederung“ der Symbolleiste ein- oder ausgeblendet, wird das nicht gespeichert.",
+          "enum": {
+            "auto": "Die Gliederungsleiste beim Öffnen der Datei öffnen, wenn sie Überschriften enthält. Später hinzugefügte Überschriften öffnen sie nicht: Öffnen Sie sie mit der Schaltfläche „Gliederung“ der Symbolleiste.",
+            "none": "Die Gliederungsleiste beim Öffnen einer Datei nie öffnen."
+          }
+        },
+        "openSearchResults": {
+          "markdownDescription": "Eine in der Suchansicht von VS Code angeklickte Markdown-Datei im Markdown-Editor an der Fundstelle öffnen, hervorgehoben durch seine Suchleiste. VS Code übergibt die Fundstelle nur an einen Texteditor, daher öffnet sich jede Markdown-Datei dann kurz als Text, bevor der Markdown-Editor sie ersetzt. Das Aktivieren fügt `\"*.md\": \"default\"` und `\"*.markdown\": \"default\"` zu `#workbench.editorAssociations#` in den Benutzereinstellungen hinzu, das Deaktivieren entfernt sie."
+        },
+        "useObsidianTags": {
+          "markdownDescription": "`#word` im Markdown-Editor als Obsidian-Tag behandeln: als Tag angezeigt, und ein Doppelklick oder Ctrl+Klick sucht im Arbeitsbereich danach. Wenn deaktiviert, ist `#word` normaler Text. In beiden Fällen wird es so gespeichert, wie es geschrieben ist, auch am Zeilenanfang (wo markdownlint es als Überschrift ohne Leerzeichen liest, MD018). Gilt für danach geöffnete Markdown-Dateien."
+        },
+        "workspacePathAsImageBasePath": {
+          "description": "Den Pfad des Arbeitsbereichs als Basispfad der Markdown-Bilder verwenden."
+        },
+        "pasteImageToWorkspacePath": {
+          "description": "Markdown-Bilder in den Pfad des Arbeitsbereichs einfügen und Bildlinks mit führendem Schrägstrich einfügen."
+        },
+        "pasterImgPath": {
+          "description": "Pfad der eingefügten Markdown-Bilder, Variablen: workspaceDir, fileName, now, date (YYYYMMDD), uuid, ext (Dateierweiterung)."
+        },
+        "uiFontSize": {
+          "markdownDescription": "Schriftgröße der Symbolleiste, der Menüs und der Bereiche des Markdown-Editors, in Pixeln."
+        },
+        "editorFontSize": {
+          "markdownDescription": "Schriftgröße des Dokumenttexts im Markdown-Editor, in Pixeln. Ctrl/Cmd+Mausrad im Editor ändert sie."
+        },
+        "editorFontFamily": {
+          "markdownDescription": "Schriftart des Dokumenttexts im Markdown-Editor."
+        },
+        "boldColor": {
+          "markdownDescription": "Farbe von fettem Text im Markdown-Editor.",
+          "enum": {
+            "default": "Leicht getönt.",
+            "plain": "Die Textfarbe.",
+            "accent": "Die Linkfarbe.",
+            "red": "Rot."
+          }
+        },
+        "pageWidth": {
+          "markdownDescription": "Maximale Breite des Dokuments im Markdown-Editor.",
+          "enum": {
+            "full": "Die volle Breite des Editors.",
+            "a4": "A4-Papier, 210 mm.",
+            "a5": "A5-Papier, 148 mm.",
+            "b5": "B5-Papier, 176 mm.",
+            "letter": "US-Letter-Papier, 8,5 Zoll.",
+            "768px": "768 Pixel.",
+            "960px": "960 Pixel."
+          }
+        },
+        "editorLineHeight": {
+          "markdownDescription": "Zeilenabstand des Dokumenttexts im Markdown-Editor."
+        },
+        "codeFontFamily": {
+          "markdownDescription": "Schriftart der Codeblöcke im Markdown-Editor. JetBrains Mono und Fira Code müssen installiert sein."
+        },
+        "codeBlockMaxHeight": {
+          "markdownDescription": "Maximale Höhe eines Codeblocks im Markdown-Editor, bevor er scrollt."
+        },
+        "imageMaxWidth": {
+          "markdownDescription": "Maximale Breite von Bildern im Markdown-Editor, in % der Seitenbreite."
+        },
+        "imageMaxHeight": {
+          "markdownDescription": "Maximale Höhe von Bildern im Markdown-Editor, in % der Fensterhöhe."
+        },
+        "export": {
+          "chromiumPath": {
+            "markdownDescription": "Pfad des Chromium-basierten Browsers (Chromium, Chrome, Edge, Brave...), den die PDF- und DOCX-Exporte verwenden. Wenn leer, werden die üblichen Installationsorte durchsucht; ein Pfad, der nicht existiert, wird gemeldet, nicht ersetzt."
+          }
+        },
+        "puppeteerArgs": {
+          "description": "Zusätzliche Argumente für Puppeteer/Chromium beim PDF-Export. Beispiel: [\"--no-sandbox\", \"--disable-setuid-sandbox\"] für Linux-Server, die als root laufen."
+        },
+        "pdfMarginTop": {
+          "description": "Standardmäßiger oberer Rand des gedruckten PDFs."
+        }
+      },
+      "epub": {
+        "theme": {
+          "markdownDescription": "Farben der Seiten des E-Book-Readers; die Menüs folgen `#foss-office.theme#`. Die Auswahl „Designs“ des Readers ändert diese Einstellung in den Benutzereinstellungen; ein Wert des Arbeitsbereichs hat Vorrang.",
+          "enum": {
+            "auto": "Folgt `foss-office.theme`.",
+            "light": "Weiße Seiten, schwarzer Text.",
+            "dark": "Schwarze Seiten, weißer Text."
+          }
+        },
+        "font": {
+          "family": {
+            "markdownDescription": "Schriftart des Texts im E-Book-Reader. Die Auswahl „Schriftart“ des Readers ändert diese Einstellung in den Benutzereinstellungen; ein Wert des Arbeitsbereichs hat Vorrang."
+          },
+          "size": {
+            "markdownDescription": "Größe des Texts im E-Book-Reader, in Punkt. Die Auswahl „Schriftgröße“ des Readers ändert diese Einstellung in den Benutzereinstellungen; ein Wert des Arbeitsbereichs hat Vorrang."
+          }
+        },
+        "lineHeight": {
+          "markdownDescription": "Zeilenabstand des Texts im E-Book-Reader, als Vielfaches der Schriftgröße. Die Auswahl „Zeilenabstand“ des Readers ändert diese Einstellung in den Benutzereinstellungen; ein Wert des Arbeitsbereichs hat Vorrang."
+        }
+      },
+      "document": {
+        "theme": {
+          "markdownDescription": "Farben der Seiten des Dokument-Editors (Word-Dateien); Symbolleiste und Menüs folgen `#foss-office.theme#`. Nur die Anzeige ändert sich: Die Farben des Dokuments bleiben zum Speichern und Drucken unverändert. Die Hell/Dunkel-Schaltfläche der Symbolleiste ändert diese Einstellung in den Benutzereinstellungen; ein Wert des Arbeitsbereichs hat Vorrang.",
+          "enum": {
+            "auto": "Folgt `foss-office.theme`.",
+            "light": "Weiße Seiten, die eigenen Farben des Dokuments.",
+            "dark": "Schwarze Seiten, die Farben des Dokuments invertiert."
+          }
+        },
+        "googleFonts": {
+          "markdownDescription": "Freie Entsprechungen gängiger Office-Schriftarten von Google Fonts laden (Carlito für Calibri, Tinos für Times New Roman, Arimo für Arial…), damit Word-Dokumente wie in Word gesetzt werden. Jede Anfrage teilt Google Ihre IP-Adresse und die Namen der Schriftarten mit. Wenn deaktiviert, wird nichts angefragt: Stattdessen werden die auf Ihrem Rechner installierten Schriftarten verwendet, und Zeilen können anders umbrechen als in Word. Gilt für danach geöffnete Dokumente."
+        }
+      },
+      "pdf": {
+        "theme": {
+          "markdownDescription": "Farben der Seiten der PDF-Anzeige; Symbolleiste und Seitenleiste folgen `#foss-office.theme#`. Die Dunkelmodus-Schaltfläche der Anzeige (Ctrl/Cmd+L) ändert diese Einstellung in den Benutzereinstellungen; ein Wert des Arbeitsbereichs hat Vorrang.",
+          "enum": {
+            "auto": "Folgt `foss-office.theme`.",
+            "light": "Die eigenen Farben der Seiten.",
+            "dark": "Die Farben der Seiten invertiert: dunkle Seiten, heller Text."
+          }
+        },
+        "sidebar": {
+          "markdownDescription": "Ob die Seitenleiste der PDF-Anzeige beim Öffnen eines PDFs geöffnet ist, und welche Ansicht (Gliederung oder Miniaturansichten) sie bei jedem Öffnen zeigt. Die Gliederungsansicht ist bei einem PDF ohne Gliederung leer.",
+          "enum": {
+            "autoOutlines": "Öffnet sich mit der Gliederung, wenn das PDF eine hat; das Öffnen der Seitenleiste zeigt die Gliederung.",
+            "alwaysOutlines": "Öffnet sich immer mit der Gliederung, leer, wenn das PDF keine hat; das Öffnen der Seitenleiste zeigt die Gliederung.",
+            "alwaysThumbnails": "Öffnet sich immer mit den Miniaturansichten; das Öffnen der Seitenleiste zeigt die Miniaturansichten.",
+            "noneOutlines": "Geschlossen, wenn ein PDF geöffnet wird; das Öffnen der Seitenleiste zeigt die Gliederung.",
+            "noneThumbnails": "Geschlossen, wenn ein PDF geöffnet wird; das Öffnen der Seitenleiste zeigt die Miniaturansichten."
+          }
+        },
+        "tool": {
+          "markdownDescription": "Das Cursor-Werkzeug, mit dem die PDF-Anzeige beim Öffnen eines PDFs startet. Die Werkzeug-Schaltflächen der Symbolleiste wechseln es nur für das geöffnete PDF.",
+          "enum": {
+            "hand": "Hand-Werkzeug: Ziehen an den Seiten scrollt sie.",
+            "selection": "Textauswahl-Werkzeug: Ziehen über den Text wählt ihn aus."
+          }
+        },
+        "scrolling": {
+          "markdownDescription": "Wie die PDF-Anzeige die Seiten zum Durchscrollen anordnet, wenn ein PDF geöffnet wird. Die Bildlauf-Optionen der Anzeige ändern es nur für das geöffnete PDF.",
+          "enum": {
+            "vertical": "Die Seiten untereinander.",
+            "horizontal": "Die Seiten nebeneinander, seitlich gescrollt.",
+            "wrapped": "So viele Seiten pro Reihe, wie hineinpassen, die Reihen untereinander."
+          }
+        },
+        "spread": {
+          "markdownDescription": "Ob die PDF-Anzeige die Seiten beim Öffnen eines PDFs paarweise zusammenfügt (Doppelseiten). Die Doppelseiten-Optionen der Anzeige ändern es nur für das geöffnete PDF.",
+          "enum": {
+            "none": "Jede Seite für sich.",
+            "odd": "Seiten paarweise, beginnend mit einer ungeraden Seite: 1-2, 3-4…",
+            "even": "Seiten paarweise, beginnend mit einer geraden Seite: 1 allein, dann 2-3, 4-5…, wie ein Buch mit seinem Umschlag."
+          }
+        },
+        "zoom": {
+          "markdownDescription": "Der Zoom, mit dem die PDF-Anzeige ein PDF öffnet, und der, zu dem Ctrl/Cmd+0 zurückkehrt. Der Zoom der Symbolleiste ändert ihn nur für das geöffnete PDF.",
+          "enum": {
+            "pageWidth": "Die Seiten so breit wie die Ansicht, ohne horizontale Bildlaufleiste.",
+            "pageFit": "Eine ganze Seite auf einmal sichtbar."
+          }
+        }
+      },
+      "presentation": {
+        "clockFormat": {
+          "markdownDescription": "Format der Uhr unter der Folienliste der Präsentationsanzeige (angezeigt mit `#foss-office.presentation.sidebar#`). `auto`: Stunden und Minuten, wie die Anzeigesprache von VS Code sie schreibt (VS Code lässt eine Webview das regionale Format des Systems nicht lesen). Sonst ein Muster: `HH` Stunden 00–23, `H` 0–23, `hh` Stunden 01–12, `h` 1–12, `mm` Minuten, `ss` Sekunden, `A` AM/PM, `a` am/pm; jedes andere Zeichen und Text in `[Klammern]` bleibt unverändert. Beispiele: `HH:mm`, `h:mm A`, `HH:mm:ss`."
+        },
+        "sidebar": {
+          "markdownDescription": "Die Folienleiste der Präsentationsanzeige anzeigen: die Miniaturansichten der Folien und darunter den Folien-Timer, die Uhr und „Folie x / y“. Wenn deaktiviert, nimmt die Folie die ganze Breite ein; die Folien werden dann mit der Tastatur oder dem Mausrad gewechselt."
+        }
+      }
+    }
   }
 }

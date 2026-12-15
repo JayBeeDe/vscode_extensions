@@ -1707,5 +1707,254 @@
       "ready": "警告: PDF を印刷するための読み込みが終了していません。"
     },
     "web_fonts_disabled": "ウェブフォントが無効になっています: 埋め込まれた PDF のフォントを使用できません。"
+  },
+  "manifest": {
+    "commands": {
+      "markdownSwitch": "Markdown エディターの切り替え",
+      "csvSwitch": "CSV エディターの切り替え",
+      "markdownPaste": "Markdown への拡張貼り付け",
+      "markdownBrowseFolder": "フォルダーを参照"
+    },
+    "views": {
+      "outline": "ファイルのアウトライン",
+      "navigation": "ナビゲーション",
+      "parquetSchema": "スキーマ"
+    },
+    "editors": {
+      "spreadsheetEditor": "スプレッドシート エディター",
+      "documentEditor": "ドキュメント エディター",
+      "presentationViewer": "プレゼンテーション ビューアー",
+      "pdfViewer": "PDF ビューアー",
+      "epubViewer": "電子書籍ビューアー",
+      "xmindEditor": "xMind エディター",
+      "markdownViewer": "Markdown エディター",
+      "parquetViewer": "Parquet エディター"
+    },
+    "categories": {
+      "general": "全般",
+      "ebook": "電子書籍",
+      "document": "ドキュメント",
+      "presentation": "プレゼンテーション"
+    },
+    "settings": {
+      "theme": {
+        "markdownDescription": "拡張機能のすべてのビューアーとエディターのテーマです。電子書籍のページは `#foss-office.epub.theme#`、Markdown のページは `#foss-office.markdown.theme#`、ドキュメントのページは `#foss-office.document.theme#`、PDF のページは `#foss-office.pdf.theme#` に従います。",
+        "enum": {
+          "auto": "現在の VS Code のテーマに合わせてライトまたはダーク。",
+          "light": "常にライト。",
+          "dark": "常にダーク。"
+        }
+      },
+      "openMarkdownFolderViewOnStartup": {
+        "markdownDescription": "ファイルを開いていない状態でウィンドウがフォルダーを開いたとき、**フォルダーを参照** と同じように、そのフォルダーを Markdown エディターに表示します。複数のフォルダーのワークスペースでは最初のフォルダーです。前回のセッションから復元されたファイルは開いているものとみなされ、ようこそページはみなされません。"
+      },
+      "markdown": {
+        "theme": {
+          "markdownDescription": "Markdown エディターのページの色 (テキスト、背景、コード ブロック、図) です。ツール バー、概要、メニューは `#foss-office.theme#` に従います。",
+          "enum": {
+            "auto": "`foss-office.theme` に従います。",
+            "light": "明るいページ。",
+            "dark": "暗いページ。"
+          }
+        },
+        "exportHtml": {
+          "theme": {
+            "markdownDescription": "Markdown ファイルの HTML エクスポートの色です。`auto` は `#foss-office.markdown.theme#` に従います。PDF と Word のエクスポートは常に明るい色です。",
+            "enum": {
+              "auto": "`foss-office.markdown.theme` に従います。",
+              "light": "明るいページ。",
+              "dark": "暗いページ。"
+            }
+          }
+        },
+        "codeMirrorTheme": {
+          "markdownDescription": "Markdown エディターのコード ブロックのテーマです。`auto` はページ、つまり `#foss-office.markdown.theme#` に従います。",
+          "enum": {
+            "auto": "ページに合わせてライトまたはダーク。",
+            "light": "One Light の色。",
+            "dark": "One Dark の色。"
+          }
+        },
+        "mermaidTheme": {
+          "markdownDescription": "Markdown エディターの Mermaid 図のテーマです。`auto` はページ、つまり `#foss-office.markdown.theme#` に従います。"
+        },
+        "waitForAllMermaidDiagrams": {
+          "markdownDescription": "Markdown ファイルを開くとき、すべての Mermaid 図が描画されるまで待ちます。それまではファイルの読み込み画面が表示されたままです。オフの場合、ファイルはすぐに表示され、各図は描画されるまで読み込み中の表示になり、残りの図の数がステータス バーに表示されます。"
+        },
+        "editMode": {
+          "markdownDescription": "すべての Markdown ファイルに対する Markdown エディターの編集モード: WYSIWYG または IR (インスタントレンダリング)。エディターでモードを切り替える (ツール バーのボタンまたは Ctrl+Alt+Shift+E) とユーザー設定のこの設定が変わり、この設定を変えると開いている Markdown エディターのモードが切り替わります。"
+        },
+        "sidebar": {
+          "markdownDescription": "Markdown エディターの左側の概要サイドバーを、ファイルと一緒に開くかどうか。その間にツール バーの [概要] ボタンで表示または非表示にしても、記憶されません。",
+          "enum": {
+            "auto": "ファイルに見出しがある場合、ファイルを開いたときに概要サイドバーを開きます。後から追加した見出しでは開きません。ツール バーの [概要] ボタンで開いてください。",
+            "none": "ファイルを開いたときに概要サイドバーを開きません。"
+          }
+        },
+        "openSearchResults": {
+          "markdownDescription": "VS Code の検索ビューでクリックした Markdown ファイルを、Markdown エディターの一致箇所で開き、検索バーで強調表示します。VS Code は一致箇所をテキスト エディターにしか渡さないため、各 Markdown ファイルは一瞬テキストとして開き、その後 Markdown エディターに置き換わります。オンにするとユーザー設定の `#workbench.editorAssociations#` に `\"*.md\": \"default\"` と `\"*.markdown\": \"default\"` が追加され、オフにすると削除されます。"
+        },
+        "useObsidianTags": {
+          "markdownDescription": "Markdown エディターで `#word` を Obsidian のタグとして扱います。タグとして表示され、ダブルクリックまたは Ctrl+クリックでワークスペース内を検索します。オフの場合、`#word` は通常のテキストです。どちらの場合も、行頭であっても書いたとおりに保存されます (markdownlint はそれをスペースのない見出し、MD018 と見なします)。この後に開いた Markdown ファイルに適用されます。"
+        },
+        "workspacePathAsImageBasePath": {
+          "description": "ワークスペースのパスを Markdown 画像のベース パスとして使用します。"
+        },
+        "pasteImageToWorkspacePath": {
+          "description": "Markdown の画像をワークスペースのパスに貼り付け、先頭にスラッシュの付いた画像リンクを挿入します。"
+        },
+        "pasterImgPath": {
+          "description": "Markdown に貼り付ける画像のパス。変数: workspaceDir、fileName、now、date (YYYYMMDD)、uuid、ext (ファイル拡張子)。"
+        },
+        "uiFontSize": {
+          "markdownDescription": "Markdown エディターのツール バー、メニュー、パネルのフォント サイズ (ピクセル単位)。"
+        },
+        "editorFontSize": {
+          "markdownDescription": "Markdown エディターの文書テキストのフォント サイズ (ピクセル単位)。エディターで Ctrl/Cmd+ホイールを使うと変わります。"
+        },
+        "editorFontFamily": {
+          "markdownDescription": "Markdown エディターの文書テキストのフォント。"
+        },
+        "boldColor": {
+          "markdownDescription": "Markdown エディターの太字テキストの色。",
+          "enum": {
+            "default": "わずかに色付き。",
+            "plain": "テキストの色。",
+            "accent": "リンクの色。",
+            "red": "赤。"
+          }
+        },
+        "pageWidth": {
+          "markdownDescription": "Markdown エディターの文書の最大幅。",
+          "enum": {
+            "full": "エディターの全幅。",
+            "a4": "A4 用紙、210 mm。",
+            "a5": "A5 用紙、148 mm。",
+            "b5": "B5 用紙、176 mm。",
+            "letter": "US レター用紙、8.5 インチ。",
+            "768px": "768 ピクセル。",
+            "960px": "960 ピクセル。"
+          }
+        },
+        "editorLineHeight": {
+          "markdownDescription": "Markdown エディターの文書テキストの行間。"
+        },
+        "codeFontFamily": {
+          "markdownDescription": "Markdown エディターのコード ブロックのフォント。JetBrains Mono と Fira Code はインストールが必要です。"
+        },
+        "codeBlockMaxHeight": {
+          "markdownDescription": "Markdown エディターでコード ブロックがスクロールするまでの最大の高さ。"
+        },
+        "imageMaxWidth": {
+          "markdownDescription": "Markdown エディターの画像の最大幅 (ページ幅に対する %)。"
+        },
+        "imageMaxHeight": {
+          "markdownDescription": "Markdown エディターの画像の最大の高さ (ウィンドウの高さに対する %)。"
+        },
+        "export": {
+          "chromiumPath": {
+            "markdownDescription": "PDF と DOCX のエクスポートが使う Chromium ベースのブラウザー (Chromium、Chrome、Edge、Brave...) のパス。空の場合は通常のインストール場所が検索されます。存在しないパスは置き換えられず、報告されます。"
+          }
+        },
+        "puppeteerArgs": {
+          "description": "PDF のエクスポート時に Puppeteer/Chromium に渡す追加の引数。例: root として実行する Linux サーバーでは [\"--no-sandbox\", \"--disable-setuid-sandbox\"]。"
+        },
+        "pdfMarginTop": {
+          "description": "印刷する PDF の既定の上余白。"
+        }
+      },
+      "epub": {
+        "theme": {
+          "markdownDescription": "電子書籍ビューアーのページの色です。メニューは `#foss-office.theme#` に従います。ビューアーの「テーマ」の選択でユーザー設定のこの設定が変わります。ワークスペースの値が優先されます。",
+          "enum": {
+            "auto": "`foss-office.theme` に従います。",
+            "light": "白いページ、黒いテキスト。",
+            "dark": "黒いページ、白いテキスト。"
+          }
+        },
+        "font": {
+          "family": {
+            "markdownDescription": "電子書籍ビューアーのテキストのフォントです。ビューアーの「フォント」の選択でユーザー設定のこの設定が変わります。ワークスペースの値が優先されます。"
+          },
+          "size": {
+            "markdownDescription": "電子書籍ビューアーのテキストのサイズ (ポイント単位) です。ビューアーの「フォント サイズ」の選択でユーザー設定のこの設定が変わります。ワークスペースの値が優先されます。"
+          }
+        },
+        "lineHeight": {
+          "markdownDescription": "電子書籍ビューアーのテキストの行間 (フォント サイズの倍数) です。ビューアーの「行間」の選択でユーザー設定のこの設定が変わります。ワークスペースの値が優先されます。"
+        }
+      },
+      "document": {
+        "theme": {
+          "markdownDescription": "ドキュメント エディター (Word ファイル) のページの色です。ツール バーとメニューは `#foss-office.theme#` に従います。変わるのは表示だけで、文書の色は保存と印刷のためにそのまま保たれます。ツール バーのライト/ダーク ボタンでユーザー設定のこの設定が変わります。ワークスペースの値が優先されます。",
+          "enum": {
+            "auto": "`foss-office.theme` に従います。",
+            "light": "白いページ、文書本来の色。",
+            "dark": "黒いページ、文書の色を反転して表示。"
+          }
+        },
+        "googleFonts": {
+          "markdownDescription": "よく使われる Office フォントのオープンな代替フォント (Calibri には Carlito、Times New Roman には Tinos、Arial には Arimo…) を Google Fonts から読み込み、Word 文書を Word と同じようにレイアウトします。各リクエストで、あなたの IP アドレスとフォント名が Google に伝わります。オフの場合は何もリクエストされず、代わりにお使いのコンピューターにインストールされたフォントが使われるため、Word とは改行位置が変わることがあります。この後に開いた文書に適用されます。"
+        }
+      },
+      "pdf": {
+        "theme": {
+          "markdownDescription": "PDF ビューアーのページの色です。ツール バーとサイドバーは `#foss-office.theme#` に従います。ビューアーのダーク モード ボタン (Ctrl/Cmd+L) でユーザー設定のこの設定が変わります。ワークスペースの値が優先されます。",
+          "enum": {
+            "auto": "`foss-office.theme` に従います。",
+            "light": "ページ本来の色。",
+            "dark": "ページの色を反転して表示: 暗いページ、明るいテキスト。"
+          }
+        },
+        "sidebar": {
+          "markdownDescription": "PDF を開いたときに PDF ビューアーのサイドバーを開くかどうかと、サイドバーを開くたびに表示するビュー (アウトラインまたは縮小版)。アウトラインのない PDF では、アウトライン ビューは空です。",
+          "enum": {
+            "autoOutlines": "PDF にアウトラインがあれば、アウトラインで開きます。サイドバーを開くとアウトラインが表示されます。",
+            "alwaysOutlines": "常にアウトラインで開きます (PDF にない場合は空)。サイドバーを開くとアウトラインが表示されます。",
+            "alwaysThumbnails": "常に縮小版で開きます。サイドバーを開くと縮小版が表示されます。",
+            "noneOutlines": "PDF を開いたときは閉じています。サイドバーを開くとアウトラインが表示されます。",
+            "noneThumbnails": "PDF を開いたときは閉じています。サイドバーを開くと縮小版が表示されます。"
+          }
+        },
+        "tool": {
+          "markdownDescription": "PDF を開いたときに PDF ビューアーで最初に使うカーソル ツール。ツール バーのツール ボタンは、開いている PDF に対してのみ切り替えます。",
+          "enum": {
+            "hand": "手のひらツール: ページをドラッグするとスクロールします。",
+            "selection": "テキスト選択ツール: テキストの上をドラッグすると選択します。"
+          }
+        },
+        "scrolling": {
+          "markdownDescription": "PDF を開いたときに、PDF ビューアーがスクロールするページをどう並べるか。ビューアーのスクロールの選択は、開いている PDF に対してのみ変更します。",
+          "enum": {
+            "vertical": "ページを縦に並べます。",
+            "horizontal": "ページを横に並べ、横にスクロールします。",
+            "wrapped": "1 行に収まるだけページを並べ、行を縦に並べます。"
+          }
+        },
+        "spread": {
+          "markdownDescription": "PDF を開いたときに、PDF ビューアーがページを 2 ページずつ (見開き) にするかどうか。ビューアーの見開きの選択は、開いている PDF に対してのみ変更します。",
+          "enum": {
+            "none": "各ページを単独で表示。",
+            "odd": "奇数ページから始めて 2 ページずつ: 1-2、3-4…",
+            "even": "偶数ページから始めて 2 ページずつ: 1 は単独、次に 2-3、4-5…、表紙のある本のように。"
+          }
+        },
+        "zoom": {
+          "markdownDescription": "PDF ビューアーが PDF を開くときのズームと、Ctrl/Cmd+0 で戻るズーム。ツール バーのズームは、開いている PDF に対してのみ変更します。",
+          "enum": {
+            "pageWidth": "ページをビューの幅に合わせ、横スクロール バーなし。",
+            "pageFit": "1 ページ全体を一度に表示。"
+          }
+        }
+      },
+      "presentation": {
+        "clockFormat": {
+          "markdownDescription": "プレゼンテーション ビューアーのスライド一覧の下にある時計の形式 (`#foss-office.presentation.sidebar#` で表示)。`auto`: VS Code の表示言語の書き方による時と分 (VS Code は Web ビューにシステムの地域形式を読ませません)。それ以外はパターンです: `HH` 時 00–23、`H` 0–23、`hh` 時 01–12、`h` 1–12、`mm` 分、`ss` 秒、`A` AM/PM、`a` am/pm。その他の文字や `[角かっこ]` 内のテキストはそのまま残ります。例: `HH:mm`、`h:mm A`、`HH:mm:ss`。"
+        },
+        "sidebar": {
+          "markdownDescription": "プレゼンテーション ビューアーのスライド サイドバーを表示します: スライドの縮小版と、その下にスライド タイマー、時計、「スライド x / y」。オフの場合、スライドが全幅を使い、スライドはキーボードまたはマウス ホイールで切り替えます。"
+        }
+      }
+    }
   }
 }

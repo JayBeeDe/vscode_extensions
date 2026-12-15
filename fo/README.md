@@ -324,7 +324,7 @@ The interface follows the VS Code display language (**Configure Display Language
 
 One translation serves every region of its language: the region is dropped to find it, so Brazilian and European Portuguese both read `pt.json`.
 
-Every viewer is translated: the toolbars, menus, dialogs and messages of the Markdown, document, spreadsheet, PDF, eBook, Parquet and xMind viewers. A string not translated yet shows in English, and other display languages show English. Missing your language, or found a clumsy translation? See [Translations](#translations): a language is one JSON file.
+Every viewer is translated: the toolbars, menus, dialogs and messages of the Markdown, document, spreadsheet, PDF, eBook, Parquet and xMind viewers, and so are the extension's commands, Explorer views, editor names and settings descriptions. Setting names and values stay in English, as they are written in `settings.json`. A string not translated yet shows in English, and other display languages show English. Missing your language, or found a clumsy translation? See [Translations](#translations): a language is one JSON file.
 
 ### Privacy and internet access
 
@@ -398,6 +398,7 @@ The extension host and the webviews import these files through `src/i18n/index.t
 | `spreadsheet` | the spreadsheet editor                                                           | `t('findReplace.replacedCount', { count })` in `src/react/view/excel/excel_i18n.ts`      |
 | `markdown`    | the markdown editor (Vditor) and its context menu                                | sent by the host; the Vditor scripts in `vditor/src/js/i18n` are generated at build      |
 | `pdf`         | the PDF viewer: the extension's buttons and PDF.js's interface                   | injected by the host (`src/provider/pdfViewerStrings.ts`)                                |
+| `manifest`    | `package.json`: command titles, view and editor names, settings descriptions     | none: each text is a `%key%` in `package.json`, read by VS Code from `package.nls*.json`  |
 
 #### Rules
 
@@ -449,9 +450,9 @@ placeholders against English, lists the translations each language is missing (w
 English text) and prints the coverage of each language. It also checks the keys the code uses
 (`usage` in `skills/translations.json`: each one exists in English, each English key is used)
 and looks for hard-coded strings in plain JS and host code (`hardCoded`); `-- --verbose` lists
-these warnings. Then [`skills/translations.mjs`](skills/translations.mjs) checks what is
-particular to the extension: the language files imported by `src/i18n/index.ts`, the strings of
-the manifest, and the Vditor languages. The build and CI run it;
+these warnings, and the `%key%` strings of `package.json` against the `manifest` section. Then
+[`skills/translations.mjs`](skills/translations.mjs) checks what is particular to the extension:
+the language files imported by `src/i18n/index.ts` and the Vditor languages. The build and CI run it;
 errors fail them, missing translations don't. ESLint (`npm run lint`) reports hard-coded strings
 in the React views.
 
@@ -463,8 +464,20 @@ miss text passed through a variable (`new Error('...')` shown later, `setError(m
 `.ts` and `.js` files under `src/react` (the spreadsheet engine, the XMind parser), and
 `vditor/src/ts`: review new text there by hand.
 
-`package.json` (command titles, settings descriptions) is not translated: VS Code reads it
-before the extension starts, so it would need `package.nls.<language>.json` files.
+#### The manifest
+
+VS Code reads `package.json` before the extension starts, so its texts can't go through
+`src/i18n/index.ts`: each one is written there as a `%key%` (`"title": "%commands.csvSwitch%"`),
+its text in the `manifest` section of the language files (`manifest.commands.csvSwitch`).
+`npm run build` first writes the `package.nls*.json` files VS Code reads from that section
+(`translations.mjs --nls`, the `translations` skill's script): generated, git-ignored and packaged,
+never edited. The bundles leave the section out (`i18nManifestStripPlugin` in
+`vite/i18nCheckPlugin.ts`, `createI18nManifestStripPlugin` in `build.ts`): the code never reads it.
+
+A new command or setting takes a `%key%` and its English text in `manifest`, named after its
+identifier: `commands.<command>`, `views.<view>`, `editors.<viewType>`, `categories.<title>`, and
+`settings.<setting>.description` (or `markdownDescription`), with `settings.<setting>.enum.<value>`
+for the descriptions of its values.
 
 ## FAQ
 

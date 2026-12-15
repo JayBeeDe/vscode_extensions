@@ -1759,5 +1759,254 @@
       "@title": "显示图层（双击可将所有图层重置为默认状态）",
       "label": "图层"
     }
+  },
+  "manifest": {
+    "commands": {
+      "markdownSwitch": "切换 Markdown 编辑器",
+      "csvSwitch": "切换 CSV 编辑器",
+      "markdownPaste": "增强 Markdown 粘贴",
+      "markdownBrowseFolder": "浏览文件夹"
+    },
+    "views": {
+      "outline": "文件大纲",
+      "navigation": "导航",
+      "parquetSchema": "架构"
+    },
+    "editors": {
+      "spreadsheetEditor": "电子表格编辑器",
+      "documentEditor": "文档编辑器",
+      "presentationViewer": "演示文稿查看器",
+      "pdfViewer": "PDF 查看器",
+      "epubViewer": "电子书阅读器",
+      "xmindEditor": "xMind 编辑器",
+      "markdownViewer": "Markdown 编辑器",
+      "parquetViewer": "Parquet 编辑器"
+    },
+    "categories": {
+      "general": "常规",
+      "ebook": "电子书",
+      "document": "文档",
+      "presentation": "演示文稿"
+    },
+    "settings": {
+      "theme": {
+        "markdownDescription": "扩展所有查看器和编辑器的主题。电子书页面遵循 `#foss-office.epub.theme#`，Markdown 页面遵循 `#foss-office.markdown.theme#`，文档页面遵循 `#foss-office.document.theme#`，PDF 页面遵循 `#foss-office.pdf.theme#`。",
+        "enum": {
+          "auto": "浅色或深色，跟随当前 VS Code 主题。",
+          "light": "始终浅色。",
+          "dark": "始终深色。"
+        }
+      },
+      "openMarkdownFolderViewOnStartup": {
+        "markdownDescription": "窗口打开一个文件夹且没有打开任何文件时，在 Markdown 编辑器中显示该文件夹，与 **浏览文件夹** 相同。在包含多个文件夹的工作区中，显示第一个。从上次会话恢复的文件算作已打开；欢迎页不算。"
+      },
+      "markdown": {
+        "theme": {
+          "markdownDescription": "Markdown 编辑器页面的颜色（文本、背景、代码块和图表）；工具栏、大纲和菜单遵循 `#foss-office.theme#`。",
+          "enum": {
+            "auto": "遵循 `foss-office.theme`。",
+            "light": "浅色页面。",
+            "dark": "深色页面。"
+          }
+        },
+        "exportHtml": {
+          "theme": {
+            "markdownDescription": "Markdown 文件 HTML 导出的颜色。`auto` 遵循 `#foss-office.markdown.theme#`。PDF 和 Word 导出始终为浅色。",
+            "enum": {
+              "auto": "遵循 `foss-office.markdown.theme`。",
+              "light": "浅色页面。",
+              "dark": "深色页面。"
+            }
+          }
+        },
+        "codeMirrorTheme": {
+          "markdownDescription": "Markdown 编辑器中代码块的主题。`auto` 跟随页面，即 `#foss-office.markdown.theme#`。",
+          "enum": {
+            "auto": "浅色或深色，跟随页面。",
+            "light": "One Light 配色。",
+            "dark": "One Dark 配色。"
+          }
+        },
+        "mermaidTheme": {
+          "markdownDescription": "Markdown 编辑器中 Mermaid 图表的主题。`auto` 跟随页面，即 `#foss-office.markdown.theme#`。"
+        },
+        "waitForAllMermaidDiagrams": {
+          "markdownDescription": "打开 Markdown 文件时，等待其所有 Mermaid 图表绘制完成：在此之前文件的加载界面一直显示。关闭时，文件立即显示，每个图表在绘制完成前显示加载指示，状态栏中显示剩余图表数。"
+        },
+        "editMode": {
+          "markdownDescription": "Markdown 编辑器对所有 Markdown 文件的编辑模式：WYSIWYG 或 IR（即时渲染）。在编辑器中切换模式（工具栏按钮或 Ctrl+Alt+Shift+E）会更改用户设置中的此设置，更改此设置会切换已打开的 Markdown 编辑器。"
+        },
+        "sidebar": {
+          "markdownDescription": "Markdown 编辑器左侧的大纲侧栏是否随文件一起打开。期间用工具栏的“大纲”按钮显示或隐藏它，不会被记住。",
+          "enum": {
+            "auto": "文件有标题时，打开文件时打开大纲侧栏。之后添加的标题不会打开它：请用工具栏的“大纲”按钮打开。",
+            "none": "打开文件时从不打开大纲侧栏。"
+          }
+        },
+        "openSearchResults": {
+          "markdownDescription": "在 VS Code 的搜索视图中点击的 Markdown 文件，在 Markdown 编辑器中打开到匹配处，并由其查找栏高亮。VS Code 只把匹配处交给文本编辑器，因此每个 Markdown 文件会先以文本形式短暂打开，然后被 Markdown 编辑器替换。开启后会在用户设置的 `#workbench.editorAssociations#` 中添加 `\"*.md\": \"default\"` 和 `\"*.markdown\": \"default\"`，关闭后会将其移除。"
+        },
+        "useObsidianTags": {
+          "markdownDescription": "在 Markdown 编辑器中把 `#word` 视为 Obsidian 标签：显示为标签，双击或 Ctrl+单击会在工作区中搜索它。关闭时，`#word` 是普通文本。无论哪种情况，它都按原样保存，即使在行首（markdownlint 会把它读作缺少空格的标题，MD018）。适用于之后打开的 Markdown 文件。"
+        },
+        "workspacePathAsImageBasePath": {
+          "description": "使用工作区路径作为 Markdown 图片的基础路径。"
+        },
+        "pasteImageToWorkspacePath": {
+          "description": "将 Markdown 图片粘贴到工作区路径，并插入以斜杠开头的图片链接。"
+        },
+        "pasterImgPath": {
+          "description": "Markdown 粘贴图片的路径，变量：workspaceDir、fileName、now、date (YYYYMMDD)、uuid、ext（文件扩展名）。"
+        },
+        "uiFontSize": {
+          "markdownDescription": "Markdown 编辑器工具栏、菜单和面板的字号，单位为像素。"
+        },
+        "editorFontSize": {
+          "markdownDescription": "Markdown 编辑器中文档文本的字号，单位为像素。在编辑器中按 Ctrl/Cmd+滚轮可更改。"
+        },
+        "editorFontFamily": {
+          "markdownDescription": "Markdown 编辑器中文档文本的字体。"
+        },
+        "boldColor": {
+          "markdownDescription": "Markdown 编辑器中粗体文本的颜色。",
+          "enum": {
+            "default": "略带色调。",
+            "plain": "文本颜色。",
+            "accent": "链接颜色。",
+            "red": "红色。"
+          }
+        },
+        "pageWidth": {
+          "markdownDescription": "Markdown 编辑器中文档的最大宽度。",
+          "enum": {
+            "full": "编辑器的全部宽度。",
+            "a4": "A4 纸，210 mm。",
+            "a5": "A5 纸，148 mm。",
+            "b5": "B5 纸，176 mm。",
+            "letter": "美国 Letter 纸，8.5 英寸。",
+            "768px": "768 像素。",
+            "960px": "960 像素。"
+          }
+        },
+        "editorLineHeight": {
+          "markdownDescription": "Markdown 编辑器中文档文本的行距。"
+        },
+        "codeFontFamily": {
+          "markdownDescription": "Markdown 编辑器中代码块的字体。JetBrains Mono 和 Fira Code 需要先安装。"
+        },
+        "codeBlockMaxHeight": {
+          "markdownDescription": "Markdown 编辑器中代码块出现滚动前的最大高度。"
+        },
+        "imageMaxWidth": {
+          "markdownDescription": "Markdown 编辑器中图片的最大宽度，占页面宽度的 %。"
+        },
+        "imageMaxHeight": {
+          "markdownDescription": "Markdown 编辑器中图片的最大高度，占窗口高度的 %。"
+        },
+        "export": {
+          "chromiumPath": {
+            "markdownDescription": "PDF 和 DOCX 导出使用的基于 Chromium 的浏览器（Chromium、Chrome、Edge、Brave...）的路径。为空时，会搜索常见的安装位置；不存在的路径会被报告，而不会被替换。"
+          }
+        },
+        "puppeteerArgs": {
+          "description": "导出 PDF 时传给 Puppeteer/Chromium 的额外参数。示例：以 root 运行的 Linux 服务器使用 [\"--no-sandbox\", \"--disable-setuid-sandbox\"]。"
+        },
+        "pdfMarginTop": {
+          "description": "打印 PDF 的默认上边距。"
+        }
+      },
+      "epub": {
+        "theme": {
+          "markdownDescription": "电子书阅读器页面的颜色；菜单遵循 `#foss-office.theme#`。阅读器的“主题”选项会更改用户设置中的此设置；工作区的值优先。",
+          "enum": {
+            "auto": "遵循 `foss-office.theme`。",
+            "light": "白色页面，黑色文本。",
+            "dark": "黑色页面，白色文本。"
+          }
+        },
+        "font": {
+          "family": {
+            "markdownDescription": "电子书阅读器文本的字体。阅读器的“字体”选项会更改用户设置中的此设置；工作区的值优先。"
+          },
+          "size": {
+            "markdownDescription": "电子书阅读器文本的大小，单位为磅。阅读器的“字号”选项会更改用户设置中的此设置；工作区的值优先。"
+          }
+        },
+        "lineHeight": {
+          "markdownDescription": "电子书阅读器文本的行距，为字号的倍数。阅读器的“行距”选项会更改用户设置中的此设置；工作区的值优先。"
+        }
+      },
+      "document": {
+        "theme": {
+          "markdownDescription": "文档编辑器（Word 文件）页面的颜色；工具栏和菜单遵循 `#foss-office.theme#`。只改变显示：文档的颜色保持原样，用于保存和打印。工具栏的浅色/深色按钮会更改用户设置中的此设置；工作区的值优先。",
+          "enum": {
+            "auto": "遵循 `foss-office.theme`。",
+            "light": "白色页面，文档本身的颜色。",
+            "dark": "黑色页面，文档的颜色反转显示。"
+          }
+        },
+        "googleFonts": {
+          "markdownDescription": "从 Google Fonts 加载常见 Office 字体的开源替代字体（Carlito 替代 Calibri，Tinos 替代 Times New Roman，Arimo 替代 Arial…），使 Word 文档的排版与 Word 一致。每次请求都会向 Google 提供您的 IP 地址和字体名称。关闭时不发出任何请求：改用您计算机上安装的字体，换行位置可能与 Word 不同。适用于之后打开的文档。"
+        }
+      },
+      "pdf": {
+        "theme": {
+          "markdownDescription": "PDF 查看器页面的颜色；工具栏和侧栏遵循 `#foss-office.theme#`。查看器的深色模式按钮（Ctrl/Cmd+L）会更改用户设置中的此设置；工作区的值优先。",
+          "enum": {
+            "auto": "遵循 `foss-office.theme`。",
+            "light": "页面本身的颜色。",
+            "dark": "页面的颜色反转显示：深色页面，浅色文本。"
+          }
+        },
+        "sidebar": {
+          "markdownDescription": "打开 PDF 时 PDF 查看器的侧栏是否打开，以及侧栏每次打开时显示的视图（大纲或缩略图）。没有大纲的 PDF，其大纲视图为空。",
+          "enum": {
+            "autoOutlines": "PDF 有大纲时以大纲打开；打开侧栏时显示大纲。",
+            "alwaysOutlines": "始终以大纲打开，PDF 没有大纲时为空；打开侧栏时显示大纲。",
+            "alwaysThumbnails": "始终以缩略图打开；打开侧栏时显示缩略图。",
+            "noneOutlines": "打开 PDF 时关闭；打开侧栏时显示大纲。",
+            "noneThumbnails": "打开 PDF 时关闭；打开侧栏时显示缩略图。"
+          }
+        },
+        "tool": {
+          "markdownDescription": "打开 PDF 时 PDF 查看器初始使用的光标工具。工具栏的工具按钮只对已打开的 PDF 切换它。",
+          "enum": {
+            "hand": "手形工具：拖动页面即可滚动。",
+            "selection": "文本选择工具：在文本上拖动即可选中。"
+          }
+        },
+        "scrolling": {
+          "markdownDescription": "打开 PDF 时 PDF 查看器如何排列要滚动浏览的页面。查看器的滚动选项只对已打开的 PDF 更改它。",
+          "enum": {
+            "vertical": "页面上下排列。",
+            "horizontal": "页面并排，横向滚动。",
+            "wrapped": "每行放下尽可能多的页面，各行上下排列。"
+          }
+        },
+        "spread": {
+          "markdownDescription": "打开 PDF 时 PDF 查看器是否将页面两两合并（跨页）。查看器的跨页选项只对已打开的 PDF 更改它。",
+          "enum": {
+            "none": "每页单独显示。",
+            "odd": "从奇数页开始两两合并：1-2、3-4…",
+            "even": "从偶数页开始两两合并：1 单独，然后 2-3、4-5…，就像带封面的书。"
+          }
+        },
+        "zoom": {
+          "markdownDescription": "PDF 查看器打开 PDF 时的缩放，也是 Ctrl/Cmd+0 恢复到的缩放。工具栏的缩放只对已打开的 PDF 更改它。",
+          "enum": {
+            "pageWidth": "页面与视图同宽，没有水平滚动条。",
+            "pageFit": "一次显示整页。"
+          }
+        }
+      },
+      "presentation": {
+        "clockFormat": {
+          "markdownDescription": "演示文稿查看器幻灯片列表下方时钟的格式（随 `#foss-office.presentation.sidebar#` 显示）。`auto`：按 VS Code 显示语言的写法显示小时和分钟（VS Code 不允许 Web 视图读取系统的区域格式）。否则为一个模式：`HH` 小时 00–23，`H` 0–23，`hh` 小时 01–12，`h` 1–12，`mm` 分钟，`ss` 秒，`A` AM/PM，`a` am/pm；其他任何字符或 `[方括号]` 中的文本保持原样。示例：`HH:mm`、`h:mm A`、`HH:mm:ss`。"
+        },
+        "sidebar": {
+          "markdownDescription": "显示演示文稿查看器的幻灯片侧栏：幻灯片缩略图，以及其下方的幻灯片计时器、时钟和“幻灯片 x / y”。关闭时，幻灯片占满整个宽度；此时用键盘或鼠标滚轮切换幻灯片。"
+        }
+      }
+    }
   }
 }
