@@ -1,0 +1,42 @@
+{
+    "profiles": {
+        "dark": {
+            "extensions": ["../cacdhc"],
+            "settings": {
+                "workbench.colorTheme": "Custom Accentuation Color Dark High Contrast",
+                "cacdhc.accentuationColor": "#7764d9",
+                "window.menuBarVisibility": "classic",
+                "workbench.statusBar.visible": true,
+                "breadcrumbs.enabled": true,
+                "workbench.editor.showTabs": "multiple",
+                "window.title": "${rootName}",
+                "files.exclude": { "**/sandbox": true, "**/.vscode-test-web": true, "**/node_modules": true },
+                "git.enabled": true,
+                "git.decorations.enabled": false,
+                "scm.diffDecorations": "none",
+                "explorer.decorations.colors": false,
+                "explorer.decorations.badges": false,
+                "notifications.doNotDisturbMode": false
+            }
+        }
+    },
+    "screenshots": [
+        {
+            "name": "menu", "image": "screenshots.png", "file": "extension.js", "workspace": "..", "profiles": ["dark"],
+            "window": { "width": 1340, "height": 760 },
+            "steps": [
+                { "key": "Control+g", "wait": 600 },
+                { "type": "19", "wait": 300 },
+                { "key": "Enter", "wait": 500 },
+                { "key": "Shift+ArrowDown", "repeat": 15, "wait": 500 },
+                { "command": "Copy Git View Online URL to Clipboard", "wait": 1500 },
+                { "click": ".part.sidebar .monaco-list-row.selected", "button": "right", "wait": 1200 }
+            ],
+            "boxes": [
+                { "selector": ".action-menu-item", "text": "Open Git View Online" },
+                { "selector": ".action-menu-item", "text": "Copy Git View Online URL to Clipboard" },
+                ".notifications-toasts .notification-toast"
+            ]
+        }
+    ]
+}

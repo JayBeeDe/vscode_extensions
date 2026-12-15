@@ -33,7 +33,7 @@ Questions? See the [FAQ](#faq).
 ### Screenshots
 
 <p align="center">
-  <img src="images/screenshots.png" title="Screenshots" alt="The Explorer's context menu with Open Git View Online (Ctrl+B) and Copy Git View Online URL to Clipboard (Ctrl+Shift+B), and the notification of a Markdown link copied to the clipboard, with its Open URL button" />
+  <img src="images/screenshots.png" title="Screenshots" alt="The Explorer's context menu with Open Git View Online (Ctrl+B) and Copy Git View Online URL to Clipboard (Ctrl+Shift+B), and the notification of a raw URL copied to the clipboard, with its Open URL button" />
 </p>
 
 The Explorer's context menu with the two commands, and the notification shown once a link is copied, with its **Open URL** button.

@@ -78,7 +78,8 @@
     "vscode:prepublish": "npm run build",
     "package": "npm run prepackage && vsce package --no-dependencies --baseContentUrl https://github.com/JayBeeDe/vscode_extensions/blob/main/gvo --baseImagesUrl https://raw.githubusercontent.com/JayBeeDe/vscode_extensions/refs/heads/main/gvo",
     "desktop": "npm run prepackage && npm run build && code --wait --extensionDevelopmentPath=${PWD} \"${INIT_CWD:-$PWD}\"",
-    "web": "npm run prepackage && npm run build && npx @vscode/test-web --extensionDevelopmentPath=. --open-devtools \"${INIT_CWD:-$PWD}\""
+    "web": "npm run prepackage && npm run build && npx @vscode/test-web --extensionDevelopmentPath=. --open-devtools \"${INIT_CWD:-$PWD}\"",
+    "screenshots": "node ../.claude/skills/screenshots/scripts/screenshots.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.1"
