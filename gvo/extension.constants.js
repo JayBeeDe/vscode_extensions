@@ -15,17 +15,4 @@ const LINK_TEMPLATES = {
     "raw": "{{ url }}",
 };
 
-const MSG = {
-    "COPY_URL_OPEN": "URL copied to clipboard!",
-    "COPY_URL_OPEN_LINK": "Open URL",
-    "NO_FILE": "No active file found!",
-    "NO_PROVIDER": "has no provider URL matching. Please check gitViewOnline.providers setting!",
-    "NOT_GIT_REPO": "is not part of a git repo",
-    "OUTSIDE_REPO": "is outside the root of its git repo",
-    "NO_REMOTE": "git repo has no remote",
-    "BRANCH": "Branch",
-    "NO_UPSTREAM": "has no upstream branch: the link works only once it is pushed",
-    "AHEAD": "has {0} commit(s) not pushed: the link may show older content, or not work with a commit hash",
-};
-
-module.exports = { GVO, URL_TEMPLATES, LINK_TEMPLATES, MSG };
+module.exports = { GVO, URL_TEMPLATES, LINK_TEMPLATES };

@@ -1,0 +1,51 @@
+{
+  "messages": {
+    "copied": "{type}-URL in die Zwischenablage kopiert!",
+    "openUrl": "URL öffnen",
+    "noFile": "Keine aktive Datei gefunden!",
+    "noProvider": "Keine Anbieter-URL passt zu {url}. Bitte die Einstellung gitViewOnline.providers prüfen!",
+    "notGitRepo": "{file} gehört zu keinem Git-Repository",
+    "outsideRepo": "{file} liegt außerhalb des Stammverzeichnisses seines Git-Repositorys {root}",
+    "noRemote": "Das Git-Repository {repo} hat kein Remote",
+    "noUpstream": "Der Branch {branch} hat keinen Upstream-Branch: Der Link funktioniert erst, wenn er gepusht wurde",
+    "ahead": {
+      "one": "Der Branch {branch} hat {count} nicht gepushten Commit: Der Link zeigt eventuell einen älteren Stand oder funktioniert nicht mit einem Commit-Hash",
+      "other": "Der Branch {branch} hat {count} nicht gepushte Commits: Der Link zeigt eventuell einen älteren Stand oder funktioniert nicht mit einem Commit-Hash"
+    }
+  },
+  "manifest": {
+    "commands": {
+      "openUrl": "Git View Online öffnen",
+      "copyUrl": "Git View Online-URL in die Zwischenablage kopieren"
+    },
+    "restrictedMode": "Im eingeschränkten Modus werden die Arbeitsbereichseinstellungen gitViewOnline.providers und gitViewOnline.copyLinkTitleFormat ignoriert: Nur die Benutzereinstellungen gelten.",
+    "settings": {
+      "title": "Erweiterungseinstellungen",
+      "gitPath": {
+        "description": "Benutzerdefinierter Pfad zur Git-Programmdatei",
+        "deprecation": "Nicht mehr verwendet: Git View Online liest die Git-Informationen jetzt aus der integrierten Git-Erweiterung von VS Code oder, in VS Code für das Web, aus dem Ordner `.git`."
+      },
+      "providers": {
+        "description": "Anbieter",
+        "remoteUrl": "Regulärer Ausdruck, der die vom Befehl `git remote get-url origin` zurückgegebene Remote-URL erkennt",
+        "baseUrl": "Regulärer Ausdruck, der die Remote-URL in die Webadresse umwandelt",
+        "repoPath": "Regulärer Ausdruck, der die Remote-URL in den Pfad des Repositorys umwandelt (<repoNamespace>/<repoName>)",
+        "repoType": "Art des Git-Repositorys",
+        "repoTypes": {
+          "bitbucket": "Bitbucket Server oder Data Center (selbst gehostet)",
+          "forgejo": "Forgejo oder Gitea, z. B. codeberg.org",
+          "github": "GitHub oder GitHub Enterprise",
+          "gitlab": "GitLab, gitlab.com oder selbst gehostet"
+        }
+      },
+      "forceCommitHash": "Wenn aktiviert, werden immer Commit-Hashes statt des Branch-Namens verwendet",
+      "strictLineSelection": "Wenn aktiviert, muss Text markiert sein, um Zeilen anzugeben",
+      "copyLinkNotify": "Wenn aktiviert, wird eine Benachrichtigung angezeigt, wenn ein Link in die Zwischenablage kopiert wird",
+      "copyLinkType": "Format des Linktyps",
+      "copyLinkTitleFormat": {
+        "description": "Jinja-Vorlage des Linkformats",
+        "markdownDescription": "Folgende integrierte Variablen sind verfügbar: `filePath`, `dirName`, `fileName`, `repoPath`, `repoDir`, `repoName`, `repoType`, `branchOrCommit`, `hashLong`, `hashShort`, `branch`, `line`, `lines`, `lineStart`, `lineStop`, `baseUrl`, `url`"
+      }
+    }
+  }
+}

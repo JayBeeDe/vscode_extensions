@@ -68,18 +68,20 @@
     "dist",
     "icon.png",
     "images",
+    "package.nls*.json",
     "CHANGELOG.md",
     "LICENSE",
     "README.md"
   ],
   "scripts": {
-    "build": "esbuild extension.js --bundle --outfile=dist/extension.js --format=cjs --platform=browser --target=es2020 --external:vscode --minify",
+    "build": "node ../.claude/skills/translations/scripts/translations.mjs --nls && esbuild extension.js --bundle --outfile=dist/extension.js --format=cjs --platform=browser --target=es2020 --external:vscode --minify",
     "prepackage": "npm install",
     "vscode:prepublish": "npm run build",
     "package": "npm run prepackage && vsce package --no-dependencies --baseContentUrl https://github.com/JayBeeDe/vscode_extensions/blob/main/gvo --baseImagesUrl https://raw.githubusercontent.com/JayBeeDe/vscode_extensions/refs/heads/main/gvo",
     "desktop": "npm run prepackage && npm run build && code --wait --extensionDevelopmentPath=${PWD} \"${INIT_CWD:-$PWD}\"",
     "web": "npm run prepackage && npm run build && npx @vscode/test-web --extensionDevelopmentPath=. --open-devtools \"${INIT_CWD:-$PWD}\"",
-    "screenshots": "node ../.claude/skills/screenshots/scripts/screenshots.mjs"
+    "screenshots": "node ../.claude/skills/screenshots/scripts/screenshots.mjs",
+    "i18n:check": "node ../.claude/skills/translations/scripts/translations.mjs"
   },
   "devDependencies": {
     "esbuild": "^0.28.1"
@@ -91,7 +93,7 @@
     "virtualWorkspaces": true,
     "untrustedWorkspaces": {
       "supported": "limited",
-      "description": "In Restricted Mode, the gitViewOnline.providers and gitViewOnline.copyLinkTitleFormat settings of the workspace are ignored: only the user settings apply.",
+      "description": "%restrictedMode%",
       "restrictedConfigurations": [
         "gitViewOnline.providers",
         "gitViewOnline.copyLinkTitleFormat"
@@ -102,22 +104,22 @@
     "commands": [
       {
         "command": "gitViewOnline.openUrl",
-        "title": "Open Git View Online"
+        "title": "%commands.openUrl%"
       },
       {
         "command": "gitViewOnline.copyUrl",
-        "title": "Copy Git View Online URL to Clipboard"
+        "title": "%commands.copyUrl%"
       }
     ],
     "configuration": {
       "type": "object",
-      "title": "Extension Settings",
+      "title": "%settings.title%",
       "properties": {
         "gitViewOnline.gitPath": {
           "type": "string",
           "default": "git",
-          "description": "Git custom binary path",
-          "markdownDeprecationMessage": "No longer used: Git View Online now reads git information from VS Code's built-in Git extension, or from the `.git` folder in VS Code for the web."
+          "description": "%settings.gitPath.description%",
+          "markdownDeprecationMessage": "%settings.gitPath.deprecation%"
         },
         "gitViewOnline.providers": {
           "type": "array",
@@ -147,21 +149,21 @@
               "repoType": "Forgejo"
             }
           ],
-          "description": "Providers",
+          "description": "%settings.providers.description%",
           "items": {
             "type": "object",
             "properties": {
               "remoteUrl": {
                 "type": "string",
-                "description": "Regexp to match remote url from URL returned by `git remote get-url origin` command"
+                "description": "%settings.providers.remoteUrl%"
               },
               "baseUrl": {
                 "type": "string",
-                "description": "Regexp to transform remote url to web endpoint"
+                "description": "%settings.providers.baseUrl%"
               },
               "repoPath": {
                 "type": "string",
-                "description": "Regexp to transform remote url to path to repo (<repoNamespace>/<repoName>)"
+                "description": "%settings.providers.repoPath%"
               },
               "repoType": {
                 "type": "string",
@@ -172,13 +174,13 @@
                   "GitHub",
                   "GitLab"
                 ],
-                "description": "Type of git repo",
+                "description": "%settings.providers.repoType%",
                 "enumDescriptions": [
-                  "Bitbucket Server or Data Center (self-hosted)",
-                  "Bitbucket Cloud (bitbucket.org)",
-                  "Forgejo or Gitea, e.g. codeberg.org",
-                  "GitHub or GitHub Enterprise",
-                  "GitLab, gitlab.com or self-hosted"
+                  "%settings.providers.repoTypes.bitbucket%",
+                  "%settings.providers.repoTypes.bitbucketCloud%",
+                  "%settings.providers.repoTypes.forgejo%",
+                  "%settings.providers.repoTypes.github%",
+                  "%settings.providers.repoTypes.gitlab%"
                 ]
               }
             },
@@ -193,17 +195,17 @@
         "gitViewOnline.forceCommitHash": {
           "type": "boolean",
           "default": false,
-          "description": "If enabled, always use commit hashes rather than branch name"
+          "description": "%settings.forceCommitHash%"
         },
         "gitViewOnline.strictLineSelection": {
           "type": "boolean",
           "default": false,
-          "description": "If enabled, text needs to be selected in order to target line(s)"
+          "description": "%settings.strictLineSelection%"
         },
         "gitViewOnline.copyLinkNotify": {
           "type": "boolean",
           "default": true,
-          "description": "If enabled, a notification will be displayed when a link is copied to the clipboard"
+          "description": "%settings.copyLinkNotify%"
         },
         "gitViewOnline.copyLinkType": {
           "type": "string",
@@ -214,13 +216,13 @@
             "html"
           ],
           "default": "raw",
-          "description": "Link type format"
+          "description": "%settings.copyLinkType%"
         },
         "gitViewOnline.copyLinkTitleFormat": {
           "type": "string",
           "default": "{{ filePath }} {% if lines == 1 %}line {{ line }} {% elif lines > 1 %}lines {{ lineStart }} to {{ lineStop }} {% endif %}{% if branch is defined %}{{ branch }} branch {% else %}{{ hashShort }} commit {% endif %}in {{ repoType }} repo {{ repoPath }}",
-          "description": "Link type format jinja templating",
-          "markdownDescription": "You can use the following built-in variables: `filePath`, `dirName`, `fileName`, `repoPath`, `repoDir`, `repoName`, `repoType`, `branchOrCommit`, `hashLong`, `hashShort`, `branch`, `line`, `lines`, `lineStart`, `lineStop`, `baseUrl`, `url`"
+          "description": "%settings.copyLinkTitleFormat.description%",
+          "markdownDescription": "%settings.copyLinkTitleFormat.markdownDescription%"
         }
       }
     },

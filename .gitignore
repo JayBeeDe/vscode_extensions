@@ -8,3 +8,4 @@ out/
 package-lock.json
 */sandbox/
 */CHANGELOG.md
+*/package.nls*.json

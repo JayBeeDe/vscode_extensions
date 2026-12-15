@@ -1,0 +1,50 @@
+{
+  "messages": {
+    "copied": "{type} URL をクリップボードにコピーしました!",
+    "openUrl": "URL を開く",
+    "noFile": "アクティブなファイルが見つかりません!",
+    "noProvider": "{url} に一致するプロバイダー URL がありません。gitViewOnline.providers 設定を確認してください!",
+    "notGitRepo": "{file} は git リポジトリに含まれていません",
+    "outsideRepo": "{file} は git リポジトリ {root} のルートの外にあります",
+    "noRemote": "git リポジトリ {repo} にリモートがありません",
+    "noUpstream": "ブランチ {branch} にアップストリーム ブランチがありません: リンクはプッシュ後にのみ機能します",
+    "ahead": {
+      "other": "ブランチ {branch} にプッシュされていないコミットが {count} 件あります: リンクに古い内容が表示されるか、コミット ハッシュでは機能しない可能性があります"
+    }
+  },
+  "manifest": {
+    "commands": {
+      "openUrl": "Git View Online で開く",
+      "copyUrl": "Git View Online の URL をクリップボードにコピー"
+    },
+    "restrictedMode": "制限モードでは、ワークスペースの gitViewOnline.providers と gitViewOnline.copyLinkTitleFormat の設定は無視され、ユーザー設定のみが適用されます。",
+    "settings": {
+      "title": "拡張機能の設定",
+      "gitPath": {
+        "description": "git 実行ファイルのカスタム パス",
+        "deprecation": "使用されなくなりました: Git View Online は、VS Code の組み込み Git 拡張機能から、VS Code for the Web では `.git` フォルダーから git の情報を読み取るようになりました。"
+      },
+      "providers": {
+        "description": "プロバイダー",
+        "remoteUrl": "`git remote get-url origin` コマンドが返すリモート URL を照合する正規表現",
+        "baseUrl": "リモート URL を Web アドレスに変換する正規表現",
+        "repoPath": "リモート URL をリポジトリのパス (<repoNamespace>/<repoName>) に変換する正規表現",
+        "repoType": "git リポジトリの種類",
+        "repoTypes": {
+          "bitbucket": "Bitbucket Server または Data Center (セルフホスト)",
+          "forgejo": "Forgejo または Gitea (例: codeberg.org)",
+          "github": "GitHub または GitHub Enterprise",
+          "gitlab": "GitLab (gitlab.com またはセルフホスト)"
+        }
+      },
+      "forceCommitHash": "有効にすると、ブランチ名ではなく常にコミット ハッシュを使用します",
+      "strictLineSelection": "有効にすると、行を指定するにはテキストを選択する必要があります",
+      "copyLinkNotify": "有効にすると、リンクをクリップボードにコピーしたときに通知を表示します",
+      "copyLinkType": "リンクの種類の形式",
+      "copyLinkTitleFormat": {
+        "description": "リンク形式の jinja テンプレート",
+        "markdownDescription": "次の組み込み変数を使用できます: `filePath`, `dirName`, `fileName`, `repoPath`, `repoDir`, `repoName`, `repoType`, `branchOrCommit`, `hashLong`, `hashShort`, `branch`, `line`, `lines`, `lineStart`, `lineStop`, `baseUrl`, `url`"
+      }
+    }
+  }
+}

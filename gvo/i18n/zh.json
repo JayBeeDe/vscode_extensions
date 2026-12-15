@@ -1,0 +1,50 @@
+{
+  "messages": {
+    "copied": "{type} URL 已复制到剪贴板。",
+    "openUrl": "打开 URL",
+    "noFile": "未找到活动文件。",
+    "noProvider": "没有与 {url} 匹配的提供商 URL。请检查 gitViewOnline.providers 设置。",
+    "notGitRepo": "{file} 不属于任何 git 仓库",
+    "outsideRepo": "{file} 位于其 git 仓库 {root} 的根目录之外",
+    "noRemote": "git 仓库 {repo} 没有远程仓库",
+    "noUpstream": "分支 {branch} 没有上游分支：推送后链接才能使用",
+    "ahead": {
+      "other": "分支 {branch} 有 {count} 个提交尚未推送：链接可能显示较旧的内容，或无法用于提交哈希"
+    }
+  },
+  "manifest": {
+    "commands": {
+      "openUrl": "在 Git View Online 中打开",
+      "copyUrl": "将 Git View Online URL 复制到剪贴板"
+    },
+    "restrictedMode": "在受限模式下，将忽略工作区的 gitViewOnline.providers 和 gitViewOnline.copyLinkTitleFormat 设置：仅应用用户设置。",
+    "settings": {
+      "title": "扩展设置",
+      "gitPath": {
+        "description": "自定义 git 可执行文件路径",
+        "deprecation": "已不再使用：Git View Online 现在从 VS Code 内置的 Git 扩展读取 git 信息，在 VS Code 网页版中则从 `.git` 文件夹读取。"
+      },
+      "providers": {
+        "description": "提供商",
+        "remoteUrl": "用于匹配 `git remote get-url origin` 命令返回的远程 URL 的正则表达式",
+        "baseUrl": "用于将远程 URL 转换为网页地址的正则表达式",
+        "repoPath": "用于将远程 URL 转换为仓库路径 (<repoNamespace>/<repoName>) 的正则表达式",
+        "repoType": "git 仓库类型",
+        "repoTypes": {
+          "bitbucket": "Bitbucket Server 或 Data Center (自托管)",
+          "forgejo": "Forgejo 或 Gitea，例如 codeberg.org",
+          "github": "GitHub 或 GitHub Enterprise",
+          "gitlab": "GitLab、gitlab.com 或自托管"
+        }
+      },
+      "forceCommitHash": "启用后，始终使用提交哈希而不是分支名称",
+      "strictLineSelection": "启用后，必须选中文本才能指定行",
+      "copyLinkNotify": "启用后，将链接复制到剪贴板时显示通知",
+      "copyLinkType": "链接类型格式",
+      "copyLinkTitleFormat": {
+        "description": "链接格式的 jinja 模板",
+        "markdownDescription": "可以使用以下内置变量：`filePath`, `dirName`, `fileName`, `repoPath`, `repoDir`, `repoName`, `repoType`, `branchOrCommit`, `hashLong`, `hashShort`, `branch`, `line`, `lines`, `lineStart`, `lineStop`, `baseUrl`, `url`"
+      }
+    }
+  }
+}

@@ -1,0 +1,71 @@
+{
+    "manifest": "manifest",
+    "sameInEveryLanguage": [],
+    "usage": {
+        "messages": {
+            "note": "msg('key', vars) in the code; plural('key', vars) reads the plural forms under messages.<key>",
+            "files": [
+                "."
+            ],
+            "exclude": [
+                "dist",
+                "sandbox",
+                "skills",
+                "scripts",
+                "i18n"
+            ],
+            "calls": [
+                "\\bmsg\\(\\s*['\"]([^'\"]+)['\"]"
+            ],
+            "prefixes": [
+                "\\bplural\\(\\s*['\"]([^'\"]+)['\"]"
+            ]
+        }
+    },
+    "hardCoded": {
+        "note": "user-visible text written in the code instead of msg()",
+        "files": [
+            {
+                "files": [
+                    "."
+                ],
+                "exclude": [
+                    "dist",
+                    "sandbox",
+                    "skills",
+                    "scripts",
+                    "node_modules"
+                ],
+                "ext": "\\.js$"
+            }
+        ],
+        "patterns": [
+            "show(?:Information|Warning|Error)Message\\(\\s*{literal}",
+            "new Error\\(\\s*{literal}",
+            "\\b(?:title|placeHolder|prompt|openLabel|saveLabel):\\s*{literal}"
+        ]
+    },
+    "exclude": {
+        "de": [
+            "manifest.settings.providers.repoTypes.bitbucketCloud"
+        ],
+        "es": [
+            "manifest.settings.providers.repoTypes.bitbucketCloud"
+        ],
+        "fr": [
+            "manifest.settings.providers.repoTypes.bitbucketCloud"
+        ],
+        "ja": [
+            "manifest.settings.providers.repoTypes.bitbucketCloud"
+        ],
+        "pt": [
+            "manifest.settings.providers.repoTypes.bitbucketCloud"
+        ],
+        "ru": [
+            "manifest.settings.providers.repoTypes.bitbucketCloud"
+        ],
+        "zh": [
+            "manifest.settings.providers.repoTypes.bitbucketCloud"
+        ]
+    }
+}

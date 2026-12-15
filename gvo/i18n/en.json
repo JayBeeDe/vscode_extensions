@@ -1,0 +1,52 @@
+{
+  "messages": {
+    "copied": "{type} URL copied to clipboard!",
+    "openUrl": "Open URL",
+    "noFile": "No active file found!",
+    "noProvider": "{url} has no provider URL matching. Please check the gitViewOnline.providers setting!",
+    "notGitRepo": "{file} is not part of a git repo",
+    "outsideRepo": "{file} is outside the root of its git repo {root}",
+    "noRemote": "{repo} git repo has no remote",
+    "noUpstream": "Branch {branch} has no upstream branch: the link works only once it is pushed",
+    "ahead": {
+      "one": "Branch {branch} has {count} commit not pushed: the link may show older content, or not work with a commit hash",
+      "other": "Branch {branch} has {count} commits not pushed: the link may show older content, or not work with a commit hash"
+    }
+  },
+  "manifest": {
+    "commands": {
+      "openUrl": "Open Git View Online",
+      "copyUrl": "Copy Git View Online URL to Clipboard"
+    },
+    "restrictedMode": "In Restricted Mode, the gitViewOnline.providers and gitViewOnline.copyLinkTitleFormat settings of the workspace are ignored: only the user settings apply.",
+    "settings": {
+      "title": "Extension Settings",
+      "gitPath": {
+        "description": "Git custom binary path",
+        "deprecation": "No longer used: Git View Online now reads git information from VS Code's built-in Git extension, or from the `.git` folder in VS Code for the web."
+      },
+      "providers": {
+        "description": "Providers",
+        "remoteUrl": "Regexp to match remote url from URL returned by `git remote get-url origin` command",
+        "baseUrl": "Regexp to transform remote url to web endpoint",
+        "repoPath": "Regexp to transform remote url to path to repo (<repoNamespace>/<repoName>)",
+        "repoType": "Type of git repo",
+        "repoTypes": {
+          "bitbucket": "Bitbucket Server or Data Center (self-hosted)",
+          "bitbucketCloud": "Bitbucket Cloud (bitbucket.org)",
+          "forgejo": "Forgejo or Gitea, e.g. codeberg.org",
+          "github": "GitHub or GitHub Enterprise",
+          "gitlab": "GitLab, gitlab.com or self-hosted"
+        }
+      },
+      "forceCommitHash": "If enabled, always use commit hashes rather than branch name",
+      "strictLineSelection": "If enabled, text needs to be selected in order to target line(s)",
+      "copyLinkNotify": "If enabled, a notification will be displayed when a link is copied to the clipboard",
+      "copyLinkType": "Link type format",
+      "copyLinkTitleFormat": {
+        "description": "Link type format jinja templating",
+        "markdownDescription": "You can use the following built-in variables: `filePath`, `dirName`, `fileName`, `repoPath`, `repoDir`, `repoName`, `repoType`, `branchOrCommit`, `hashLong`, `hashShort`, `branch`, `line`, `lines`, `lineStart`, `lineStop`, `baseUrl`, `url`"
+      }
+    }
+  }
+}

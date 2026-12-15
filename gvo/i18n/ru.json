@@ -1,0 +1,53 @@
+{
+  "messages": {
+    "copied": "URL ({type}) скопирован в буфер обмена!",
+    "openUrl": "Открыть URL",
+    "noFile": "Активный файл не найден!",
+    "noProvider": "Ни один URL провайдера не соответствует {url}. Проверьте параметр gitViewOnline.providers!",
+    "notGitRepo": "{file} не входит в git-репозиторий",
+    "outsideRepo": "{file} находится вне корня своего git-репозитория {root}",
+    "noRemote": "У git-репозитория {repo} нет удалённого репозитория",
+    "noUpstream": "У ветки {branch} нет вышестоящей ветки: ссылка заработает только после push",
+    "ahead": {
+      "one": "В ветке {branch} {count} неотправленный коммит: ссылка может показывать более старое содержимое или не работать с хешем коммита",
+      "few": "В ветке {branch} {count} неотправленных коммита: ссылка может показывать более старое содержимое или не работать с хешем коммита",
+      "many": "В ветке {branch} {count} неотправленных коммитов: ссылка может показывать более старое содержимое или не работать с хешем коммита",
+      "other": "В ветке {branch} {count} неотправленного коммита: ссылка может показывать более старое содержимое или не работать с хешем коммита"
+    }
+  },
+  "manifest": {
+    "commands": {
+      "openUrl": "Открыть в Git View Online",
+      "copyUrl": "Скопировать URL Git View Online в буфер обмена"
+    },
+    "restrictedMode": "В ограниченном режиме параметры рабочей области gitViewOnline.providers и gitViewOnline.copyLinkTitleFormat игнорируются: применяются только пользовательские параметры.",
+    "settings": {
+      "title": "Параметры расширения",
+      "gitPath": {
+        "description": "Пользовательский путь к исполняемому файлу git",
+        "deprecation": "Больше не используется: Git View Online теперь читает сведения git из встроенного расширения Git в VS Code или, в VS Code для веба, из папки `.git`."
+      },
+      "providers": {
+        "description": "Провайдеры",
+        "remoteUrl": "Регулярное выражение для распознавания удалённого URL, возвращаемого командой `git remote get-url origin`",
+        "baseUrl": "Регулярное выражение для преобразования удалённого URL в веб-адрес",
+        "repoPath": "Регулярное выражение для преобразования удалённого URL в путь к репозиторию (<repoNamespace>/<repoName>)",
+        "repoType": "Тип git-репозитория",
+        "repoTypes": {
+          "bitbucket": "Bitbucket Server или Data Center (собственный хостинг)",
+          "forgejo": "Forgejo или Gitea, например codeberg.org",
+          "github": "GitHub или GitHub Enterprise",
+          "gitlab": "GitLab, gitlab.com или собственный хостинг"
+        }
+      },
+      "forceCommitHash": "Если включено, всегда используются хеши коммитов вместо имени ветки",
+      "strictLineSelection": "Если включено, для указания строк нужно выделить текст",
+      "copyLinkNotify": "Если включено, при копировании ссылки в буфер обмена отображается уведомление",
+      "copyLinkType": "Формат типа ссылки",
+      "copyLinkTitleFormat": {
+        "description": "Шаблон jinja для формата ссылки",
+        "markdownDescription": "Можно использовать следующие встроенные переменные: `filePath`, `dirName`, `fileName`, `repoPath`, `repoDir`, `repoName`, `repoType`, `branchOrCommit`, `hashLong`, `hashShort`, `branch`, `line`, `lines`, `lineStart`, `lineStop`, `baseUrl`, `url`"
+      }
+    }
+  }
+}

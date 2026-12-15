@@ -1,0 +1,52 @@
+{
+  "messages": {
+    "copied": "¡URL {type} copiada al portapapeles!",
+    "openUrl": "Abrir URL",
+    "noFile": "¡No se encontró ningún archivo activo!",
+    "noProvider": "Ninguna URL de proveedor coincide con {url}. ¡Revise la configuración gitViewOnline.providers!",
+    "notGitRepo": "{file} no forma parte de un repositorio git",
+    "outsideRepo": "{file} está fuera de la raíz de su repositorio git {root}",
+    "noRemote": "El repositorio git {repo} no tiene ningún remoto",
+    "noUpstream": "La rama {branch} no tiene rama upstream: el enlace solo funciona una vez enviada (push)",
+    "ahead": {
+      "one": "La rama {branch} tiene {count} commit sin enviar: el enlace puede mostrar contenido anterior o no funcionar con un hash de commit",
+      "many": "La rama {branch} tiene {count} commits sin enviar: el enlace puede mostrar contenido anterior o no funcionar con un hash de commit",
+      "other": "La rama {branch} tiene {count} commits sin enviar: el enlace puede mostrar contenido anterior o no funcionar con un hash de commit"
+    }
+  },
+  "manifest": {
+    "commands": {
+      "openUrl": "Abrir en Git View Online",
+      "copyUrl": "Copiar la URL de Git View Online al portapapeles"
+    },
+    "restrictedMode": "En modo restringido, se ignoran las opciones gitViewOnline.providers y gitViewOnline.copyLinkTitleFormat del área de trabajo: solo se aplica la configuración del usuario.",
+    "settings": {
+      "title": "Configuración de la extensión",
+      "gitPath": {
+        "description": "Ruta personalizada del ejecutable de git",
+        "deprecation": "Ya no se usa: Git View Online ahora lee la información de git desde la extensión Git integrada de VS Code o, en VS Code para la Web, desde la carpeta `.git`."
+      },
+      "providers": {
+        "description": "Proveedores",
+        "remoteUrl": "Expresión regular que reconoce la URL remota devuelta por el comando `git remote get-url origin`",
+        "baseUrl": "Expresión regular que transforma la URL remota en la dirección web",
+        "repoPath": "Expresión regular que transforma la URL remota en la ruta del repositorio (<repoNamespace>/<repoName>)",
+        "repoType": "Tipo de repositorio git",
+        "repoTypes": {
+          "bitbucket": "Bitbucket Server o Data Center (autoalojado)",
+          "forgejo": "Forgejo o Gitea, p. ej. codeberg.org",
+          "github": "GitHub o GitHub Enterprise",
+          "gitlab": "GitLab, gitlab.com o autoalojado"
+        }
+      },
+      "forceCommitHash": "Si se activa, usa siempre hashes de commit en lugar del nombre de la rama",
+      "strictLineSelection": "Si se activa, hay que seleccionar texto para indicar líneas",
+      "copyLinkNotify": "Si se activa, se muestra una notificación cuando se copia un enlace al portapapeles",
+      "copyLinkType": "Formato del tipo de enlace",
+      "copyLinkTitleFormat": {
+        "description": "Plantilla jinja del formato del enlace",
+        "markdownDescription": "Puede usar las siguientes variables integradas: `filePath`, `dirName`, `fileName`, `repoPath`, `repoDir`, `repoName`, `repoType`, `branchOrCommit`, `hashLong`, `hashShort`, `branch`, `line`, `lines`, `lineStart`, `lineStop`, `baseUrl`, `url`"
+      }
+    }
+  }
+}

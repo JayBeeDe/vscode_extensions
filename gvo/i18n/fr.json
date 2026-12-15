@@ -1,0 +1,52 @@
+{
+  "messages": {
+    "copied": "URL {type} copiée dans le presse-papiers !",
+    "openUrl": "Ouvrir l'URL",
+    "noFile": "Aucun fichier actif trouvé !",
+    "noProvider": "Aucune URL de fournisseur ne correspond à {url}. Vérifiez le paramètre gitViewOnline.providers !",
+    "notGitRepo": "{file} ne fait partie d'aucun dépôt git",
+    "outsideRepo": "{file} est en dehors de la racine de son dépôt git {root}",
+    "noRemote": "Le dépôt git {repo} n'a aucun dépôt distant",
+    "noUpstream": "La branche {branch} n'a pas de branche amont : le lien ne fonctionnera qu'une fois la branche poussée",
+    "ahead": {
+      "one": "La branche {branch} a {count} commit non poussé : le lien peut afficher un contenu plus ancien, ou ne pas fonctionner avec un hash de commit",
+      "many": "La branche {branch} a {count} commits non poussés : le lien peut afficher un contenu plus ancien, ou ne pas fonctionner avec un hash de commit",
+      "other": "La branche {branch} a {count} commits non poussés : le lien peut afficher un contenu plus ancien, ou ne pas fonctionner avec un hash de commit"
+    }
+  },
+  "manifest": {
+    "commands": {
+      "openUrl": "Ouvrir avec Git View Online",
+      "copyUrl": "Copier l'URL Git View Online dans le presse-papiers"
+    },
+    "restrictedMode": "En mode restreint, les paramètres gitViewOnline.providers et gitViewOnline.copyLinkTitleFormat de l'espace de travail sont ignorés : seuls les paramètres utilisateur s'appliquent.",
+    "settings": {
+      "title": "Paramètres de l'extension",
+      "gitPath": {
+        "description": "Chemin personnalisé de l'exécutable git",
+        "deprecation": "N'est plus utilisé : Git View Online lit désormais les informations git depuis l'extension Git intégrée de VS Code ou, dans VS Code pour le Web, depuis le dossier `.git`."
+      },
+      "providers": {
+        "description": "Fournisseurs",
+        "remoteUrl": "Expression régulière reconnaissant l'URL distante renvoyée par la commande `git remote get-url origin`",
+        "baseUrl": "Expression régulière transformant l'URL distante en adresse web",
+        "repoPath": "Expression régulière transformant l'URL distante en chemin du dépôt (<repoNamespace>/<repoName>)",
+        "repoType": "Type de dépôt git",
+        "repoTypes": {
+          "bitbucket": "Bitbucket Server ou Data Center (auto-hébergé)",
+          "forgejo": "Forgejo ou Gitea, par ex. codeberg.org",
+          "github": "GitHub ou GitHub Enterprise",
+          "gitlab": "GitLab, gitlab.com ou auto-hébergé"
+        }
+      },
+      "forceCommitHash": "Si activé, utilise toujours les hash de commit plutôt que le nom de la branche",
+      "strictLineSelection": "Si activé, du texte doit être sélectionné pour cibler des lignes",
+      "copyLinkNotify": "Si activé, une notification s'affiche lorsqu'un lien est copié dans le presse-papiers",
+      "copyLinkType": "Format du type de lien",
+      "copyLinkTitleFormat": {
+        "description": "Modèle jinja du format du lien",
+        "markdownDescription": "Vous pouvez utiliser les variables intégrées suivantes : `filePath`, `dirName`, `fileName`, `repoPath`, `repoDir`, `repoName`, `repoType`, `branchOrCommit`, `hashLong`, `hashShort`, `branch`, `line`, `lines`, `lineStart`, `lineStop`, `baseUrl`, `url`"
+      }
+    }
+  }
+}

@@ -1,6 +1,7 @@
 const nunjucks = require("nunjucks");
 const vscode = require("vscode");
-const { GVO, URL_TEMPLATES, LINK_TEMPLATES, MSG } = require("./extension.constants");
+const { GVO, URL_TEMPLATES, LINK_TEMPLATES } = require("./extension.constants");
+const { msg, plural } = require("./i18n");
 const { basename, dirname, relativePath } = require("./paths");
 const { getRepoInfo } = require("./repoInfo");
 // Links are plain text (raw, markdown, jira): nothing is HTML-escaped, except by the html link template
@@ -20,13 +21,14 @@ function activate(context) {
     const copyCommand = vscode.commands.registerCommand(`${GVO}.copyUrl`, (uri) =>
         handleCommand(uri, async (data) => {
             await vscode.env.clipboard.writeText(data.link);
-            const message = vscode.workspace.getConfiguration().get(`${GVO}.copyLinkType`) + " " + MSG.COPY_URL_OPEN;
+            const message = msg("copied", { type: vscode.workspace.getConfiguration().get(`${GVO}.copyLinkType`) });
             if (!vscode.workspace.getConfiguration().get(`${GVO}.copyLinkNotify`)) {
                 console.log(message);
                 return;
             }
-            vscode.window.showInformationMessage(message, MSG.COPY_URL_OPEN_LINK).then((selection) => {
-                if (selection === MSG.COPY_URL_OPEN_LINK) {
+            const openUrl = msg("openUrl");
+            vscode.window.showInformationMessage(message, openUrl).then((selection) => {
+                if (selection === openUrl) {
                     vscode.env.openExternal(vscode.Uri.parse(data.url));
                 }
             });
@@ -43,7 +45,7 @@ async function handleCommand(uri, action) {
         const editor = vscode.window.activeTextEditor;
         const target = uri instanceof vscode.Uri ? uri : editor && editor.document.uri;
         if (!target) {
-            vscode.window.showErrorMessage(MSG.NO_FILE);
+            vscode.window.showErrorMessage(msg("noFile"));
             return undefined;
         }
         const lines = editor && editor.document.uri.toString() === target.toString() ? getSelectedLines(editor) : [];
@@ -51,16 +53,16 @@ async function handleCommand(uri, action) {
 
         const info = await getRepoInfo(target);
         if (!info) {
-            throw new Error(`${basename(target.path)} ${MSG.NOT_GIT_REPO}`);
+            throw new Error(msg("notGitRepo", { file: basename(target.path) }));
         }
         console.log(`Git information read from ${info.source}`);
         const filePath = relativePath(info.rootUri, target);
         if (filePath === null) {
-            throw new Error(`${basename(target.path)} ${MSG.OUTSIDE_REPO} ${info.rootUri.toString()}`);
+            throw new Error(msg("outsideRepo", { file: basename(target.path), root: info.rootUri.toString() }));
         }
         const remote = pickRemote(info);
         if (!remote) {
-            throw new Error(`${basename(info.rootUri.path)} ${MSG.NO_REMOTE}`);
+            throw new Error(msg("noRemote", { repo: basename(info.rootUri.path) }));
         }
         warnIfNotPushed(info);
 
@@ -109,9 +111,9 @@ function warnIfNotPushed(info) {
     }
     let message = null;
     if (!info.upstream) {
-        message = `${MSG.BRANCH} ${info.branch} ${MSG.NO_UPSTREAM}`;
+        message = msg("noUpstream", { branch: info.branch });
     } else if (info.ahead > 0) {
-        message = `${MSG.BRANCH} ${info.branch} ${MSG.AHEAD.replace("{0}", info.ahead)}`;
+        message = plural("ahead", { branch: info.branch, count: info.ahead });
     }
     if (message) {
         console.warn(message);
@@ -174,7 +176,7 @@ function transformUrlFromProviders(url) {
             return [url.replace(searchRegex, item.baseUrl), url.replace(searchRegex, item.repoPath), item.repoType];
         }
     }
-    throw new Error(`${url} ${MSG.NO_PROVIDER}`);
+    throw new Error(msg("noProvider", { url }));
 }
 
 function deactivate() {}
