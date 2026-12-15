@@ -62,7 +62,7 @@ Neither this skill nor its script changes. In the extension's folder:
 
 1. `scripts/screenshots.json`, with the samples it names
 2. the `screenshots` entry in the `scripts` of its `package.json`, exactly `"screenshots": "node ../.claude/skills/screenshots/scripts/screenshots.mjs"`: added when missing, corrected when it runs something else
-3. `sandbox/**` and `scripts/**` in its `.vscodeignore` (created when missing), so that its package holds neither; checked with `npx @vscode/vsce ls`
+3. neither `sandbox/` nor `scripts/` in the `files` list of its `package.json` (the extensions use that list, never a `.vscodeignore`), so that its package holds neither; checked with `npx @vscode/vsce ls`
 
 Whenever this skill runs for an automated extension, check 2 and 3 too, and fix what is missing.
 
