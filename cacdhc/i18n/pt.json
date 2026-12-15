@@ -1,0 +1,49 @@
+{
+  "messages": {
+    "wrongColor": "Cor de destaque incorreta \"{value}\" em {setting}: deve ser uma cor hexadecimal ou uma de {names}. Usando {color} no lugar.",
+    "changed": "Cor de destaque alterada para {color} ({name})",
+    "applyFailed": "Não foi possível aplicar a cor de destaque: {error}",
+    "colors": {
+      "blue": "azul",
+      "brown": "marrom",
+      "cyan": "ciano",
+      "gold": "dourado",
+      "gray": "cinza",
+      "green": "verde",
+      "maroon": "bordô",
+      "navy": "azul-marinho",
+      "olive": "oliva",
+      "orange": "laranja",
+      "pink": "rosa",
+      "purple": "roxo",
+      "red": "vermelho",
+      "silver": "prateado",
+      "teal": "verde-azulado",
+      "white": "branco",
+      "yellow": "amarelo"
+    },
+    "custom": "personalizada",
+    "current": "{color} (atual)",
+    "anyColor": "qualquer cor hexadecimal",
+    "pick": {
+      "title": "Alterar a cor de destaque",
+      "placeHolder": "Escolha uma cor"
+    },
+    "input": {
+      "title": "Digite a cor de destaque personalizada",
+      "prompt": "Uma cor hexadecimal, por exemplo #ffff00",
+      "invalid": "Digite uma cor hexadecimal como #ffff00 ou #ff0"
+    }
+  },
+  "manifest": {
+    "commands": {
+      "changeAccentuationColor": "Alterar Cor de Destaque"
+    },
+    "settings": {
+      "title": "Configurações do Tema",
+      "accentuationColor": {
+        "description": "Cor de destaque do tema: um código hexadecimal (#ffff00) ou um nome de cor (yellow, cyan, red…)"
+      }
+    }
+  }
+}

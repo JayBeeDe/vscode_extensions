@@ -1,0 +1,50 @@
+{
+  "messages": {
+    "wrongColor": "{setting} 中的强调色“{value}”有误：必须是十六进制颜色或 {names} 之一。改用 {color}。",
+    "changed": "强调色已更改为 {color}（{name}）",
+    "applyFailed": "无法应用强调色：{error}",
+    "colors": {
+      "blue": "蓝色",
+      "brown": "棕色",
+      "cyan": "青色",
+      "gold": "金色",
+      "gray": "灰色",
+      "green": "绿色",
+      "magenta": "品红色",
+      "maroon": "栗色",
+      "navy": "海军蓝",
+      "olive": "橄榄色",
+      "orange": "橙色",
+      "pink": "粉色",
+      "purple": "紫色",
+      "red": "红色",
+      "silver": "银色",
+      "teal": "蓝绿色",
+      "white": "白色",
+      "yellow": "黄色"
+    },
+    "custom": "自定义",
+    "current": "{color}（当前）",
+    "anyColor": "任意十六进制颜色",
+    "pick": {
+      "title": "更改强调色",
+      "placeHolder": "选择一种颜色"
+    },
+    "input": {
+      "title": "输入自定义强调色",
+      "prompt": "十六进制颜色，例如 #ffff00",
+      "invalid": "请输入十六进制颜色，例如 #ffff00 或 #ff0"
+    }
+  },
+  "manifest": {
+    "commands": {
+      "changeAccentuationColor": "更改强调色"
+    },
+    "settings": {
+      "title": "主题设置",
+      "accentuationColor": {
+        "description": "主题的强调色：十六进制代码 (#ffff00) 或颜色名称 (yellow、cyan、red…)"
+      }
+    }
+  }
+}

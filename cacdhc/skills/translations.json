@@ -1,0 +1,62 @@
+{
+    "manifest": "manifest",
+    "sameInEveryLanguage": [],
+    "usage": {
+        "messages": {
+            "note": "msg('key', vars) in the code; msg(`colors.${name}`) uses every key under messages.colors",
+            "files": [
+                "."
+            ],
+            "exclude": [
+                "dist",
+                "sandbox",
+                "skills",
+                "scripts",
+                "i18n"
+            ],
+            "calls": [
+                "\\bmsg\\(\\s*['\"]([^'\"]+)['\"]"
+            ],
+            "prefixes": [
+                "\\bmsg\\(\\s*`([\\w.]+)\\.\\$\\{"
+            ]
+        }
+    },
+    "hardCoded": {
+        "note": "user-visible text written in the code instead of msg()",
+        "files": [
+            {
+                "files": [
+                    "."
+                ],
+                "exclude": [
+                    "dist",
+                    "sandbox",
+                    "skills",
+                    "scripts",
+                    "node_modules"
+                ],
+                "ext": "\\.js$"
+            }
+        ],
+        "patterns": [
+            "show(?:Information|Warning|Error)Message\\(\\s*{literal}",
+            "new Error\\(\\s*{literal}",
+            "\\b(?:title|placeHolder|prompt|openLabel|saveLabel):\\s*{literal}"
+        ]
+    },
+    "exclude": {
+        "es": [
+            "messages.colors.magenta"
+        ],
+        "fr": [
+            "messages.colors.cyan",
+            "messages.colors.magenta",
+            "messages.colors.olive",
+            "messages.colors.orange"
+        ],
+        "pt": [
+            "messages.colors.magenta"
+        ]
+    }
+}

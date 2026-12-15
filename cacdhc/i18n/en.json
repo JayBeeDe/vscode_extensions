@@ -1,0 +1,50 @@
+{
+  "messages": {
+    "wrongColor": "Wrong accentuation color \"{value}\" in {setting}: it must be a hexadecimal color or one of {names}. Using {color} instead.",
+    "changed": "Accentuation color changed to {color} ({name})",
+    "applyFailed": "Failed to apply the accentuation color: {error}",
+    "colors": {
+      "blue": "blue",
+      "brown": "brown",
+      "cyan": "cyan",
+      "gold": "gold",
+      "gray": "gray",
+      "green": "green",
+      "magenta": "magenta",
+      "maroon": "maroon",
+      "navy": "navy",
+      "olive": "olive",
+      "orange": "orange",
+      "pink": "pink",
+      "purple": "purple",
+      "red": "red",
+      "silver": "silver",
+      "teal": "teal",
+      "white": "white",
+      "yellow": "yellow"
+    },
+    "custom": "custom",
+    "current": "{color} (current)",
+    "anyColor": "any hexadecimal color",
+    "pick": {
+      "title": "Change the accentuation color",
+      "placeHolder": "Choose a color"
+    },
+    "input": {
+      "title": "Enter the custom accentuation color",
+      "prompt": "A hexadecimal color, for example #ffff00",
+      "invalid": "Enter a hexadecimal color such as #ffff00 or #ff0"
+    }
+  },
+  "manifest": {
+    "commands": {
+      "changeAccentuationColor": "Change Accentuation Color"
+    },
+    "settings": {
+      "title": "Theme Settings",
+      "accentuationColor": {
+        "description": "Accent color of the theme: a hexadecimal code (#ffff00) or a color name (yellow, cyan, red…)"
+      }
+    }
+  }
+}

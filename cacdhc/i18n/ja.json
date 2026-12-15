@@ -1,0 +1,50 @@
+{
+  "messages": {
+    "wrongColor": "{setting} のアクセント カラー \"{value}\" が正しくありません: 16 進数の色、または {names} のいずれかである必要があります。代わりに {color} を使用します。",
+    "changed": "アクセント カラーを {color} ({name}) に変更しました",
+    "applyFailed": "アクセント カラーを適用できませんでした: {error}",
+    "colors": {
+      "blue": "青",
+      "brown": "茶色",
+      "cyan": "シアン",
+      "gold": "金色",
+      "gray": "灰色",
+      "green": "緑",
+      "magenta": "マゼンタ",
+      "maroon": "栗色",
+      "navy": "紺色",
+      "olive": "オリーブ",
+      "orange": "オレンジ",
+      "pink": "ピンク",
+      "purple": "紫",
+      "red": "赤",
+      "silver": "銀色",
+      "teal": "ティール",
+      "white": "白",
+      "yellow": "黄色"
+    },
+    "custom": "カスタム",
+    "current": "{color} (現在)",
+    "anyColor": "任意の 16 進数の色",
+    "pick": {
+      "title": "アクセント カラーの変更",
+      "placeHolder": "色を選択してください"
+    },
+    "input": {
+      "title": "カスタムのアクセント カラーを入力",
+      "prompt": "16 進数の色 (例: #ffff00)",
+      "invalid": "#ffff00 や #ff0 のような 16 進数の色を入力してください"
+    }
+  },
+  "manifest": {
+    "commands": {
+      "changeAccentuationColor": "アクセント カラーの変更"
+    },
+    "settings": {
+      "title": "テーマの設定",
+      "accentuationColor": {
+        "description": "テーマのアクセント カラー: 16 進数のコード (#ffff00) または色の名前 (yellow、cyan、red…)"
+      }
+    }
+  }
+}

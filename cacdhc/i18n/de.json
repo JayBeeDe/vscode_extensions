@@ -1,0 +1,50 @@
+{
+  "messages": {
+    "wrongColor": "Falsche Akzentfarbe „{value}“ in {setting}: Sie muss eine hexadezimale Farbe oder eine von {names} sein. Stattdessen wird {color} verwendet.",
+    "changed": "Akzentfarbe geändert in {color} ({name})",
+    "applyFailed": "Die Akzentfarbe konnte nicht angewendet werden: {error}",
+    "colors": {
+      "blue": "Blau",
+      "brown": "Braun",
+      "cyan": "Cyan",
+      "gold": "Gold",
+      "gray": "Grau",
+      "green": "Grün",
+      "magenta": "Magenta",
+      "maroon": "Kastanienbraun",
+      "navy": "Marineblau",
+      "olive": "Oliv",
+      "orange": "Orange",
+      "pink": "Rosa",
+      "purple": "Lila",
+      "red": "Rot",
+      "silver": "Silber",
+      "teal": "Petrol",
+      "white": "Weiß",
+      "yellow": "Gelb"
+    },
+    "custom": "benutzerdefiniert",
+    "current": "{color} (aktuell)",
+    "anyColor": "beliebige hexadezimale Farbe",
+    "pick": {
+      "title": "Akzentfarbe ändern",
+      "placeHolder": "Farbe auswählen"
+    },
+    "input": {
+      "title": "Benutzerdefinierte Akzentfarbe eingeben",
+      "prompt": "Eine hexadezimale Farbe, zum Beispiel #ffff00",
+      "invalid": "Geben Sie eine hexadezimale Farbe wie #ffff00 oder #ff0 ein"
+    }
+  },
+  "manifest": {
+    "commands": {
+      "changeAccentuationColor": "Akzentfarbe ändern"
+    },
+    "settings": {
+      "title": "Designeinstellungen",
+      "accentuationColor": {
+        "description": "Akzentfarbe des Designs: ein hexadezimaler Code (#ffff00) oder ein Farbname (yellow, cyan, red…)"
+      }
+    }
+  }
+}

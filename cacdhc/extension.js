@@ -1,4 +1,5 @@
 const vscode = require("vscode");
+const { msg } = require("./i18n");
 
 const themeLabel = "Custom Accentuation Color Dark High Contrast";
 const themeScope = `[${themeLabel}]`;
@@ -6,7 +7,6 @@ const colorCustomizationsSetting = "workbench.colorCustomizations";
 const configPropertyName = "cacdhc.accentuationColor";
 const commandName = "extension.changeAccentuationColor";
 const regexHexadecimalColor = /^#?([0-9a-f]{3}|[0-9a-f]{4}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
-const customLabel = "custom";
 
 // presets shown by the command (black is left out: it would be invisible on the black background)
 const colors = {
@@ -167,10 +167,11 @@ function normalizeColor(value) {
     return undefined;
 }
 
-// preset name of a color, or custom
+// preset name of a color in the display language, or custom
+// (the setting takes the English names, the keys of colors)
 function colorName(colorHex) {
     const entry = Object.entries(colors).find(([, value]) => value === colorHex);
-    return entry ? entry[0] : customLabel;
+    return entry ? msg(`colors.${entry[0]}`) : msg("custom");
 }
 
 function getDefaultColor() {
@@ -186,7 +187,7 @@ async function getAccentColor() {
         return color;
     }
     const defaultColor = getDefaultColor();
-    vscode.window.showErrorMessage(`Wrong accentuation color "${value}" in ${configPropertyName}: it must be a hexadecimal color or one of ${Object.keys(colors).join(", ")}. Using ${defaultColor} instead.`);
+    vscode.window.showErrorMessage(msg("wrongColor", { value, setting: configPropertyName, names: Object.keys(colors).join(", "), color: defaultColor }));
     const inspected = config.inspect(configPropertyName);
     if (inspected.globalValue !== undefined && !normalizeColor(inspected.globalValue)) {
         await config.update(configPropertyName, undefined, vscode.ConfigurationTarget.Global);
@@ -216,41 +217,44 @@ async function updateAccentColor({ notify }) {
     const colorHex = await getAccentColor();
     try {
         if (await applyAccentColor(colorHex) && notify) {
-            vscode.window.showInformationMessage(`Accentuation color changed to ${colorHex} (${colorName(colorHex)})`);
+            vscode.window.showInformationMessage(msg("changed", { color: colorHex, name: colorName(colorHex) }));
         }
     } catch (error) {
-        vscode.window.showErrorMessage(`Failed to apply the accentuation color: ${error.message}`);
+        vscode.window.showErrorMessage(msg("applyFailed", { error: error.message }));
     }
 }
 
 // wizard to change the setting: a preset, or custom for any hexadecimal code
 async function changeAccentuationColor() {
     const current = normalizeColor(vscode.workspace.getConfiguration().get(configPropertyName)) || getDefaultColor();
-    const options = Object.keys(colors).sort().map(name => ({
-        label: name,
-        description: colors[name].toUpperCase() + (colors[name] === current ? " (current)" : "")
-    }));
+    const options = Object.keys(colors).map(name => ({
+        label: msg(`colors.${name}`),
+        description: colors[name] === current ? msg("current", { color: colors[name].toUpperCase() }) : colors[name].toUpperCase(),
+        name
+    })).sort((a, b) => a.label.localeCompare(b.label, vscode.env.language));
+    const isPreset = Object.values(colors).includes(current);
     options.push({
-        label: customLabel,
-        description: colorName(current) === customLabel ? `${current.toUpperCase()} (current)` : "any hexadecimal color"
+        label: msg("custom"),
+        description: isPreset ? msg("anyColor") : msg("current", { color: current.toUpperCase() }),
+        custom: true
     });
     const selected = await vscode.window.showQuickPick(options, {
         matchOnDescription: true,
-        placeHolder: "Choose a color",
-        title: "Change the accentuation color"
+        placeHolder: msg("pick.placeHolder"),
+        title: msg("pick.title")
     });
     if (!selected) {
         return;
     }
-    let color = colors[selected.label];
-    if (selected.label === customLabel) {
+    let color = colors[selected.name];
+    if (selected.custom) {
         const value = await vscode.window.showInputBox({
-            title: "Enter the custom accentuation color",
-            prompt: "A hexadecimal color, for example #ffff00",
-            placeHolder: "#rrggbb",
+            title: msg("input.title"),
+            prompt: msg("input.prompt"),
+            placeHolder: "#rrggbb", // i18n-ignore: a format, the same in every language
             value: current,
             valueSelection: [1, current.length],
-            validateInput: input => normalizeColor(input) ? undefined : "Enter a hexadecimal color such as #ffff00 or #ff0"
+            validateInput: input => normalizeColor(input) ? undefined : msg("input.invalid")
         });
         color = normalizeColor(value);
     }

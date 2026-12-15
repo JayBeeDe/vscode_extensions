@@ -1,0 +1,49 @@
+{
+  "messages": {
+    "wrongColor": "Color de acento incorrecto \"{value}\" en {setting}: debe ser un color hexadecimal o uno de {names}. Se usa {color} en su lugar.",
+    "changed": "Color de acento cambiado a {color} ({name})",
+    "applyFailed": "No se pudo aplicar el color de acento: {error}",
+    "colors": {
+      "blue": "azul",
+      "brown": "marrón",
+      "cyan": "cian",
+      "gold": "dorado",
+      "gray": "gris",
+      "green": "verde",
+      "maroon": "granate",
+      "navy": "azul marino",
+      "olive": "oliva",
+      "orange": "naranja",
+      "pink": "rosa",
+      "purple": "púrpura",
+      "red": "rojo",
+      "silver": "plateado",
+      "teal": "verde azulado",
+      "white": "blanco",
+      "yellow": "amarillo"
+    },
+    "custom": "personalizado",
+    "current": "{color} (actual)",
+    "anyColor": "cualquier color hexadecimal",
+    "pick": {
+      "title": "Cambiar el color de acento",
+      "placeHolder": "Elija un color"
+    },
+    "input": {
+      "title": "Introduzca el color de acento personalizado",
+      "prompt": "Un color hexadecimal, por ejemplo #ffff00",
+      "invalid": "Introduzca un color hexadecimal como #ffff00 o #ff0"
+    }
+  },
+  "manifest": {
+    "commands": {
+      "changeAccentuationColor": "Cambiar color de acento"
+    },
+    "settings": {
+      "title": "Configuración del tema",
+      "accentuationColor": {
+        "description": "Color de acento del tema: un código hexadecimal (#ffff00) o un nombre de color (yellow, cyan, red…)"
+      }
+    }
+  }
+}

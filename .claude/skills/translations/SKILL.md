@@ -14,7 +14,7 @@ Never run after a trial ("try option 2", "for testing"): a trial ends with the r
 
 ## Enabling it in an extension
 
-The skill is enabled in an extension that has `<ext>/skills/translations.json` (for now: `fo`, `gvo`). In such an extension:
+The skill is enabled in an extension that has `<ext>/skills/translations.json` (for now: `cacdhc`, `fo`, `gvo`). In such an extension:
 
 1. `skills/translations.json`, see below
 2. the `i18n:check` entry in the `scripts` of its `package.json`, exactly `"i18n:check": "node ../.claude/skills/translations/scripts/translations.mjs"`: added when missing, corrected when it runs something else. Checked every time this skill runs

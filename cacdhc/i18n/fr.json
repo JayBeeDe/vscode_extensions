@@ -1,0 +1,46 @@
+{
+  "messages": {
+    "wrongColor": "Couleur d'accentuation incorrecte « {value} » dans {setting} : elle doit être une couleur hexadécimale ou l'une de {names}. {color} est utilisée à la place.",
+    "changed": "Couleur d'accentuation changée en {color} ({name})",
+    "applyFailed": "Impossible d'appliquer la couleur d'accentuation : {error}",
+    "colors": {
+      "blue": "bleu",
+      "brown": "marron",
+      "gold": "or",
+      "gray": "gris",
+      "green": "vert",
+      "maroon": "bordeaux",
+      "navy": "bleu marine",
+      "pink": "rose",
+      "purple": "violet",
+      "red": "rouge",
+      "silver": "argent",
+      "teal": "sarcelle",
+      "white": "blanc",
+      "yellow": "jaune"
+    },
+    "custom": "personnalisée",
+    "current": "{color} (actuelle)",
+    "anyColor": "n'importe quelle couleur hexadécimale",
+    "pick": {
+      "title": "Changer la couleur d'accentuation",
+      "placeHolder": "Choisissez une couleur"
+    },
+    "input": {
+      "title": "Saisissez la couleur d'accentuation personnalisée",
+      "prompt": "Une couleur hexadécimale, par exemple #ffff00",
+      "invalid": "Saisissez une couleur hexadécimale comme #ffff00 ou #ff0"
+    }
+  },
+  "manifest": {
+    "commands": {
+      "changeAccentuationColor": "Changer la couleur d'accentuation"
+    },
+    "settings": {
+      "title": "Paramètres du thème",
+      "accentuationColor": {
+        "description": "Couleur d'accentuation du thème : un code hexadécimal (#ffff00) ou un nom de couleur (yellow, cyan, red…)"
+      }
+    }
+  }
+}

@@ -57,22 +57,27 @@
   "engines": {
     "vscode": "^1.67.0"
   },
-  "main": "extension.js",
-  "browser": "extension.js",
+  "main": "./dist/extension.js",
+  "browser": "./dist/extension.js",
   "files": [
-    "extension.js",
+    "dist",
     "icon.png",
     "images",
+    "package.nls*.json",
     "CHANGELOG.md",
     "LICENSE",
     "README.md",
     "themes/theme.json"
   ],
   "scripts": {
-    "package": "vsce package --baseContentUrl https://github.com/JayBeeDe/vscode_extensions/blob/main/cacdhc --baseImagesUrl https://raw.githubusercontent.com/JayBeeDe/vscode_extensions/refs/heads/main/cacdhc",
-    "desktop": "code --wait --extensionDevelopmentPath=${PWD} \"${INIT_CWD:-$PWD}\"",
+    "build": "node ../.claude/skills/translations/scripts/translations.mjs --nls && esbuild extension.js --bundle --outfile=dist/extension.js --format=cjs --platform=browser --target=es2020 --external:vscode --minify",
+    "prepackage": "npm install",
+    "vscode:prepublish": "npm run build",
+    "package": "npm run prepackage && vsce package --no-dependencies --baseContentUrl https://github.com/JayBeeDe/vscode_extensions/blob/main/cacdhc --baseImagesUrl https://raw.githubusercontent.com/JayBeeDe/vscode_extensions/refs/heads/main/cacdhc",
+    "desktop": "npm run prepackage && npm run build && code --wait --extensionDevelopmentPath=${PWD} \"${INIT_CWD:-$PWD}\"",
     "screenshots": "node ../.claude/skills/screenshots/scripts/screenshots.mjs",
-    "web": "npx @vscode/test-web --extensionDevelopmentPath=. --open-devtools"
+    "web": "npm run prepackage && npm run build && npx @vscode/test-web --extensionDevelopmentPath=. --open-devtools",
+    "i18n:check": "node ../.claude/skills/translations/scripts/translations.mjs"
   },
   "activationEvents": [
     "onCommand:extension.changeAccentuationColor",
@@ -82,17 +87,17 @@
     "commands": [
       {
         "command": "extension.changeAccentuationColor",
-        "title": "Change Accentuation Color"
+        "title": "%commands.changeAccentuationColor%"
       }
     ],
     "configuration": {
       "type": "object",
-      "title": "Theme Settings",
+      "title": "%settings.title%",
       "properties": {
         "cacdhc.accentuationColor": {
           "type": "string",
           "default": "#ffff00",
-          "description": "Accent color of the theme: a hexadecimal code (#ffff00) or a color name (yellow, cyan, red…)",
+          "description": "%settings.accentuationColor.description%",
           "format": "color"
         }
       }
@@ -104,5 +109,8 @@
         "path": "./themes/theme.json"
       }
     ]
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.1"
   }
 }
