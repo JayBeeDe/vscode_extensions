@@ -13,9 +13,7 @@ foss-office is a free, open-source (GPL-3.0) office extension for Visual Studio 
 
 <p align="center">
   <a href="https://marketplace.visualstudio.com/items?itemName=JayBeeDe.foss-office" title="Get it on the VS Code Marketplace"><img src="../.github/images/get-it-on-marketplace.png" alt="Get it on the VS Code Marketplace" width="280" height="64" /></a>
-
-  [<img src="../.github/images/get-it-on-openvsx.png" alt="Get it on the Open VSX Registry" width="280" height="64" />](https://open-vsx.org/extension/JayBeeDe/foss-office)
-
+  <a href="https://open-vsx.org/extension/JayBeeDe/foss-office" title="Get it on the Open VSX Registry"><img src="../.github/images/get-it-on-openvsx.png" alt="Get it on the Open VSX Registry" width="280" height="64" /></a>
 </p>
 
 ## Presentation

@@ -13,9 +13,7 @@ Custom Accentuation Color Dark High Contrast (CACDHC) is a free, open-source (GP
 
 <p align="center">
   <a href="https://marketplace.visualstudio.com/items?itemName=JayBeeDe.custom-accentuation-color-dark-high-contrast" title="Get it on the VS Code Marketplace"><img src="../.github/images/get-it-on-marketplace.png" alt="Get it on the VS Code Marketplace" width="280" height="64" /></a>
-
-  [<img src="../.github/images/get-it-on-openvsx.png" alt="Get it on the Open VSX Registry" width="280" height="64" />](https://open-vsx.org/extension/JayBeeDe/custom-accentuation-color-dark-high-contrast)
-
+  <a href="https://open-vsx.org/extension/JayBeeDe/custom-accentuation-color-dark-high-contrast" title="Get it on the Open VSX Registry"><img src="../.github/images/get-it-on-openvsx.png" alt="Get it on the Open VSX Registry" width="280" height="64" /></a>
 </p>
 
 <p align="center">
