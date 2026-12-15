@@ -848,6 +848,7 @@
       "paste": "Pegar",
       "pastePlainText": "Pegar como texto sin formato",
       "delete": "Eliminar",
+      "deleteShortcut": "Supr",
       "selectAll": "Seleccionar todo",
       "selected": "Seleccionado:",
       "aiActions": {
