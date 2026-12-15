@@ -590,21 +590,24 @@ async function capture(job) {
 
         trace(`viewer ${Math.round(rect.width)}x${Math.round(rect.height)}, steps`);
         // the steps: clicks at [x, y] from the viewer's top left corner (the window's, with `window`),
-        // or on a workbench element by selector; keys, alone or combined ("Control+F"); text typed;
-        // commands run from the Command Palette
+        // or on a workbench element by selector, with the left button or the one in `button`
+        // ("right": a context menu); keys, alone or combined ("Control+F"); text typed; commands run
+        // from the Command Palette
         for (const step of job.steps ?? []) {
             if (step.command) await runCommand(step.command);
+            const button = { button: step.button ?? 'left' };
             if (typeof step.click === 'string') {
                 const target = await partBox(step.click);
                 if (!target) throw new Error(`step: not found in the workbench: ${step.click}`);
-                await page.mouse.click(target.x + target.width / 2, target.y + target.height / 2);
+                await page.mouse.click(target.x + target.width / 2, target.y + target.height / 2, button);
             } else if (step.click) {
-                await page.mouse.click(rect.x + step.click[0], rect.y + step.click[1]);
+                await page.mouse.click(rect.x + step.click[0], rect.y + step.click[1], button);
             }
             if (step.key) {
+                // pressed `repeat` times (once by default)
                 const keys = step.key.split('+');
                 for (const key of keys.slice(0, -1)) await page.keyboard.down(key);
-                await page.keyboard.press(keys.at(-1));
+                for (let i = 0; i < (step.repeat ?? 1); i++) await page.keyboard.press(keys.at(-1));
                 for (const key of keys.slice(0, -1).reverse()) await page.keyboard.up(key);
             }
             if (step.type) await page.keyboard.type(step.type);
@@ -664,6 +667,46 @@ async function capture(job) {
             await client.detach();
             return Buffer.from(data, 'base64');
         };
+        /**
+         * a yellow box around each of the job's `boxes`, elements of the workbench (looked for in its
+         * shadow roots too: VS Code draws its context menus in one), 4 px around them, the capture's
+         * top left corner at `origin`
+         */
+        const drawBoxes = async (png, origin) => {
+            if (!job.boxes) return png;
+            const found = await page.evaluate((selectors) => {
+                // a selector, or { selector, text }: the element matching it that holds that exact text
+                // (itself or one of its elements: a menu item's label)
+                const holds = (e, text) => [e, ...e.querySelectorAll('*')].some((el) => el.textContent.trim() === text);
+                const find = (root, want) => {
+                    const { selector, text } = typeof want === 'string' ? { selector: want } : want;
+                    const hit = [...root.querySelectorAll(selector)].find((e) => e.offsetWidth && e.offsetHeight && (text === undefined || holds(e, text)));
+                    if (hit) return hit;
+                    for (const host of root.querySelectorAll('*')) {
+                        const inner = host.shadowRoot && find(host.shadowRoot, want);
+                        if (inner) return inner;
+                    }
+                    return null;
+                };
+                // the items of a menu shown, to say what a selector missed
+                const items = [];
+                const collect = (root) => {
+                    for (const e of root.querySelectorAll('.action-menu-item')) items.push(e.textContent.trim());
+                    for (const host of root.querySelectorAll('*')) if (host.shadowRoot) collect(host.shadowRoot);
+                };
+                collect(document);
+                return { boxes: selectors.map((sel) => { const b = find(document, sel)?.getBoundingClientRect(); return b ? [b.left, b.top, b.right, b.bottom] : JSON.stringify(sel); }), items };
+            }, job.boxes);
+            const missing = found.boxes.filter((b) => typeof b === 'string');
+            if (missing.length) {
+                trace(`menu items shown: ${found.items.length ? `\n    ${found.items.join('\n    ')}` : 'none'}`);
+                throw new Error(`not shown in the workbench: ${missing.join(', ')}`);
+            }
+            for (const [left, top, right, bottom] of found.boxes) {
+                png = await drawBox(page, png, [left - origin.x - 4, top - origin.y - 4, right - origin.x + 4, bottom - origin.y + 4].map(Math.round));
+            }
+            return png;
+        };
         if (job.clip) {
             // a part of the workbench, from its top left corner (by default its whole box)
             const origin = await page.evaluate((sel) => {
@@ -688,10 +731,10 @@ async function capture(job) {
                 const box = [found.left + rect.x - origin.x - 8, found.top + rect.y - origin.y - 8, found.right + rect.x - origin.x + 8, found.bottom + rect.y - origin.y + 8].map(Math.round);
                 png = await drawBox(page, png, box);
             }
-            fs.writeFileSync(output, png);
+            fs.writeFileSync(output, await drawBoxes(png, origin));
         } else if (job.window) {
             // the whole window
-            fs.writeFileSync(output, await shoot({ x: 0, y: 0, width: rect.width, height: rect.height }));
+            fs.writeFileSync(output, await drawBoxes(await shoot({ x: 0, y: 0, width: rect.width, height: rect.height }), { x: 0, y: 0 }));
         } else {
             // the side bar and the viewer, side by side
             const sidebar = withSidebar ? await partBox('.part.sidebar') : null;
