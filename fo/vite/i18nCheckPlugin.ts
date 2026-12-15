@@ -8,7 +8,7 @@ export function i18nCheckPlugin(): Plugin {
     const result = checkI18n()
     result.errors.forEach(error => console.error(`[i18n] ✖ ${error}`))
     if (result.warnings.length) {
-      console.warn(`[i18n] ${result.warnings.length} warning(s), run npm run i18n:check -- --verbose to list them`)
+      console.warn(`[i18n] ${result.warnings.length} warning(s)${result.missing && Object.keys(result.missing).length ? ` (missing translations in ${Object.keys(result.missing).join(', ')})` : ''}: npm run i18n:check lists the missing translations, -- --verbose the other warnings`)
     }
     return result
   }

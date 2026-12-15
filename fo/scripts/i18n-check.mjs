@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // Checks the translations in i18n/<language>.json and the code that uses them.
-// Errors make the check fail; warnings are only reported.
+// Errors make the check fail; warnings are only reported. The English keys missing from each
+// language are always listed, by language (they fall back to English), except those that need no
+// translation: a plural form the language doesn't have, a value the same in every language.
 //
 //   node scripts/i18n-check.mjs [--verbose] [--summary <file>]
 //
@@ -18,6 +20,10 @@ const SECTIONS = ['host', 'viewer', 'document', 'spreadsheet', 'markdown', 'pdf'
 const PLACEHOLDER = /\{(\w+)\}/g;
 // values that stay the same in every language: brands, formats, symbols
 const SAME_IN_EVERY_LANGUAGE = new Set(['Schema', 'foss-office', 'XMind', 'EPUB', 'PDF', 'HTML', 'CSV', 'OK', 'Markdown', 'Mermaid', 'KaTeX', 'Emoji', 'Excel', 'Word', 'VS Code', 'Github Copilot', 'Anthropic Claude', 'Google Gemini']);
+// words that stay the same in every language, inside a longer value (a file type's label)
+const SAME_WORDS = new Set([...[...SAME_IN_EVERY_LANGUAGE].flatMap(v => v.split(/\s+/)), 'Apache', 'Parquet', 'OpenDocument', 'WYSIWYG']);
+// a plural form, as the document editor (host.loading.mermaid.few) and PDF.js (pdf.find.match.count.[few]) name it
+const PLURAL_FORM = /\.\[?(zero|one|two|few|many|other)\]?$/;
 
 // Which files use which section, and how they name keys.
 const USAGE = {
@@ -113,6 +119,21 @@ const placeholders = value => [...new Set(strings(value).flatMap(s => [
 ]))].sort().join(', ');
 const kind = value => (Array.isArray(value) ? `list of ${value.length}` : typeof value);
 
+/**
+ * An English value a language can leave out, falling back to English: a shortcut (Ctrl+O), a URL,
+ * a code (USD), or text whose words, once the placeholders, plural macros, parentheses and roman
+ * numerals are removed, are all names kept in every language (Apache Parquet, CSV (.csv))
+ */
+const sameEverywhere = value => strings(value).every(s => SAME_IN_EVERY_LANGUAGE.has(s)
+    || /^(?:(?:Ctrl|Shift|Alt|Cmd|Meta|Option)\+)+\S+$/.test(s) || /^https?:\/\//.test(s) || /^[A-Z]{2,5}$/.test(s)
+    || (s.replace(MACRO, '').replace(PLACEHOLDER, '').replace(/\([^)]*\)/g, '').replace(/\b[ivxlcdm]+\b/gi, '')
+        .match(/\p{L}{3,}/gu) ?? []).every(word => SAME_WORDS.has(word)));
+/** A key a language needs no translation for: a plural form it doesn't use, or a value the same in every language */
+const needsNoTranslation = (language, key, value) => {
+    const form = key.match(PLURAL_FORM)?.[1];
+    return (form && !new Intl.PluralRules(language).resolvedOptions().pluralCategories.includes(form)) || sameEverywhere(value);
+};
+
 export function checkI18n() {
     const errors = [];
     const warnings = [];
@@ -141,7 +162,7 @@ export function checkI18n() {
     }
     if (!languages.en) {
         errors.push('i18n/en.json is missing: English is the reference and the fallback');
-        return { errors, warnings, coverage: [] };
+        return { errors, warnings, coverage: [], missing: {} };
     }
 
     // 2. every language against English: same keys, types and placeholders
@@ -154,6 +175,7 @@ export function checkI18n() {
         }
     }
     const coverage = [];
+    const missing = {};
     for (const [language, data] of Object.entries(languages)) {
         if (language === 'en') continue;
         const file = `i18n/${language}.json`;
@@ -178,12 +200,22 @@ export function checkI18n() {
                 (untranslated[language] ??= []).push(key);
             }
         }
+        // the English keys it lacks: those needing a translation listed, the others counted as done
+        const skipped = new Set();
+        for (const [key, value] of english) {
+            if (translated.has(key)) continue;
+            if (needsNoTranslation(language, key, value)) skipped.add(key);
+            else (missing[language] ??= []).push(key);
+        }
         for (const section of SECTIONS) {
             const keys = [...english.keys()].filter(k => k.startsWith(`${section}.`));
-            const done = keys.filter(k => translated.has(k) && !untranslated[language]?.includes(k)).length;
+            const done = keys.filter(k => (translated.has(k) && !untranslated[language]?.includes(k)) || skipped.has(k)).length;
             row.sections[section] = { done, total: keys.length };
         }
         coverage.push(row);
+    }
+    for (const [language, keys] of Object.entries(missing)) {
+        warnings.push(...keys.map(key => `i18n/${language}.json: ${key} is missing (English: ${JSON.stringify(english.get(key))})`));
     }
     for (const [language, keys] of Object.entries(untranslated)) {
         warnings.push(...keys.map(key => `i18n/${language}.json: ${key} is a copy of the English text: translate it or remove it`));
@@ -252,7 +284,20 @@ export function checkI18n() {
         }
     }
 
-    return { errors, warnings, coverage };
+    return { errors, warnings, coverage, missing, english };
+}
+
+/** The missing keys, by language, with their English text: lines of text, or of Markdown */
+export function missingList(missing, english, markdown = false) {
+    const lines = [];
+    for (const [language, keys] of Object.entries(missing)) {
+        lines.push(markdown ? `- **${language}** (${keys.length})` : `${language} (${keys.length}):`);
+        for (const key of keys) {
+            const text = JSON.stringify(english.get(key));
+            lines.push(markdown ? `  - \`${key}\`: ${text}` : `  ${key}: ${text}`);
+        }
+    }
+    return lines;
 }
 
 export function coverageTable(coverage) {
@@ -271,7 +316,8 @@ export function coverageTable(coverage) {
 function summarize(warnings) {
     const counts = {};
     for (const warning of warnings) {
-        const type = warning.includes('copy of the English') ? 'untranslated copies' : warning.includes('is not used') ? 'unused keys' : 'hard-coded strings';
+        const type = warning.includes('copy of the English') ? 'untranslated copies' : warning.includes('is not used') ? 'unused keys'
+            : warning.includes(' is missing (English: ') ? 'missing translations' : 'hard-coded strings';
         counts[type] = (counts[type] ?? 0) + 1;
     }
     return Object.entries(counts).map(([type, count]) => `${count} ${type}`).join(', ');
@@ -280,11 +326,15 @@ function summarize(warnings) {
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
     const verbose = process.argv.includes('--verbose');
     const summaryIndex = process.argv.indexOf('--summary');
-    const { errors, warnings, coverage } = checkI18n();
+    const { errors, warnings, coverage, missing = {}, english } = checkI18n();
+    const isMissing = w => w.includes(' is missing (English: ');
     errors.forEach(e => console.error(`✖ ${e}`));
-    if (verbose) warnings.forEach(w => console.warn(`⚠ ${w}`));
+    // the missing translations always listed, by language; the other warnings with --verbose
+    if (verbose) warnings.filter(w => !isMissing(w)).forEach(w => console.warn(`⚠ ${w}`));
+    if (Object.keys(missing).length) console.log(`\nMissing translations (English shown):\n${missingList(missing, english).join('\n')}`);
     console.log(`\n${coverageTable(coverage)}\n`);
-    console.log(`${errors.length} error(s), ${warnings.length} warning(s)${warnings.length ? ` (${summarize(warnings)}${verbose ? '' : ', --verbose lists them'})` : ''}`);
+    const others = warnings.filter(w => !isMissing(w)).length;
+    console.log(`${errors.length} error(s), ${warnings.length} warning(s)${warnings.length ? ` (${summarize(warnings)}${others && !verbose ? ', --verbose lists the others' : ''})` : ''}`);
     if (summaryIndex > 0 && process.argv[summaryIndex + 1]) {
         const report = [
             '## Translations',
@@ -293,7 +343,8 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
             '',
             `${errors.length} error(s), ${warnings.length} warning(s)${warnings.length ? ` (${summarize(warnings)})` : ''}`,
             ...(errors.length ? ['', '### Errors', '', ...errors.map(e => `- ${e}`)] : []),
-            ...(warnings.length ? ['', '<details><summary>Warnings</summary>', '', ...warnings.map(w => `- ${w}`), '', '</details>'] : []),
+            ...(Object.keys(missing).length ? ['', '### Missing translations', '', ...missingList(missing, english, true)] : []),
+            ...(warnings.some(w => !isMissing(w)) ? ['', '<details><summary>Warnings</summary>', '', ...warnings.filter(w => !isMissing(w)).map(w => `- ${w}`), '', '</details>'] : []),
             '',
         ];
         appendFileSync(process.argv[summaryIndex + 1], report.join('\n'));
