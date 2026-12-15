@@ -73,7 +73,12 @@
   "capabilities": {
     "virtualWorkspaces": true,
     "untrustedWorkspaces": {
-      "supported": true
+      "supported": "limited",
+      "description": "In Restricted Mode, the gitViewOnline.providers and gitViewOnline.copyLinkTitleFormat settings of the workspace are ignored: only the user settings apply.",
+      "restrictedConfigurations": [
+        "gitViewOnline.providers",
+        "gitViewOnline.copyLinkTitleFormat"
+      ]
     }
   },
   "contributes": {

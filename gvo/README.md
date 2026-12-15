@@ -92,6 +92,8 @@ __
 
 ¹ not applicable when `gitViewOnline.copyLinkType` set to `raw`
 
+In a workspace that isn't trusted ([Restricted Mode](https://code.visualstudio.com/docs/editing/workspaces/workspace-trust)), the extension still works, but `gitViewOnline.providers` and `gitViewOnline.copyLinkTitleFormat` are read from your user settings only: the values a workspace sets for them (in its `.vscode/settings.json`) are ignored, since a template or a regular expression from a cloned repository could run code or freeze the extension. Trust the workspace to use them.
+
 The `gitViewOnline.gitPath` setting is no longer used: the extension reads git information from VS Code (see [Where it works](#where-it-works)).
 
 #### Providers
