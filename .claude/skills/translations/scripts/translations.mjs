@@ -10,13 +10,16 @@
 //   node <this script> [--root <folder>] --json
 //   node <this script> [--root <folder>] --exclude <language>:<key>…
 //   node <this script> [--root <folder>] --write <file.json>
+//   node <this script> [--root <folder>] --nls
 //
 // --verbose lists every warning but the missing translations (always listed), --summary appends
 // the result as Markdown to a file (CI passes $GITHUB_STEP_SUMMARY). --json prints the coverage,
 // the missing keys and their prompt tree, for the skill. --exclude adds keys to the exclusions of
 // skills/translations.json; --write adds translations, { "<language>": { "<key>": "<text>" } },
 // each in the language's file at English's place (one identical to English is excluded instead).
-import { existsSync, readdirSync, readFileSync, appendFileSync, writeFileSync, statSync } from 'node:fs';
+// --nls writes the package.nls*.json files VS Code translates the manifest with, from the section
+// of the language files named by `manifest` in skills/translations.json (run by the build).
+import { existsSync, readdirSync, readFileSync, appendFileSync, writeFileSync, statSync, rmSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
@@ -28,6 +31,23 @@ const ICU = /\{(\w+),\s*(plural|select|selectordinal)\s*,/g;
 // a plural form, named as a key (loading.mermaid.few) or as PDF.js does (find.match.count.[few])
 const PLURAL_FORM = /\.\[?(zero|one|two|few|many|other)\]?$/;
 const MISSING = ' is missing (English: ';
+const PLURAL_ORDER = ['zero', 'one', 'two', 'few', 'many', 'other'];
+// VS Code's display languages written with a region, by language: they get a copy of their
+// language's package.nls file
+const NLS_REGIONS = { pt: ['pt-br'], zh: ['zh-cn', 'zh-tw'] };
+/** the %key% strings of the extension's package.json */
+const manifestKeys = root => [...new Set([...readFileSync(join(root, 'package.json'), 'utf8').matchAll(/"%([\w.-]+)%"/g)].map(m => m[1]))];
+/**
+ * the base language's key a plural form stands for, when the base language has no such form but
+ * pluralizes that key (Russian `ahead.few`, English having only `ahead.one` and `ahead.other`):
+ * its `other` form (or the form itself, written as the base language writes them)
+ */
+const pluralReference = (english, key) => {
+    const match = key.match(/^(.*)\.(\[?)(zero|one|two|few|many|other)(\]?)$/);
+    if (!match) return undefined;
+    const other = `${match[1]}.${match[2]}other${match[4]}`;
+    return english.has(other) ? other : undefined;
+};
 // a string literal of two letters or more, `{literal}` in a hard-coded string pattern
 const LITERAL = String.raw`(?<quote>['"\`])(?<text>(?:(?!\k<quote>).)*[A-Za-z]{2}(?:(?!\k<quote>).)*)\k<quote>`;
 
@@ -67,7 +87,7 @@ export function checkUsage(root, config, english) {
         const used = new Set();
         const prefixes = new Set();
         let sources = '';
-        for (const path of listFiles(root, usage.files ?? [], usage.exclude)) {
+        for (const path of listFiles(root, usage.files ?? [], usage.exclude, usage.ext ? new RegExp(usage.ext) : undefined)) {
             const text = withoutBlockComments(readFileSync(path, 'utf8'));
             sources += text;
             for (const pattern of calls) {
@@ -225,11 +245,13 @@ export async function checkI18n({ root = process.cwd() } = {}) {
         const translated = flatten(data);
         present[language] = new Set(translated.keys());
         for (const [key, value] of translated) {
-            if (!english.has(key)) {
+            // a plural form the base language doesn't have, compared with its `other` form
+            const referenceKey = english.has(key) ? key : pluralReference(english, key);
+            if (!referenceKey) {
                 errors.push(`${file}: ${key} does not exist in ${config.base}.json`);
                 continue;
             }
-            const reference = english.get(key);
+            const reference = english.get(referenceKey);
             if (kind(value) !== kind(reference)) {
                 errors.push(`${file}: ${key} is a ${kind(value)}, ${config.base}.json has a ${kind(reference)}`);
                 continue;
@@ -271,7 +293,18 @@ export async function checkI18n({ root = process.cwd() } = {}) {
     warnings.push(...usage.warnings);
     warnings.push(...checkHardCoded(root, config).warnings);
 
-    // 4. the extension's own checks, if any
+    // 4. the manifest: its %key% strings and the section of the language files they come from
+    const keys = manifestKeys(root);
+    if (config.manifest) {
+        const section = `${config.manifest}.`;
+        const texts = [...english.keys()].filter(k => k.startsWith(section));
+        for (const key of keys.filter(k => !english.has(`${section}${k}`))) errors.push(`package.json: %${key}% has no text in ${config.manifest} of ${config.directory}/${config.base}.json`);
+        for (const key of texts.filter(k => !keys.includes(k.slice(section.length)))) warnings.push(`${config.directory}/${config.base}.json: ${key} is not used`);
+    } else if (keys.length) {
+        errors.push(`package.json: uses %${keys[0]}%${keys.length > 1 ? ` and ${keys.length - 1} other key(s)` : ''}, but skills/translations.json names no manifest section to translate them from`);
+    }
+
+    // 5. the extension's own checks, if any
     if (config.checks) {
         const module = await import(pathToFileURL(join(root, config.checks)).href);
         const own = await module.check({ root, config, languages, english, flatten });
@@ -402,7 +435,10 @@ export function writeTranslations(root, translations) {
     /** name: value inserted in target, after the nearest of its previous siblings in reference that target holds */
     const insert = (target, reference, name, value) => {
         if (name in target) return { ...target, [name]: value };
-        const order = Object.keys(reference);
+        // a plural form the base language doesn't have: placed in the plural order
+        const bare = n => n.replace(/^\[|\]$/g, '');
+        const order = name in reference ? Object.keys(reference)
+            : [...new Set([...Object.keys(reference), ...Object.keys(target), name])].filter(n => PLURAL_ORDER.includes(bare(n))).sort((a, b) => PLURAL_ORDER.indexOf(bare(a)) - PLURAL_ORDER.indexOf(bare(b)));
         let after = null;
         for (let i = order.indexOf(name) - 1; i >= 0 && after === null; i--) if (order[i] in target) after = order[i];
         const entries = Object.entries(target);
@@ -419,11 +455,11 @@ export function writeTranslations(root, translations) {
     for (const [language, all] of Object.entries(translations)) {
         const file = join(dir, `${language}.json`);
         if (!existsSync(file)) throw new Error(`no ${config.directory}/${language}.json`);
-        for (const key of Object.keys(all)) if (!english.has(key)) throw new Error(`${key} is not in ${config.base}.json`);
+        for (const key of Object.keys(all)) if (!english.has(key) && !pluralReference(english, key)) throw new Error(`${key} is not in ${config.base}.json`);
         // the same text as the base language: excluded, not written
         const added = {};
         for (const [key, value] of Object.entries(all)) {
-            if (JSON.stringify(value) === JSON.stringify(english.get(key))) {
+            if (english.has(key) && JSON.stringify(value) === JSON.stringify(english.get(key))) {
                 exclusions.push(`${language}:${key}`);
                 (result.excluded[language] ??= []).push(key);
             } else {
@@ -436,11 +472,42 @@ export function writeTranslations(root, translations) {
         const indent = text.match(/\n([ \t]+)"/)?.[1] ?? '  ';
         let data = JSON.parse(text);
         // in the base language's order, so that a key finds the ones added before it
-        for (const key of [...english.keys()].filter(k => k in added)) data = put(data, base, key.split('.'), added[key]);
+        // the base language's order; the plural forms it doesn't have after them, in the plural order
+        const extra = Object.keys(added).filter(k => !english.has(k)).sort((a, b) => PLURAL_ORDER.indexOf(a.split('.').pop().replace(/[[\]]/g, '')) - PLURAL_ORDER.indexOf(b.split('.').pop().replace(/[[\]]/g, '')));
+        for (const key of [...[...english.keys()].filter(k => k in added), ...extra]) data = put(data, base, key.split('.'), added[key]);
         writeFileSync(file, `${JSON.stringify(data, null, indent)}\n`);
     }
     if (exclusions.length) addExclusions(root, exclusions);
     return result;
+}
+
+/**
+ * The package.nls.json files of the manifest, from the `manifest` section of the language files:
+ * package.nls.json from the base language, package.nls.<language>.json from each other one, with
+ * what it translates (VS Code falls back to the base language), copied for the regions VS Code
+ * names it with (pt-br). The earlier ones are removed first, those of a removed language included.
+ * Fails when a %key% of package.json has no text in the base language.
+ */
+export function writeNls(root) {
+    const config = readConfig(root);
+    if (!config.manifest) throw new Error('skills/translations.json names no manifest section');
+    const dir = join(root, config.directory);
+    const section = data => flatten(data[config.manifest] ?? {});
+    const base = section(JSON.parse(readFileSync(join(dir, `${config.base}.json`), 'utf8')));
+    const lacking = manifestKeys(root).filter(k => !base.has(k));
+    if (lacking.length) throw new Error(`package.json uses keys without a text in ${config.manifest} of ${config.directory}/${config.base}.json: ${lacking.join(', ')}`);
+    for (const file of readdirSync(root).filter(f => /^package\.nls(\.[\w-]+)?\.json$/.test(f))) rmSync(join(root, file));
+    const written = [];
+    for (const file of readdirSync(dir).filter(f => f.endsWith('.json')).sort()) {
+        const language = file.slice(0, -5);
+        const strings = Object.fromEntries(section(JSON.parse(readFileSync(join(dir, file), 'utf8'))));
+        for (const name of language === config.base ? [''] : [language, ...(NLS_REGIONS[language] ?? [])]) {
+            const out = name ? `package.nls.${name}.json` : 'package.nls.json';
+            writeFileSync(join(root, out), `${JSON.stringify(strings, null, 2)}\n`);
+            written.push(out);
+        }
+    }
+    return written;
 }
 
 function summarize(warnings) {
@@ -461,6 +528,10 @@ async function main() {
     try {
         if (argv.includes('--exclude')) {
             addExclusions(root, argv.slice(argv.indexOf('--exclude') + 1).filter(a => !a.startsWith('--')));
+            process.exit(0);
+        }
+        if (argv.includes('--nls')) {
+            console.log(`written ${writeNls(root).join(', ')}`);
             process.exit(0);
         }
         if (option('--write')) {

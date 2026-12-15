@@ -2,7 +2,7 @@
 // (.claude/skills/translations/scripts/translations.mjs, `npm run i18n:check`) after its common ones
 // and its scans of the code (`usage` and `hardCoded` in skills/translations.json), as `checks` in
 // skills/translations.json: the language files imported by the runtime, with known sections only,
-// the manifest's strings, and the Vditor languages.
+// and the Vditor languages. (The manifest's %key% strings are checked by the skill.)
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
@@ -34,15 +34,7 @@ export function check({ root, config, languages }) {
         if (!existsSync(join(ROOT, dir, `${language}.json`))) errors.push(`${RUNTIME}: imports ${dir}/${language}.json, which does not exist`);
     }
 
-    // 2. the manifest: VS Code only translates %key% values through package.nls.json
-    const manifest = readFileSync(join(ROOT, 'package.json'), 'utf8');
-    const manifestKeys = [...new Set([...manifest.matchAll(/"%([\w.-]+)%"/g)].map(m => m[1]))];
-    if (manifestKeys.length) {
-        const nls = existsSync(join(ROOT, 'package.nls.json')) ? JSON.parse(readFileSync(join(ROOT, 'package.nls.json'), 'utf8')) : {};
-        for (const key of manifestKeys.filter(k => !(k in nls))) errors.push(`package.json: %${key}% is not defined in package.nls.json`);
-    }
-
-    // 3. the generated Vditor language scripts come from existing files
+    // 2. the generated Vditor language scripts come from existing files
     const vditorConfig = readFileSync(join(ROOT, 'vditor/vite.config.ts'), 'utf8');
     const block = vditorConfig.match(/VDITOR_LANGUAGES[^{]*\{([^}]*)\}/);
     if (!block) errors.push('vditor/vite.config.ts: VDITOR_LANGUAGES not found');

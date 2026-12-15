@@ -14,11 +14,12 @@ Never run after a trial ("try option 2", "for testing"): a trial ends with the r
 
 ## Enabling it in an extension
 
-The skill is enabled in an extension that has `<ext>/skills/translations.json` (for now: `fo`). In such an extension:
+The skill is enabled in an extension that has `<ext>/skills/translations.json` (for now: `fo`, `gvo`). In such an extension:
 
 1. `skills/translations.json`, see below
 2. the `i18n:check` entry in the `scripts` of its `package.json`, exactly `"i18n:check": "node ../.claude/skills/translations/scripts/translations.mjs"`: added when missing, corrected when it runs something else. Checked every time this skill runs
 3. `skills/` kept out of the `files` list of its `package.json`, so that it is never packaged
+4. with `manifest` (below): the extension's `build` script starts with `node ../.claude/skills/translations/scripts/translations.mjs --nls`, `package.nls*.json` is in the `files` list of its `package.json` and git-ignored (`*/package.nls*.json` in the root `.gitignore`)
 
 ### The configuration file
 
@@ -27,9 +28,10 @@ The skill is enabled in an extension that has `<ext>/skills/translations.json` (
 - `directory`: the folder of the language files, `<language>.json` each (default `i18n`)
 - `base`: the reference language, complete, the fallback of the others (default `en`)
 - `exclude`: the keys a language leaves out on purpose, by language, `"*"` for every language: `{ "*": ["document.toolbar.openShortcut"], "de": ["markdown.link"] }`. A key, or a whole section ending in `.*` (`"pdf.find.*"`). An excluded key is never reported as missing, nor offered in the prompts, and counts as done in the coverage, until it is removed from the file by hand. The prompts add keys one by one; the developer may edit the list by hand
+- `manifest`: the section of the language files holding the texts of the manifest (`"manifest"`), for an extension that translates its `package.json` (command titles, settings): there each text is a `%key%`, its key relative to that section (`%commands.copyUrl%` is `manifest.commands.copyUrl`), and `--nls` writes the `package.nls*.json` files VS Code reads. The check reports a `%key%` without a text in the base language (an error), and a text no `%key%` uses (a warning). Without `manifest`, a `%key%` in `package.json` is an error
 - `sameInEveryLanguage`: values a language may keep identical to English without being reported as an untranslated copy (product names: `"Markdown"`)
 - `usage`: the keys the code uses, by section of the language files: each key the code uses must exist in the base language (an error), each key of the base language must be used (a warning). Each section has:
-  - `files` and `exclude`: the files reading it (folders walked, `.ts`, `.tsx`, `.js`, `.mjs`, `.html`), relative to `<ext>/`
+  - `files` and `exclude`: the files reading it (folders walked, `.ts`, `.tsx`, `.js`, `.mjs`, `.html`, or those matching `ext`, a regular expression: `"\\.json$"` for the `%key%` strings of a `package.json`), relative to `<ext>/`
   - `calls`: regular expressions (as JSON strings) whose first group is a key, without the section: `"\\bi18n\\(\\s*['\"]([^'\"]+)['\"]"` for `i18n('common.open')`
   - `prefixes`: regular expressions whose first group starts keys built at run time (`` $t(`tips.${name}.title`) ``): the keys starting with it count as used
   - `mentions`: `true` when the code also builds keys from their name: a key whose last part appears quoted or after a dot in the files counts as used
@@ -39,7 +41,7 @@ The skill is enabled in an extension that has `<ext>/skills/translations.json` (
 - `hardCoded`: user-visible text written in the code instead of a key (a warning): `files`, a list of `{ files, exclude, ext }` (`ext` a regular expression, `"\\.ts$"`), and `patterns`, regular expressions where `{literal}` stands for a string literal of two letters or more (`"\\btip:\\s*{literal}"`). A line holding `i18n-ignore` is skipped, as are comments
 - `checks`: the extension's own checks, what the configuration above cannot express: a module exporting `check({ root, config, languages })`, returning `{ errors, warnings }` (for `fo`: `skills/translations.mjs`, next to its `skills/translations.json`, the language files imported by the runtime, the manifest's strings, the Vditor languages)
 
-A plural form a language does not have (`few` in German, `[one]` in Japanese, from `Intl.PluralRules`) needs no translation: never reported, never listed in `exclude`.
+A plural form a language does not have (`few` in German, `[one]` in Japanese, from `Intl.PluralRules`) needs no translation: never reported, never listed in `exclude`. The other way round, a language may hold plural forms the base language lacks (Russian `few` and `many` under a key English writes with `one` and `other`): they are checked against the base language's `other` form, and `--write` inserts them in the plural order
 
 ### The script
 
@@ -48,6 +50,7 @@ A plural form a language does not have (`few` in German, `[one]` in Japanese, fr
 - no option: the errors, the missing translations by language with their English text, the coverage of each language by section, the count of warnings (`--verbose` lists the other warnings, `--summary <file>` appends it all as Markdown). Errors make it fail; missing translations are warnings
 - `--json`: `{ errors, coverage, missing, texts, prompts }`, `missing` the keys each language lacks, `texts` their English text, `prompts` the prompt tree (see Steps)
 - `--exclude <language>:<key>…`: adds keys to `exclude` in `skills/translations.json`
+- `--nls`: writes the `package.nls*.json` files from the `manifest` section, `package.nls.json` from the base language and `package.nls.<language>.json` from each other one (what it translates; VS Code falls back to the base language), copied for the regions VS Code names some languages with (`pt-br`, `zh-cn`, `zh-tw`); removes the earlier ones first, and fails when a `%key%` has no text. Run by the extension's build: the files are generated, never edited
 - `--write <file.json>`: writes translations, `{ "<language>": { "<key>": "<text>" } }`, each key inserted in the language's file after the nearest key before it in English (its section created when missing), the rest of the file unchanged. A text identical to English is not written: the key is added to the language's `exclude` instead (English is shown anyway). It prints the keys written and those excluded, by language
 
 ## When it applies
