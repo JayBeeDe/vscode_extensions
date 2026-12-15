@@ -145,6 +145,13 @@
 	},
 	"main": "./out/extension.js",
 	"browser": "./out/extension.web.js",
+	"files": [
+		"out",
+		"resource",
+		"lib",
+		"icon.png",
+		"LICENSE"
+	],
 	"scripts": {
 		"desktop": "npm run build && code --wait --extensionDevelopmentPath=${PWD} \"${INIT_CWD:-$PWD}\"",
 		"web": "npm run build && npx @vscode/test-web --extensionDevelopmentPath=. --open-devtools",
