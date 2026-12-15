@@ -3,7 +3,10 @@ const vscode = require("vscode");
 const { GVO, URL_TEMPLATES, LINK_TEMPLATES, MSG } = require("./extension.constants");
 const { basename, dirname, relativePath } = require("./paths");
 const { getRepoInfo } = require("./repoInfo");
-nunjucks.configure({ autoescape: true });
+// Links are plain text (raw, markdown, jira): nothing is HTML-escaped, except by the html link template
+const env = nunjucks.configure({ autoescape: false });
+// URL-encodes each segment of a path, keeping its slashes
+env.addFilter("urlencodepath", (path) => String(path).split("/").map(encodeURIComponent).join("/"));
 
 function activate(context) {
     // Command to open the url in the browser
