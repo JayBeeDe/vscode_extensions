@@ -1,5 +1,5 @@
 // Takes an extension's README screenshots (<extension>/images/), as listed in the extension's
-// scripts/screenshots.json: each sample file opened in a VS Code of its own (a throwaway profile per
+// skills/screenshots.json: each sample file opened in a VS Code of its own (a throwaway profile per
 // theme, the extension loaded from its folder), the viewer waited for, the steps played, then
 // captured with VS Code's side bar: the viewer (the extension's webview) at the configured size
 // (1280x760 by default), the side bar (300 px wide by default) on its left. The side bar shows the
@@ -41,8 +41,8 @@ const rootAt = argv.indexOf('--root');
 const ROOT = path.resolve(rootAt >= 0 ? argv[rootAt + 1] : process.cwd());
 const wanted = argv.filter((a, i) => !a.startsWith('--') && !(thresholdAt >= 0 && i === thresholdAt + 1) && !(rootAt >= 0 && i === rootAt + 1));
 
-// ---- configuration: the extension's scripts/screenshots.json
-const configFile = path.join(ROOT, 'scripts', 'screenshots.json');
+// ---- configuration: the extension's skills/screenshots.json
+const configFile = path.join(ROOT, 'skills', 'screenshots.json');
 if (!fs.existsSync(configFile)) {
     console.error(`no ${configFile}: run from an extension's folder that has one, or pass --root`);
     process.exit(1);

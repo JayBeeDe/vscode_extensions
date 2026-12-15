@@ -16,7 +16,7 @@ Never run after a trial ("try option 2", "for testing"): a trial ends with the r
 
 Its screenshots are the images under `<ext>/images/` that its `README.md` shows.
 
-An extension takes them automatically when it has a `scripts/screenshots.json` file in its folder (`<ext>/scripts/screenshots.json`): that file is all it needs, the script taking them is this skill's. Any other screenshot (of an extension without that file, or an image the file does not list, such as a composite edited by hand) cannot be updated faithfully: it is listed in the results message as out of date, for the user to update.
+An extension takes them automatically when it has a `skills/screenshots.json` file in its folder (`<ext>/skills/screenshots.json`): that file is all it needs, the script taking them is this skill's. Any other screenshot (of an extension without that file, or an image the file does not list, such as a composite edited by hand) cannot be updated faithfully: it is listed in the results message as out of date, for the user to update.
 
 ### The script
 
@@ -34,7 +34,7 @@ Requirements: Linux with an X server or XWayland, `code`, `xdotool`, `python3`, 
 
 ### The configuration file
 
-`<ext>/scripts/screenshots.json`, every path in it relative to `<ext>/`:
+`<ext>/skills/screenshots.json`, every path in it relative to `<ext>/`:
 
 - `profiles` (required): the themes, by name (`light`, `dark`…), each with `settings` (VS Code settings, such as `workbench.colorTheme`), optionally `extends` (another profile, whose settings and extensions it starts from) and `extensions` (other extension folders loaded with it, such as a theme of the repository: `["../<theme folder>"]`)
 - `screenshots` (required): one entry per file type, each with:
@@ -61,9 +61,9 @@ Requirements: Linux with an X server or XWayland, `code`, `xdotool`, `python3`, 
 
 Neither this skill nor its script changes. In the extension's folder:
 
-1. `scripts/screenshots.json`, with the samples it names
+1. `skills/screenshots.json`, with the samples it names
 2. the `screenshots` entry in the `scripts` of its `package.json`, exactly `"screenshots": "node ../.claude/skills/screenshots/scripts/screenshots.mjs"`: added when missing, corrected when it runs something else
-3. neither `sandbox/` nor `scripts/` in the `files` list of its `package.json` (the extensions use that list, never a `.vscodeignore`), so that its package holds neither; checked with `npx @vscode/vsce ls`
+3. neither `sandbox/` nor `skills/` in the `files` list of its `package.json` (the extensions use that list, never a `.vscodeignore`), so that its package holds neither; checked with `npx @vscode/vsce ls`
 
 Whenever this skill runs for an automated extension, check 2 and 3 too, and fix what is missing.
 
@@ -75,7 +75,7 @@ When a change alters anything visible in a screenshot of an extension's `README.
 
 The prompts come at the end of the request, right after the report of what was done, before the sandbox question and the commit prompt (see `AGENTS.md`).
 
-1. Affected screenshots: for each extension changed, those whose image shows what changed, the extension's `scripts/screenshots.json` looked for to know whether it takes them automatically. Those of an automated extension are grouped by file type (an entry of its `screenshots.json`); the others are listed as out of date in the report and get no prompt
+1. Affected screenshots: for each extension changed, those whose image shows what changed, the extension's `skills/screenshots.json` looked for to know whether it takes them automatically. Those of an automated extension are grouped by file type (an entry of its `screenshots.json`); the others are listed as out of date in the report and get no prompt
 2. One prompt per affected file type, one after the other: whether to update its screenshots, with the answers "Yes" / "No, exit here" / "Show me" (plus the free-text Other), the question itself naming every screenshot that would be updated (e.g. `screenshot-<name>-light.png`, `screenshot-<name>-dark.png`) and the command that updates them (`node .claude/skills/screenshots/scripts/screenshots.mjs --root <ext> --update <name>`). Nothing is captured while the prompts go on: each approved file type is set aside, and all of them are updated together after the last prompt (step 4)
    - "Yes": the file type is set aside for the batch update, then on to the next file type
    - "No, exit here": stop there: no prompt for the other file types (those already set aside are still updated, step 4), no sandbox question, no commit command, no commit prompt

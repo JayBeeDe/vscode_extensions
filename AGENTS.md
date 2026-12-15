@@ -47,6 +47,7 @@ They are published to the VS Code Marketplace by the GitHub Actions workflow in 
 - TypeScript modules in camelCase (`linkHoverTooltip.ts`), React components in PascalCase (`Word.tsx`)
 - LESS partials start with an underscore (`_panel.less`) and are imported by `index.less`
 - Test samples go in `fo/test/<viewer>/`, one folder per viewer (see `fo/test/README.md`)
+- What a shared skill (`.claude/skills/<skill>/`) needs to know about one extension goes in `<ext>/skills/<skill>.json`, named after the skill (`fo/skills/screenshots.json`); `<ext>/scripts/` keeps the extension's own scripts (`fo/scripts/i18n-check.mjs`). `skills/` stays out of the `files` list of the extension's `package.json`, so it is never packaged
 
 ## Folder structure
 
@@ -67,7 +68,7 @@ They are published to the VS Code Marketplace by the GitHub Actions workflow in 
 - Check a change in a real browser before reporting it done: for `fo`'s Markdown editor, a page loading `fo/resource/markdown/dist/` driven by `puppeteer-core` with the installed Chromium (`/usr/bin/chromium-browser`). That Chromium is a snap: it cannot read `/tmp` nor hidden folders, so the test page and scripts go in `fo/sandbox/<subfolder>` (git-ignored), the subfolder named after the GitHub issue worked on (`issue-16`), or a short topic when there is none (`presentation-timer`). When the task is done, ask the user whether to keep or remove that subfolder, just before the commit prompt (not after a trial, see the commit process)
 - Say what was tested and how, and what was not (e.g. "not tried in VS Code itself")
 - Every new feature of `fo` comes with a sample file under `fo/test/` that shows it, so it can be tried by hand: in the viewer's folder (`fo/test/<viewer>/`). The Markdown samples are written by hand in `fo/test/markdown/` and listed in its `README.md`. The other viewers' samples are generated: change `fo/test/sources/` (for the `.docx`, `.pptx` and `.epub`) or `fo/test/generate-samples.mjs`, run `node test/generate-samples.mjs`, and describe what to check in `fo/test/README.md`
-- Screenshots: when a change alters anything visible in a screenshot shown in an extension's `README.md`, follow the `screenshots` skill (`.claude/skills/screenshots/SKILL.md`), for every extension: it offers the affected screenshots to the user, then updates them, or lists them as out of date. What is particular to one extension's screenshots (samples, themes, steps) stays in that extension's folder, in its `scripts/screenshots.json`.
+- Screenshots: when a change alters anything visible in a screenshot shown in an extension's `README.md`, follow the `screenshots` skill (`.claude/skills/screenshots/SKILL.md`), for every extension: it offers the affected screenshots to the user, then updates them, or lists them as out of date. What is particular to one extension's screenshots (samples, themes, steps) stays in that extension's folder, in its `skills/screenshots.json`.
 
 ## Success Criteria
 
