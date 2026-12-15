@@ -1,0 +1,209 @@
+{
+    "checks": "skills/translations.mjs",
+    "sameInEveryLanguage": [
+        "Schema",
+        "foss-office",
+        "XMind",
+        "EPUB",
+        "PDF",
+        "HTML",
+        "CSV",
+        "OK",
+        "Markdown",
+        "Mermaid",
+        "KaTeX",
+        "Emoji",
+        "Excel",
+        "Word",
+        "VS Code",
+        "Github Copilot",
+        "Anthropic Claude",
+        "Google Gemini"
+    ],
+    "usage": {
+        "host": {
+            "files": [
+                "src"
+            ],
+            "exclude": [
+                "src/react",
+                "src/i18n"
+            ],
+            "calls": [
+                "\\bi18n\\(\\s*['\"]([^'\"]+)['\"]"
+            ]
+        },
+        "viewer": {
+            "note": "$t(…); a key written alone, given to $t later (the xMind toolbar unavailable reasons); prefixes: $t(`xmind.tips.${tipKey}.title`)",
+            "files": [
+                "src/react"
+            ],
+            "exclude": [
+                "src/react/view/excel/x-spreadsheet"
+            ],
+            "calls": [
+                "\\$t\\(\\s*['\"]([^'\"]+)['\"]",
+                "['\"](xmind\\.unavailable\\.\\w+)['\"]"
+            ],
+            "prefixes": [
+                "\\$t\\(\\s*`([^`$]+)\\$\\{"
+            ]
+        },
+        "spreadsheet": {
+            "files": [
+                "src/react/view/excel"
+            ],
+            "calls": [
+                "(?<![\\w$.])tf?\\(\\s*['\"]([^'\"]+)['\"]"
+            ],
+            "prefixes": [
+                "(?<![\\w$.])tf?\\(\\s*`([^`$]+)\\$\\{"
+            ],
+            "mentions": true
+        },
+        "markdown": {
+            "note": "Vditor reads its strings with fallbacks, and i18n.* also matches other objects there: no undefined key reported",
+            "files": [
+                "vditor/src/ts",
+                "resource/markdown"
+            ],
+            "exclude": [
+                "resource/markdown/dist"
+            ],
+            "calls": [
+                "window\\.VditorI18n\\.(\\w+)",
+                "window\\.VditorI18n\\[\\s*['\"]([^'\"]+)['\"]\\s*\\]",
+                "\\bi18n\\.(\\w+)"
+            ],
+            "mentions": true,
+            "undefinedKeys": false
+        },
+        "pdf": {
+            "note": "PDF.js names a string by its id, the path joined with _ without the attributes (@title) and plural forms ([one]): pdf.find.match.count.[one] is find_match_count; prefixes: l10n.get(\"document_properties_linearized_\" + …)",
+            "files": [
+                "resource/pdf/main.js",
+                "resource/pdf/viewer.html",
+                "resource/pdf/viewer.js",
+                "resource/pdf/pdf.js"
+            ],
+            "calls": [
+                "\\bstrings\\.(\\w+)"
+            ],
+            "prefixes": [
+                "\\bl10n\\.get\\(\\s*\"(\\w+_)\"\\s*\\+"
+            ],
+            "mentions": true,
+            "id": {
+                "separator": "_",
+                "skip": "^[@[]"
+            }
+        }
+    },
+    "hardCoded": {
+        "note": "plain JS and host code, that the ESLint rules on hard-coded strings do not cover",
+        "files": [
+            {
+                "files": [
+                    "resource/markdown"
+                ],
+                "exclude": [
+                    "resource/markdown/dist"
+                ],
+                "ext": "\\.js$"
+            },
+            {
+                "files": [
+                    "resource/pdf/main.js"
+                ],
+                "ext": "\\.js$"
+            },
+            {
+                "files": [
+                    "src"
+                ],
+                "exclude": [
+                    "src/react",
+                    "src/i18n"
+                ],
+                "ext": "\\.ts$"
+            }
+        ],
+        "patterns": [
+            "\\.(?:title|placeholder|textContent|innerText)\\s*=\\s*{literal}",
+            "setAttribute\\(\\s*['\"](?:title|aria-label|placeholder|alt)['\"]\\s*,\\s*{literal}",
+            "\\btip:\\s*{literal}",
+            "show(?:Information|Warning|Error)Message\\(\\s*{literal}",
+            "\\b(?:title|placeHolder|prompt|openLabel|saveLabel):\\s*{literal}"
+        ]
+    },
+    "exclude": {
+        "*": [
+            "host.saveAs.filter.parquet",
+            "document.common.px",
+            "document.toolbar.openShortcut",
+            "document.toolbar.saveShortcut",
+            "document.toolbar.printShortcut",
+            "document.alignment.alignLeftShortcut",
+            "document.alignment.centerShortcut",
+            "document.alignment.alignRightShortcut",
+            "document.alignment.justifyShortcut",
+            "document.dialogs.hyperlink.urlLabel",
+            "document.dialogs.hyperlink.urlPlaceholder",
+            "document.dialogs.pageSetup.pageSizes.a4",
+            "document.dialogs.pageSetup.pageSizes.a3",
+            "document.dialogs.pageSetup.pageSizes.a5",
+            "document.dialogs.pageSetup.pageSizes.b5",
+            "document.dialogs.tableProperties.units.twips",
+            "document.dialogs.pasteSpecial.keepFormattingShortcut",
+            "document.dialogs.pasteSpecial.plainTextShortcut",
+            "document.dialogs.footnoteProperties.formats.decimal",
+            "document.dialogs.footnoteProperties.formats.lowerRoman",
+            "document.dialogs.footnoteProperties.formats.upperRoman",
+            "document.dialogs.footnoteProperties.formats.lowerAlpha",
+            "document.dialogs.footnoteProperties.formats.upperAlpha",
+            "document.dialogs.footnoteProperties.formats.symbols",
+            "document.contextMenu.cutShortcut",
+            "document.contextMenu.copyShortcut",
+            "document.contextMenu.pasteShortcut",
+            "document.contextMenu.pastePlainTextShortcut",
+            "document.contextMenu.selectAllShortcut",
+            "document.hyperlinkPopup.urlPlaceholder",
+            "spreadsheet.format.rmb",
+            "spreadsheet.format.usd",
+            "spreadsheet.format.eur",
+            "spreadsheet.button.ok",
+            "spreadsheet.viewer.exportCsvLabel",
+            "spreadsheet.viewer.exportXlsLabel",
+            "spreadsheet.viewer.exportOdsLabel",
+            "markdown.wysiwyg",
+            "pdf.page.scale.percent",
+            "pdf.print.progress.percent",
+            "pdf.document.properties.page.size.unit.millimeters",
+            "pdf.document.properties.page.size.name.a3",
+            "pdf.document.properties.page.size.name.a4",
+            "pdf.document.properties.page.size.dimension.string",
+            "pdf.document.properties.page.size.dimension.name_string",
+            "pdf.find.match.count.@text",
+            "pdf.find.match.count.limit.@text",
+            "pdf.error.version_info"
+        ],
+        "de": [
+            "spreadsheet.toolbar.autofilter",
+            "spreadsheet.contextmenu.hyperlink",
+            "markdown.link",
+            "pdf.zoom.@title"
+        ],
+        "es": [
+            "pdf.zoom.@title"
+        ],
+        "ja": [
+            "document.contextMenu.deleteShortcut"
+        ],
+        "pt": [
+            "pdf.zoom.@title"
+        ],
+        "ru": [
+            "document.contextMenu.deleteShortcut"
+        ]
+    }
+}

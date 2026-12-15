@@ -407,7 +407,9 @@ The extension host and the webviews import these files through `src/i18n/index.t
   fills in a missing translation. A key the code uses must exist in `en.json`.
 - A language leaves out a key whose text is the same everywhere: keyboard shortcuts
   (`Ctrl+S`), example URLs, number formats (`1, 2, 3, ...`), product names. English is shown,
-  which is right for them.
+  which is right for them. Such a key is listed in `exclude` in
+  [`skills/translations.json`](skills/translations.json) (`"*"` for every language, or under
+  the language's code), else the check reports it as missing.
 - Text written into the user's files stays in English: a new sheet is named after
   `spreadsheet.bottombar.defaultSheetName`, but sheets written without a name are `Sheet1`,
   `Sheet2`..., as Excel does, since formulas refer to them.
@@ -421,7 +423,7 @@ The extension host and the webviews import these files through `src/i18n/index.t
     holds other strings; a plain string is the element's text;
   - a plural is a macro and one key per form, as in PDF.js: `find.match.count` has
     `"@text": "{[ plural(total) ]}"` and `[one]`, `[other]`... hold the texts; a language only
-    needs the forms it uses.
+    needs the forms it uses (the check knows which, nothing to exclude).
 - `document` mirrors the strings of `@eigenpal/docx-editor-i18n`: when upgrading the editor,
   compare its `en` locale with `document` in `en.json`, and take its new translations for the
   languages it ships (de, fr, pt-BR, zh-CN among ours; es, ja and ru are translated here). The check cannot tell which of these keys the editor uses.
@@ -440,10 +442,18 @@ The extension host and the webviews import these files through `src/i18n/index.t
 
 #### Checks
 
-`npm run i18n:check` (`-- --verbose` to list the warnings) checks the files, the keys and the
-placeholders against English, the keys the code uses, and hard-coded strings in plain JS and
-host code, then prints the coverage of each language. The build and CI run it; errors fail
-them. ESLint (`npm run lint`) reports hard-coded strings in the React views.
+`npm run i18n:check` runs the check of the repository's `translations` skill
+([`.claude/skills/translations/`](../.claude/skills/translations/SKILL.md)), configured by
+[`skills/translations.json`](skills/translations.json): it checks the files, the keys and the
+placeholders against English, lists the translations each language is missing (with their
+English text) and prints the coverage of each language. It also checks the keys the code uses
+(`usage` in `skills/translations.json`: each one exists in English, each English key is used)
+and looks for hard-coded strings in plain JS and host code (`hardCoded`); `-- --verbose` lists
+these warnings. Then [`skills/translations.mjs`](skills/translations.mjs) checks what is
+particular to the extension: the language files imported by `src/i18n/index.ts`, the strings of
+the manifest, and the Vditor languages. The build and CI run it;
+errors fail them, missing translations don't. ESLint (`npm run lint`) reports hard-coded strings
+in the React views.
 
 A line with `i18n-ignore` is skipped by the hard-coded string scan; in the React views, use
 `eslint-disable-next-line` with a reason.

@@ -160,7 +160,7 @@
 		"dev:web": "OFFICE_EXTENSION_TARGET=web vite --mode=development",
 		"lint": "eslint \"src/**/*.{ts,tsx}\"",
 		"lint:fix": "eslint \"src/**/*.{ts,tsx}\" --fix",
-		"i18n:check": "node scripts/i18n-check.mjs",
+		"i18n:check": "node ../.claude/skills/translations/scripts/translations.mjs",
 		"screenshots": "node ../.claude/skills/screenshots/scripts/screenshots.mjs",
 		"build": "vite build --mode=production",
 		"package": "vsce package --no-dependencies --baseContentUrl https://github.com/JayBeeDe/vscode_extensions/blob/main/fo --baseImagesUrl https://raw.githubusercontent.com/JayBeeDe/vscode_extensions/refs/heads/main/fo",

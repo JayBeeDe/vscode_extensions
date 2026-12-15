@@ -31,8 +31,8 @@ They are published to the VS Code Marketplace by the GitHub Actions workflow in 
   - Subject: what the commit does, lowercase, short, without apostrophes. A `fo` subject ends by naming the part changed, from the "Supported formats" table of `fo/README.md`: "in the markdown editor", "in the pdf viewer"; "in all viewers" for a change shared by several, "in the readme" for `fo/README.md` alone, or what it is about ("in the build", "in the translations"). Examples: `fix(fo): keep html blocks intact in the markdown editor`, `feat(fo): add a setting to block google fonts in the document editor`
   - Several commits are split by coherent change, each command list starting with its own `git add <files>`
   - At the end of every request that changed a versioned file, the results message shows the commit commands, then asks whether to run them (Yes / No), the commands written in the question itself, naming the branch (and saying so when it is `main`, the default branch)
-  - Order of the results message: first the full report of what was done, then, when screenshots are affected, the screenshot prompts (see the `screenshots` skill), then the sandbox question, and only then the commit command(s) and the commit prompt. A screenshot prompt answered with "exit here" ends the request there, with neither commit command nor further prompt
-  - The screenshot prompts and the sandbox question do not count as other questions for the user: once they are answered (and the screenshots updated if asked), the commit prompt still follows, its commands covering the new images. Other questions left open at the end: the commands are shown, without the commit prompt
+  - Order of the results message: first the full report of what was done, then, when screenshots are affected, the screenshot prompts (see the `screenshots` skill), then the sandbox question, then, for an extension with translations, the translation prompts (see the `translations` skill), and only then the commit command(s) and the commit prompt. A screenshot prompt answered with "exit here" ends the request there, with neither commit command nor further prompt
+  - The screenshot prompts, the sandbox question and the translation prompts do not count as other questions for the user: once they are answered (and the screenshots updated if asked), the commit prompt still follows, its commands covering the new images. Other questions left open at the end: the commands are shown, without the commit prompt
   - A trial ("try option 2", "for testing") ends with the report alone: no commit command, no screenshot prompt, no sandbox question
 - GitHub issues (repository `JayBeeDe/vscode_extensions`), whether created from work here (a plan, a bug found) or worked on here:
   - Label: the extension's folder name (`cacdhc`, `fo`, `gvo`), as for the commit component; one label per extension concerned
@@ -47,13 +47,13 @@ They are published to the VS Code Marketplace by the GitHub Actions workflow in 
 - TypeScript modules in camelCase (`linkHoverTooltip.ts`), React components in PascalCase (`Word.tsx`)
 - LESS partials start with an underscore (`_panel.less`) and are imported by `index.less`
 - Test samples go in `fo/test/<viewer>/`, one folder per viewer (see `fo/test/README.md`)
-- What a shared skill (`.claude/skills/<skill>/`) needs to know about one extension goes in `<ext>/skills/<skill>.json`, named after the skill (`fo/skills/screenshots.json`); `<ext>/scripts/` keeps the extension's own scripts (`fo/scripts/i18n-check.mjs`). `skills/` stays out of the `files` list of the extension's `package.json`, so it is never packaged
+- What a shared skill (`.claude/skills/<skill>/`) needs to know about one extension goes in `<ext>/skills/<skill>.json`, named after the skill (`fo/skills/screenshots.json`), and the code it runs for that extension only, if any, next to it in `<ext>/skills/<skill>.mjs` (`fo/skills/translations.mjs`). `skills/` stays out of the `files` list of the extension's `package.json`, so it is never packaged
 
 ## Folder structure
 
 ```
 .
-├── .claude/skills/      skills shared by every extension (screenshots)
+├── .claude/skills/      skills shared by every extension (screenshots, translations)
 ├── .github/workflows/   publishing to the VS Code Marketplace
 ├── cacdhc/              the theme
 ├── fo/                  foss-office
@@ -62,13 +62,14 @@ They are published to the VS Code Marketplace by the GitHub Actions workflow in 
 
 ## Agent behavior
 
-- Run, from the extension's folder: `npm run build` after every change (it also builds `fo/vditor/`), `npm run lint`, and for `fo` `npm run i18n:check`
+- Run, from the extension's folder: `npm run build` after every change (it also builds `fo/vditor/`), `npm run lint`, and `npm run i18n:check` in an extension with translations (`skills/translations.json`: for now `fo`)
 - A user-facing string of `fo` goes in all 8 `fo/i18n/<language>.json`; `fo/vditor/src/js/i18n/` is generated from them at build time (git-ignored): never edit it
 - In any extension with translations, a string no longer used is removed from every language file, not only from English (for `fo`: all 8 `fo/i18n/<language>.json`). An unused key reported by the i18n check is checked by hand first: one still read in a way the check doesn't see (a key built from a variable, a key passed along before being translated) gets the check taught to see it, rather than removed
 - Check a change in a real browser before reporting it done: for `fo`'s Markdown editor, a page loading `fo/resource/markdown/dist/` driven by `puppeteer-core` with the installed Chromium (`/usr/bin/chromium-browser`). That Chromium is a snap: it cannot read `/tmp` nor hidden folders, so the test page and scripts go in `fo/sandbox/<subfolder>` (git-ignored), the subfolder named after the GitHub issue worked on (`issue-16`), or a short topic when there is none (`presentation-timer`). When the task is done, ask the user whether to keep or remove that subfolder, just before the commit prompt (not after a trial, see the commit process)
 - Say what was tested and how, and what was not (e.g. "not tried in VS Code itself")
 - Every new feature of `fo` comes with a sample file under `fo/test/` that shows it, so it can be tried by hand: in the viewer's folder (`fo/test/<viewer>/`). The Markdown samples are written by hand in `fo/test/markdown/` and listed in its `README.md`. The other viewers' samples are generated: change `fo/test/sources/` (for the `.docx`, `.pptx` and `.epub`) or `fo/test/generate-samples.mjs`, run `node test/generate-samples.mjs`, and describe what to check in `fo/test/README.md`
 - Screenshots: when a change alters anything visible in a screenshot shown in an extension's `README.md`, follow the `screenshots` skill (`.claude/skills/screenshots/SKILL.md`), for every extension: it offers the affected screenshots to the user, then updates them, or lists them as out of date. What is particular to one extension's screenshots (samples, themes, steps) stays in that extension's folder, in its `skills/screenshots.json`.
+- Translations: before the commit prompt of a request that changed an extension with a `skills/translations.json`, follow the `translations` skill (`.claude/skills/translations/SKILL.md`): it runs the i18n check, then offers to translate, exclude or leave each missing translation. The keys a language leaves in English on purpose are listed in that file's `exclude`
 
 ## Success Criteria
 
