@@ -73,18 +73,23 @@ async function handleCommand(uri, action) {
 
 function getSelectedLines(editor) {
     if (editor.selection.isEmpty && !vscode.workspace.getConfiguration().get(`${GVO}.strictLineSelection`)) {
+        // editor.selections is in the order the cursors were added, not in line order
         const lines = editor.selections.map((selection) => selection.active.line + 1);
-        // GitHub doesn't support discontinuous intervals, or we should generate multiple links ?
-        if (lines.length === 1) {
-            return [lines[0]];
-        } else if (lines.length > 1) {
-            return [lines[0], lines[lines.length - 1]];
+        if (lines.length === 0) {
+            return [];
         }
+        // GitHub doesn't support discontinuous intervals: the range goes from the first line to the last one
+        const first = Math.min(...lines);
+        const last = Math.max(...lines);
+        return first === last ? [first] : [first, last];
     } else if (!editor.selection.isEmpty) {
-        if (editor.selection.start.line === editor.selection.end.line) {
-            return [editor.selection.start.line + 1];
+        const { start, end } = editor.selection;
+        // A selection of whole lines ends at column 0 of the next line, which isn't selected
+        const endLine = end.character === 0 && end.line > start.line ? end.line - 1 : end.line;
+        if (start.line === endLine) {
+            return [start.line + 1];
         }
-        return [editor.selection.start.line + 1, editor.selection.end.line + 1];
+        return [start.line + 1, endLine + 1];
     }
     return [];
 }
