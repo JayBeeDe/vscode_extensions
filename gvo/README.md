@@ -98,19 +98,46 @@ The `gitViewOnline.gitPath` setting is no longer used: the extension reads git i
 
 #### Providers
 
-`gitViewOnline.providers` is an array of Regexp used to transform the remote URL of the repository to the URL of the Git-based Web platform
+`gitViewOnline.providers` is an array of Regexp used to transform the remote URL of the repository to the URL of the Git-based Web platform.
 
-This setting has the following value by default:
+Each provider has 4 fields:
+
+|Field|Description|
+|---|---|
+|`remoteUrl`|Regexp matched against the remote URL, as `git remote get-url origin` shows it|
+|`baseUrl`|The address of the web platform, with `$1`, `$2`… for the groups captured by `remoteUrl`|
+|`repoPath`|The path of the repository on the web platform (`<namespace>/<name>`), with the same `$1`, `$2`…|
+|`repoType`|The platform, which gives the URL format: `GitHub` (also GitHub Enterprise), `GitLab` (gitlab.com or self-hosted), `Bitbucket` (Bitbucket Server or Data Center, self-hosted), `Bitbucket Cloud` (bitbucket.org), `Forgejo` (Forgejo or Gitea, e.g. codeberg.org)|
+
+The extension comes with a provider for each of github.com, gitlab.com, bitbucket.org and codeberg.org. They match a remote URL with or without `.git` and a trailing `/`, in each of these forms: `git@github.com:owner/repo.git`, `https://github.com/owner/repo`, `https://user@github.com/owner/repo.git`, `ssh://git@github.com/owner/repo.git` (a port is allowed), `git://github.com/owner/repo.git`. This is the default value:
 
 ```json
 [
   {
-    "remoteUrl": "^(git@|https://)(github\\.com)(:|/)(.*)(\\.git)$",
-    "baseUrl": "https://$2",
-    "repoPath": "$4",
+    "remoteUrl": "^(?:(?:https?|ssh|git)://(?:[^@/]+@)?github\\.com(?::\\d+)?/|(?:[^@/]+@)?github\\.com:)(.+?)(?:\\.git)?/?$",
+    "baseUrl": "https://github.com",
+    "repoPath": "$1",
     "repoType": "GitHub"
+  },
+  { "remoteUrl": "…same with gitlab\\.com…", "baseUrl": "https://gitlab.com", "repoPath": "$1", "repoType": "GitLab" },
+  { "remoteUrl": "…same with bitbucket\\.org…", "baseUrl": "https://bitbucket.org", "repoPath": "$1", "repoType": "Bitbucket Cloud" },
+  { "remoteUrl": "…same with codeberg\\.org…", "baseUrl": "https://codeberg.org", "repoPath": "$1", "repoType": "Forgejo" }
+]
+```
+
+Suppose the remote URL is `git@github.com:JayBeeDe/vscode_extensions.git`. The first provider's `remoteUrl` matches it and captures `JayBeeDe/vscode_extensions` as `$1`, so `repoPath` is `JayBeeDe/vscode_extensions` and the file is opened on `https://github.com/JayBeeDe/vscode_extensions/blob/…`.
+
+The providers you set are tried first, then these default ones: you don't need to repeat them. For a self-hosted platform, add your own, for example:
+
+```json
+"gitViewOnline.providers": [
+  {
+    "remoteUrl": "^(?:ssh://)?git@(gitlab\\.example\\.com)(?::\\d+)?[:/](.+?)(?:\\.git)?$",
+    "baseUrl": "https://$1",
+    "repoPath": "$2",
+    "repoType": "GitLab"
   }
 ]
 ```
 
-Suppose the remote URL is `git@github.com:JayBeeDe/vscode_extensions.git`, as `git remote get-url origin` would show it. Extension will find that the `remoteUrl` matches and will apply the `baseUrl` regex to replace with. As `baseUrl`, `repoPath` is a replacement regexp from the `remoteUrl` search regexp.
+On Bitbucket Server, the project key is written in capitals in the URL, except a personal repository's (`~user`), which is kept as is.

@@ -106,10 +106,28 @@
           "type": "array",
           "default": [
             {
-              "remoteUrl": "^(git@|https://)(github\\.com)(:|/)(.*)(\\.git)$",
-              "baseUrl": "https://$2",
-              "repoPath": "$4",
+              "remoteUrl": "^(?:(?:https?|ssh|git)://(?:[^@/]+@)?github\\.com(?::\\d+)?/|(?:[^@/]+@)?github\\.com:)(.+?)(?:\\.git)?/?$",
+              "baseUrl": "https://github.com",
+              "repoPath": "$1",
               "repoType": "GitHub"
+            },
+            {
+              "remoteUrl": "^(?:(?:https?|ssh|git)://(?:[^@/]+@)?gitlab\\.com(?::\\d+)?/|(?:[^@/]+@)?gitlab\\.com:)(.+?)(?:\\.git)?/?$",
+              "baseUrl": "https://gitlab.com",
+              "repoPath": "$1",
+              "repoType": "GitLab"
+            },
+            {
+              "remoteUrl": "^(?:(?:https?|ssh|git)://(?:[^@/]+@)?bitbucket\\.org(?::\\d+)?/|(?:[^@/]+@)?bitbucket\\.org:)(.+?)(?:\\.git)?/?$",
+              "baseUrl": "https://bitbucket.org",
+              "repoPath": "$1",
+              "repoType": "Bitbucket Cloud"
+            },
+            {
+              "remoteUrl": "^(?:(?:https?|ssh|git)://(?:[^@/]+@)?codeberg\\.org(?::\\d+)?/|(?:[^@/]+@)?codeberg\\.org:)(.+?)(?:\\.git)?/?$",
+              "baseUrl": "https://codeberg.org",
+              "repoPath": "$1",
+              "repoType": "Forgejo"
             }
           ],
           "description": "Providers",
@@ -132,11 +150,19 @@
                 "type": "string",
                 "enum": [
                   "Bitbucket",
+                  "Bitbucket Cloud",
                   "Forgejo",
                   "GitHub",
                   "GitLab"
                 ],
-                "description": "Type of git repo"
+                "description": "Type of git repo",
+                "enumDescriptions": [
+                  "Bitbucket Server or Data Center (self-hosted)",
+                  "Bitbucket Cloud (bitbucket.org)",
+                  "Forgejo or Gitea, e.g. codeberg.org",
+                  "GitHub or GitHub Enterprise",
+                  "GitLab, gitlab.com or self-hosted"
+                ]
               }
             },
             "required": [
