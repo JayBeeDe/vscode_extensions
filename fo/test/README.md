@@ -13,6 +13,7 @@ Sample files for testing the viewers by hand: open them in the Extension Develop
 | [`ebook/`](ebook/)               | eBook        | Yes |
 | [`xmind/`](xmind/)               | xMind        | Yes |
 | [`mermaid/`](mermaid/)           | None: Mermaid diagrams, for trying Mermaid editors | No, written by hand ([its README](mermaid/README.md)) |
+| [`mdx/`](mdx/)                   | None yet: MDX files, for the coming `.mdx` support of the Markdown editor | No, written by hand ([its README](mdx/README.mdx)) |
 
 ## File Outlines section
 

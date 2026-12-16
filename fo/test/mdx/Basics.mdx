@@ -1,0 +1,53 @@
+---
+title: Getting started with Pebble Notes
+description: Install Pebble Notes, create a first notebook and sync it between two devices.
+lastUpdated: 2026-12-01
+---
+
+{/* Plain Markdown only, besides this comment: every line below is also valid CommonMark */}
+
+## Overview <a name="overview"></a>
+
+Pebble Notes keeps short notes in notebooks, each one a folder of plain text files.  
+This line follows a hard break (two trailing spaces on the line above).
+
+**Before you begin:**
+
+- [Install the app](#install)
+- [Create a notebook](#create-a-notebook)
+- [Sync two devices](#sync)
+
+## Install <a name="install"></a>
+
+1. Download the installer for your system.
+2. Run it, then open **Pebble Notes** from the applications menu.
+3. Choose a folder for your notebooks:
+   - the default one, in your home folder;
+   - or any folder you can write to.
+
+```bash
+pebble --version
+pebble init ~/Notebooks
+```
+
+## Create a notebook <a name="create-a-notebook"></a>
+
+| Field       | Required | Example       |
+| ----------- | -------- | ------------- |
+| Name        | Yes      | `Recipes`     |
+| Color       | No       | `#3a7bd5`     |
+| Description | No       | Family dishes |
+
+![The foss-office logo, standing in for a screenshot](../../images/logo.png)
+
+> A notebook name can hold spaces, but not `/` or `\`.
+
+## Sync two devices <a name="sync"></a>
+
+Turn on sync in **Settings** > **Sync**, then sign in on the second device with the same account. Notes are merged line by line; a conflict keeps both versions, side by side, with `~conflict` added to the second one's name.
+
+---
+
+Footnotes work too.[^1]
+
+[^1]: Sync uses end-to-end encryption.

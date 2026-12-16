@@ -1,0 +1,57 @@
+---
+title: Backups and restore
+---
+
+import { Tabs, Tab } from './components/Tabs';
+
+{/* Admonitions (":::type") are a remark-directive extension used by Docusaurus, Rspress and others, not core MDX */}
+
+# Backups and restore
+
+:::info
+Pebble Notes keeps a backup of every notebook each day, for 30 days.
+:::
+
+:::tip Faster restores
+Restore a single note rather than the whole notebook when you can: it takes a few seconds.
+:::
+
+:::warning
+A restored notebook **replaces** the current one. Export it first if you want to keep both:
+
+```bash
+pebble export Recipes --to ~/recipes-before-restore.zip
+```
+:::
+
+:::danger
+Deleting a backup cannot be undone.
+:::
+
+:::details Where are backups stored?
+In the `.pebble/backups` folder of each notebook, one archive per day:
+
+- `2026-12-01.zip`
+- `2026-12-02.zip`
+:::
+
+## Restore a notebook
+
+<Tabs>
+  <Tab label="Desktop">
+    Choose **File** > **Restore**, then a date.
+
+    :::note
+    The list only shows the days a backup was made.
+    :::
+  </Tab>
+  <Tab label="Command line">
+    ```bash
+    pebble restore Recipes --date 2026-12-01
+    ```
+
+    :::caution
+    The command does not ask for confirmation.
+    :::
+  </Tab>
+</Tabs>

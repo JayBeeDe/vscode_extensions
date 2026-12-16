@@ -1,0 +1,71 @@
+---
+title: "Edge cases: braces, angle brackets and code"
+---
+
+# Edge cases
+
+Characters with a meaning in MDX are escaped in prose: \{ and \} for braces, \< for a less-than sign, as in 3 \< 5.
+
+In inline code they need no escape: `{ "name": "Recipes" }`, `a < b`, `<Tabs>`.
+
+An expression in the middle of a sentence: {1 + 1} is two, and {'a string'} is a string.
+
+{/*
+  A comment over
+  several lines
+*/}
+
+## Code blocks keep MDX syntax as text
+
+```jsx
+import { Tabs, Tab } from './components/Tabs';
+
+export default function Example() {
+  return <Tabs><Tab label="One">{`{not an expression}`}</Tab></Tabs>;
+}
+```
+
+```bash
+# a shell export, not an MDX export
+export PEBBLE_HOME="$HOME/Notebooks"
+echo "${PEBBLE_HOME}/{name}"
+```
+
+```mdx
+<Badge text="MDX inside a code block stays as text" />
+```
+
+## JSX spread over several lines
+
+<Callout
+  type="note"
+  title="Props on several lines"
+  icon={null}
+  tags={['sync', 'backup']}
+>
+  The children of a component are Markdown: **bold**, a [link](#edge-cases), a list:
+
+  - one
+  - two
+</Callout>
+
+## Nested components
+
+<Steps>
+  <Step title="First">
+    <Callout type="tip">
+      Nested two levels deep.
+    </Callout>
+  </Step>
+  <Step title="Second">
+    Indented by four spaces, yet not a code block: inside JSX, MDX ignores indented code.
+  </Step>
+</Steps>
+
+## Inline JSX
+
+A sentence with an inline component <Badge text="inline" /> and an inline <abbr title="Markdown with JSX">MDX</abbr> abbreviation.
+
+## Links
+
+MDX has no autolinks between angle brackets (`<https://example.com>` would be read as JSX): write [https://example.com](https://example.com), or the bare URL with GFM, https://example.com.

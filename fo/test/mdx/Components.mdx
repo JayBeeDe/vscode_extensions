@@ -1,0 +1,72 @@
+---
+title: Sharing a notebook
+description: Share a notebook with read or write access, from the app, the web or the command line.
+---
+
+import { Tabs, Tab } from './components/Tabs';
+import { Badge } from './components/Badge';
+import ShareDialog from './components/ShareDialog';
+
+export const minimumVersion = '2.4';
+
+export const roles = [
+  { name: 'Reader', canEdit: false },
+  { name: 'Editor', canEdit: true },
+];
+
+# Sharing a notebook <Badge type="tip" text="New" />
+
+Sharing needs Pebble Notes {minimumVersion} or later, on both sides. A shared notebook has {roles.length} roles: {roles.map((role) => role.name).join(' and ')}.
+
+## Share from your device
+
+<Tabs>
+  <Tab label="Desktop">
+    Open the notebook, then choose **File** > **Share**.
+
+    Type the other person's email address and pick a role:
+
+    - **Reader**: can read and copy notes;
+    - **Editor**: can also add, change and delete notes.
+
+    ![The Markdown icon, standing in for a screenshot](../../images/markdown.png)
+  </Tab>
+  <Tab label="Web">
+    Open the notebook's menu (**⋯**) and choose **Share**.
+
+    The web app can only invite readers: use the desktop app to invite an editor.
+  </Tab>
+  <Tab label="Command line">
+    ```bash
+    pebble share Recipes --with alex@example.com --role editor
+    ```
+
+    The command prints the invitation link; it is valid for seven days.
+  </Tab>
+</Tabs>
+
+## Share with a team
+
+<Tabs groupId="plan" defaultValue="team">
+  <Tab label="Personal plan" value="personal">
+    A notebook can be shared with up to five people.
+  </Tab>
+  <Tab label="Team plan" value="team" disabled={false}>
+    Share with a whole team at once: its members get the same role.
+  </Tab>
+</Tabs>
+
+## Preview
+
+<ShareDialog
+  notebook="Recipes"
+  roles={roles}
+  onShare={(email) => console.log(`Invited ${email}`)}
+  showLink
+/>
+
+The dialog above is a live component: on a documentation site it renders in place, in an editor it can only be shown as its source.
+
+<>
+  A fragment groups several elements without a wrapper: *this sentence* is inside one.
+</>
