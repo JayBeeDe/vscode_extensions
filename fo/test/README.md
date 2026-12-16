@@ -1,7 +1,6 @@
 # Test Files
 
-Sample files for testing the viewers by hand: open them in the Extension Development Host (F5)
-and check what the tables below list.
+Sample files for testing the viewers by hand: open them in the Extension Development Host (F5) and check what the tables below list.
 
 | Folder                          | Viewer       | Generated |
 | ------------------------------- | ------------ | --------- |
@@ -17,9 +16,7 @@ and check what the tables below list.
 
 ## File Outlines section
 
-The Explorer's **File Outlines** section (under the file tree) lists the headings of these samples, a click
-on one scrolling the viewer to it; the heading at the top of the view (the last one scrolled past) stays
-selected while scrolling or turning pages:
+The Explorer's **File Outlines** section (under the file tree) lists the headings of these samples, a click on one scrolling the viewer to it; the heading at the top of the view (the last one scrolled past) stays selected while scrolling or turning pages:
 
 | File | What to check |
 | ---- | ------------- |
@@ -28,13 +25,11 @@ selected while scrolling or turning pages:
 | `pdf/Document.pdf` | The same tree, from the PDF's bookmarks (the ones in the viewer's own sidebar). |
 | `ebook/Sample.epub` | The four chapters, "A Section of Chapter Two" under the second one. |
 
-Any other file, `presentation/Sample.pptx` or a text file, shows "The active editor has no outline." VS Code's
-own Outline section stays empty for all of them.
+Any other file, `presentation/Sample.pptx` or a text file, shows "The active editor has no outline." VS Code's own Outline section stays empty for all of them.
 
 ## Navigation section
 
-The Explorer's **Navigation** section lists the pages, sheets or slides of these samples, the current one
-marked with a dot and selected; a click on one goes to it, and moving in the viewer moves the dot:
+The Explorer's **Navigation** section lists the pages, sheets or slides of these samples, the current one marked with a dot and selected; a click on one goes to it, and moving in the viewer moves the dot:
 
 | File | What to check |
 | ---- | ------------- |
@@ -54,10 +49,7 @@ marked with a dot and selected; a click on one goes to it, and moving in the vie
 node test/generate-samples.mjs
 ```
 
-It needs `npm install`, plus [pandoc](https://pandoc.org/) and [LibreOffice](https://www.libreoffice.org/)
-on the PATH. The `.docx`, `.pptx` and `.epub` files are made by pandoc from the Markdown in
-[`sources/`](sources/): edit those, not the generated files. Every other file is built by the script
-with the libraries the extension already uses (ExcelJS, SheetJS, hyparquet-writer, pdf-lib, JSZip).
+It needs `npm install`, plus [pandoc](https://pandoc.org/) and [LibreOffice](https://www.libreoffice.org/) on the PATH. The `.docx`, `.pptx` and `.epub` files are made by pandoc from the Markdown in [`sources/`](sources/): edit those, not the generated files. Every other file is built by the script with the libraries the extension already uses (ExcelJS, SheetJS, hyparquet-writer, pdf-lib, JSZip).
 
 ## Document
 
