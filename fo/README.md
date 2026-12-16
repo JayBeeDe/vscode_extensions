@@ -122,6 +122,19 @@ XMind mind maps, editable, with several sheets, labels, notes, links, images, re
 
 Then click a file in the Explorer: it opens in its viewer, in a tab next to your code (see [Quick start](#quick-start)).
 
+If a Markdown file (`.md`, `.markdown`) still opens as text, your `workbench.editorAssociations` setting sends it to another editor: an entry such as `"*.markdown": "default"` (VS Code's text editor) wins over foss-office. Remove that entry from your `settings.json`, or name the Markdown editor in it:
+
+```json
+{
+    "workbench.editorAssociations": {
+        "*.md": "foss-office.markdownViewer",
+        "*.markdown": "foss-office.markdownViewer"
+    }
+}
+```
+
+`files.associations` (for example `"*.markdown": "markdown"`) only sets the file's language, not its editor: it can stay. A file already open keeps its editor: reopen it, or right-click its tab and choose **Reopen Editor With...** > **Markdown Editor**. To do the opposite, see [Using VS Code's Markdown editor instead](#using-vs-codes-markdown-editor-instead).
+
 ### Supported formats
 
 The `foss-office.theme` setting makes every viewer light or dark: `auto` (the default) follows your current VS Code color theme.
