@@ -16,6 +16,7 @@ test/markdown/
 ├── Html-In-Tables.md  ← HTML in table cells: <br>, a list, details, entities, spaces before tags
 ├── Folder-Navigation.md ← browsing folders: Browse Folder, the Previous link, README fallbacks
 ├── Find.md             ← the find bar: searches written with Markdown or HTML find the text as shown
+├── Inline-Code-Wrap.md ← inline code split over lines: no empty first line, in a table cell or a paragraph
 ├── Folders/             ← the folders it browses
 │   ├── With README.markdown/
 │   │   ├── README.markdown
@@ -57,6 +58,7 @@ test/markdown/
 7. Open `Html-In-Tables.md` in both edit modes, check that each cell shows what its HTML says, save, and check that the first table is unchanged and the second one converted to Markdown as it says.
 8. Open `Find.md` in both edit modes and type each search of its table in the find bar: each finds the words it says.
 9. Open `Popups.md` in both edit modes: the toolbar's code button inserts a code block at the caret, Alt+click on it turns the selected words into inline code, and a click with the caret in inline code (such as `Alt+Enter`) removes it.
+10. Open `Inline-Code-Wrap.md` in both edit modes: each code of the table split over several lines starts with its first letters, never with a line holding only its background; narrow the window for the paragraph's codes, then save: the codes are saved as written.
 
 ## File Relationships (Overview)
 

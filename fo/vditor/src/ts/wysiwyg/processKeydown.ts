@@ -31,6 +31,7 @@ import { hasClosestByHeadings } from "../util/hasClosestByHeadings";
 import { recordHistoryChange } from "../util/instantHistory";
 import { getEditorRange, getSelectPosition, setRangeByWbr, setSelectionFocus } from "../util/selection";
 import { keydownToc, renderTocNow } from "../util/toc";
+import { startsWithZwsp } from "../markdown/inlineCodeBreak";
 import { afterRenderEvent } from "./afterRenderEvent";
 import { handleLinkPopoverAltEnter } from "./highlightToolbarWYSIWYG";
 import { nextIsCode } from "./inlineTag";
@@ -317,7 +318,7 @@ export const processKeydown = (vditor: IVditor, event: KeyboardEvent) => {
             ) {
                 const rangeStart = getSelectPosition(blockElement, vditor.wysiwyg.element, range).start;
                 if ((rangeStart === 0 && range.startOffset === 0) || // https://github.com/Vanessa219/vditor/issues/894
-                    (rangeStart === 1 && blockElement.innerText.startsWith(Constants.ZWSP))) {
+                    (rangeStart === 1 && startsWithZwsp(blockElement.innerText))) {
                     // After deleting, the caret lands on a rendered code block and the current block gets removed, so the event must be prevented; this cannot be merged with the code block handling in keyup
                     const prevBlock = blockElement.previousElementSibling as HTMLElement;
                     const prevPreview = prevBlock?.lastElementChild as HTMLElement;

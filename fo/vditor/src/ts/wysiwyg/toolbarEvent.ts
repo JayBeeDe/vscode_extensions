@@ -115,7 +115,7 @@ export const toolbarEvent = (vditor: IVditor, actionBtn: Element, event: Event) 
                 inlineCodeElement = range.startContainer.childNodes[range.startOffset] as HTMLElement;
             }
             if (inlineCodeElement) {
-                inlineCodeElement.outerHTML = inlineCodeElement.innerHTML.replace(Constants.ZWSP, "") + "<wbr>";
+                inlineCodeElement.outerHTML = inlineCodeElement.innerHTML.replace(/[\u200b\u2060]/, "") + "<wbr>";
                 setRangeByWbr(vditor.wysiwyg.element, range);
             }
         } else if (commandName === "link") {

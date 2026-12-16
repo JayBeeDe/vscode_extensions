@@ -1,3 +1,4 @@
+import {keepInlineCodeWhole} from "./inlineCodeBreak";
 import {keepInlineHtml} from "./inlineHtmlRoundTrip";
 import {keepWhatLuteDrops} from "./luteRoundTrip";
 import {keepTableCellSpaces} from "./tableCellSpace";
@@ -31,6 +32,7 @@ export const setLute = (options: ILuteOptions) => {
     if (options.lazyLoadImage) {
         lute.SetImageLazyLoading(options.lazyLoadImage);
     }
+    // inline codes shown starting with a word joiner innermost: the others see what Lute writes
     // the inline HTML kept whole outermost: hidden from the others first, given back last
-    return keepInlineHtml(keepTableCellSpaces(keepWhatLuteDrops(lute)));
+    return keepInlineHtml(keepTableCellSpaces(keepWhatLuteDrops(keepInlineCodeWhole(lute))));
 };
