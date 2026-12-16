@@ -91,6 +91,34 @@ function trackDiagrams(root) {
   setTimeout(update, 0);
 }
 
+/**
+ * Mermaid's script, the one the editor draws its diagrams with (vditor/src/ts/markdown/mermaidRender.ts):
+ * loaded the same way, its id set once loaded, so the editor does not load it again.
+ */
+function loadMermaid(cdn) {
+  if (window.mermaid && document.getElementById('vditorMermaidScript')) return Promise.resolve(window.mermaid);
+  return new Promise((resolve, reject) => {
+    const script = document.createElement('script');
+    script.src = `${cdn}/dist/js/mermaid/mermaid.min.js`;
+    script.async = true;
+    script.onload = () => {
+      if (!document.getElementById('vditorMermaidScript')) script.id = 'vditorMermaidScript';
+      else script.remove();
+      resolve(window.mermaid);
+    };
+    script.onerror = () => reject(new Error('Mermaid could not be loaded'));
+    document.head.appendChild(script);
+  });
+}
+
+/** A ```mermaid block of `code`, its fence longer than any run of backticks starting a line of it. */
+function mermaidBlock(code) {
+  const text = code.replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n').replace(/\n+$/, '');
+  const longest = Math.max(2, ...[...text.matchAll(/^\s*(`+)/gm)].map(match => match[1].length));
+  const fence = '`'.repeat(longest + 1);
+  return `${fence}mermaid\n${text}\n${fence}`;
+}
+
 handler.on("open", (md) => {
   // the loading screen stays until the editor is ready, or its setup fails
   openMarkdown(md).catch((error) => {
@@ -263,7 +291,12 @@ async function openMarkdown(md) {
     readOnly: !!readOnly,
     toolbar: await getToolbar(rootPath, i18n, () => {
       saveFormatted();
-    }, isWeb, () => {
+    }, isWeb, (importFile) => {
+      // Alt+click: a .mmd file picked by the extension (importMermaid), checked, then inserted
+      if (importFile) {
+        handler.emit('importMermaid');
+        return;
+      }
       // a small flowchart to start from, drawn at once, its code edited with a click on it
       editor.insertMarkdown('\n```mermaid\nflowchart LR\n    A[Start] --> B[End]\n```\n');
     }, !!readOnly),
@@ -432,6 +465,18 @@ async function openMarkdown(md) {
       })
       handler.on("insertImageMarkdown", (markdown) => {
         editor.insertMarkdown(markdown);
+      })
+      // a .mmd file's text (the toolbar's Mermaid button, Alt+click): inserted as a mermaid block
+      // when Mermaid can parse it, otherwise the extension says why (importMermaidInvalid)
+      handler.on("importedMermaid", async ({ name, code }) => {
+        try {
+          const mermaid = await loadMermaid(rootPath);
+          await mermaid.parse(code);
+        } catch (error) {
+          handler.emit('importMermaidInvalid', { name, error: String(error?.message ?? error).split('\n')[0] });
+          return;
+        }
+        editor.insertMarkdown(`\n${mermaidBlock(code)}\n`);
       })
       handler.on("gotoBlock", (fragment) => {
         if (fragment) {

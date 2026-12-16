@@ -34,7 +34,11 @@
       "previousLinkTitle": "Zurück zu {name} <Klick>",
       "folderTitle": "Verzeichnis {name}",
       "folderReadmeNoticeTitle": "Schreibgeschützt",
-      "folderReadmeNotice": "{name} wird hier schreibgeschützt angezeigt: {link}, um es zu ändern."
+      "folderReadmeNotice": "{name} wird hier schreibgeschützt angezeigt: {link}, um es zu ändern.",
+      "importMermaidTitle": "Mermaid-Diagramm importieren",
+      "mermaidFiles": "Mermaid-Diagramme",
+      "mermaidUnreadable": "{name} ist keine Textdatei: Sie kann nicht als Mermaid-Diagramm importiert werden.",
+      "mermaidInvalid": "{name} ist kein gültiges Mermaid-Diagramm: {error}"
     },
     "loading": {
       "document": "{kind} {name} wird geladen...",
@@ -1384,7 +1388,7 @@
     "linkHoverCtrlUrl": "<{key}+Klick> zum Öffnen von {url} in einem neuen Tab",
     "clickToEditMermaid": "Klicken, um das Mermaid-Diagramm zu bearbeiten",
     "clickToEditMath": "Klicken zum Bearbeiten",
-    "insertMermaid": "Mermaid-Diagramm",
+    "insertMermaidTip": "Mermaid-Diagramm, {alt}+Klick zum Importieren einer .mmd-Datei",
     "mermaidRenderError": "Mermaid-Renderfehler",
     "expandCode": "Aufklappen",
     "collapseCode": "Zuklappen",

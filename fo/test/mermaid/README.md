@@ -5,6 +5,11 @@ previewers by hand: each `.mmd` file opens on its own, and [`Showcase.md`](Showc
 `mermaid` blocks, for the editors that work inside Markdown (foss-office's Markdown editor included).
 Keep `Showcase.md` in step with the `.mmd` files when changing one.
 
+In foss-office's Markdown editor, `Alt+click` (`Option+click` on a Mac) on the toolbar's **Mermaid diagram**
+button opens a file dialog: each `.mmd` file here is inserted at the caret as a `mermaid` block, its text
+unchanged, and drawn. A file that is not a diagram (a `.mmd` holding plain text, or binary) is refused with
+an error message, and nothing is inserted.
+
 | File            | Diagram                | What it shows |
 | --------------- | ---------------------- | ------------- |
 | `flowchart.mmd` | Flowchart              | A front matter title, node shapes (stadium, decision, parallelogram, database), labelled and dotted links, a subgraph with its own direction, a class with a style |

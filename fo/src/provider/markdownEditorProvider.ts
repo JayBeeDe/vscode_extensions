@@ -370,6 +370,29 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
             await flushDocumentSync();
             await document.save();
             await new MarkdownService(this.context).exportMarkdown(uri, option)
+        }).on('importMermaid', async () => {
+            // the toolbar's Mermaid button, Alt+click: a .mmd file, its text sent back to be checked and inserted
+            if (readOnly) return;
+            const [file] = await vscode.window.showOpenDialog({
+                canSelectFiles: true,
+                canSelectFolders: false,
+                canSelectMany: false,
+                defaultUri: vscode.Uri.joinPath(uri, '..'),
+                title: i18n('markdown.importMermaidTitle'),
+                filters: { [i18n('markdown.mermaidFiles')]: ['mmd', 'mermaid'] },
+            }) ?? [];
+            if (!file) return;
+            const name = file.path.split('/').pop() ?? file.path;
+            let code: string;
+            try {
+                code = new TextDecoder('utf-8', { fatal: true }).decode(await vscode.workspace.fs.readFile(file));
+            } catch {
+                void vscode.window.showErrorMessage(i18n('markdown.mermaidUnreadable', { name }));
+                return;
+            }
+            handler.emit('importedMermaid', { name, code });
+        }).on('importMermaidInvalid', ({ name, error }: { name: string; error: string }) => {
+            void vscode.window.showErrorMessage(i18n('markdown.mermaidInvalid', { name, error }));
         }).on('developerTool', () => {
             vscode.commands.executeCommand('workbench.action.toggleDevTools')
         }).on('openExternal', (url: string) => {

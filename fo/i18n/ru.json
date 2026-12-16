@@ -34,7 +34,11 @@
       "previousLinkTitle": "Вернуться к {name} <Щелчок>",
       "folderTitle": "Каталог {name}",
       "folderReadmeNoticeTitle": "Только чтение",
-      "folderReadmeNotice": "{name} показан здесь только для чтения: {link}, чтобы изменить его."
+      "folderReadmeNotice": "{name} показан здесь только для чтения: {link}, чтобы изменить его.",
+      "importMermaidTitle": "Импорт диаграммы Mermaid",
+      "mermaidFiles": "Диаграммы Mermaid",
+      "mermaidUnreadable": "{name} не является текстовым файлом: его нельзя импортировать как диаграмму Mermaid.",
+      "mermaidInvalid": "{name} не является допустимой диаграммой Mermaid: {error}"
     },
     "loading": {
       "document": "Загрузка: {kind} {name}...",
@@ -371,7 +375,7 @@
     "linkHoverCtrlUrl": "<{key}+Щелчок>, чтобы открыть {url} в новой вкладке",
     "clickToEditMermaid": "Щелкните, чтобы изменить диаграмму Mermaid",
     "clickToEditMath": "Щелкните, чтобы изменить",
-    "insertMermaid": "Диаграмма Mermaid",
+    "insertMermaidTip": "Диаграмма Mermaid, {alt}+щелчок — импортировать файл .mmd",
     "mermaidRenderError": "Ошибка отрисовки Mermaid"
   },
   "document": {

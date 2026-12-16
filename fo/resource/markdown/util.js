@@ -80,13 +80,14 @@ export async function getToolbar(resPath, i18n, onSave = null, isWeb = false, on
         "|",
         "link",
         'upload',
-        // a new Mermaid diagram at the caret, ready to be edited (resource/markdown/index.js)
+        // a new Mermaid diagram at the caret, ready to be edited; Alt+click (Option+click) imports a
+        // .mmd file instead (resource/markdown/index.js)
         {
             name: 'insert-mermaid',
-            tip: i18n.insertMermaid,
+            tip: i18n.insertMermaidTip.replace('{alt}', altKeyTip),
             icon: codicon('type-hierarchy-sub'),
-            click() {
-                onInsertMermaid?.()
+            click(event) {
+                onInsertMermaid?.(!!event?.altKey)
             }
         },
         "table",

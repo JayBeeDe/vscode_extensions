@@ -34,7 +34,11 @@
       "previousLinkTitle": "Back to {name} <Click>",
       "folderTitle": "{name} directory",
       "folderReadmeNoticeTitle": "Read-only",
-      "folderReadmeNotice": "{name} is shown here read-only: {link} to change it."
+      "folderReadmeNotice": "{name} is shown here read-only: {link} to change it.",
+      "importMermaidTitle": "Import a Mermaid diagram",
+      "mermaidFiles": "Mermaid diagrams",
+      "mermaidUnreadable": "{name} is not a text file: it can't be imported as a Mermaid diagram.",
+      "mermaidInvalid": "{name} is not a valid Mermaid diagram: {error}"
     },
     "loading": {
       "document": "Loading {kind} {name}...",
@@ -1480,7 +1484,7 @@
     "linkHoverCtrlUrl": "<{key}+Click> to open {url} in a new tab",
     "clickToEditMermaid": "Click to edit mermaid diagram",
     "clickToEditMath": "Click to edit",
-    "insertMermaid": "Mermaid diagram",
+    "insertMermaidTip": "Mermaid diagram, {alt}+click to import a .mmd file",
     "mermaidRenderError": "Mermaid render error"
   },
   "pdf": {

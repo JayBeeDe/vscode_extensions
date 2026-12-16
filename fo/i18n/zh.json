@@ -34,7 +34,11 @@
       "previousLinkTitle": "返回 {name} <单击>",
       "folderTitle": "{name} 目录",
       "folderReadmeNoticeTitle": "只读",
-      "folderReadmeNotice": "{name} 在此处以只读方式显示：{link} 以进行修改。"
+      "folderReadmeNotice": "{name} 在此处以只读方式显示：{link} 以进行修改。",
+      "importMermaidTitle": "导入 Mermaid 图",
+      "mermaidFiles": "Mermaid 图",
+      "mermaidUnreadable": "{name} 不是文本文件：无法作为 Mermaid 图导入。",
+      "mermaidInvalid": "{name} 不是有效的 Mermaid 图：{error}"
     },
     "loading": {
       "document": "正在加载{kind} {name}...",
@@ -1472,7 +1476,7 @@
     "linkHoverCtrlUrl": "<{key}+单击> 在新标签页中打开 {url}",
     "clickToEditMermaid": "单击编辑 Mermaid 图表",
     "clickToEditMath": "单击编辑",
-    "insertMermaid": "Mermaid 图表",
+    "insertMermaidTip": "Mermaid 图，{alt}+单击导入 .mmd 文件",
     "mermaidRenderError": "Mermaid 渲染错误"
   },
   "pdf": {

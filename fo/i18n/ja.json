@@ -34,7 +34,11 @@
       "previousLinkTitle": "{name} に戻る <クリック>",
       "folderTitle": "{name} ディレクトリ",
       "folderReadmeNoticeTitle": "読み取り専用",
-      "folderReadmeNotice": "{name} はここでは読み取り専用です。変更するには: {link}"
+      "folderReadmeNotice": "{name} はここでは読み取り専用です。変更するには: {link}",
+      "importMermaidTitle": "Mermaid 図をインポート",
+      "mermaidFiles": "Mermaid 図",
+      "mermaidUnreadable": "{name} はテキスト ファイルではないため、Mermaid 図としてインポートできません。",
+      "mermaidInvalid": "{name} は有効な Mermaid 図ではありません: {error}"
     },
     "loading": {
       "document": "{kind} {name} を読み込んでいます...",
@@ -368,7 +372,7 @@
     "linkHoverCtrlUrl": "<{key}+クリック>で {url} を新しいタブで開く",
     "clickToEditMermaid": "クリックして Mermaid 図を編集",
     "clickToEditMath": "クリックして編集",
-    "insertMermaid": "Mermaid 図",
+    "insertMermaidTip": "Mermaid 図、{alt}+クリックで .mmd ファイルをインポート",
     "mermaidRenderError": "Mermaid の描画エラー"
   },
   "document": {
