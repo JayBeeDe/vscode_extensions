@@ -314,6 +314,77 @@
 					"light": "./resource/icons/markdown_light.svg",
 					"dark": "./resource/icons/markdown.svg"
 				}
+			},
+			{
+				"id": "mdx",
+				"aliases": [
+					"MDX"
+				],
+				"extensions": [
+					".mdx"
+				],
+				"icon": {
+					"light": "./resource/icons/mdx_arrow_light.svg",
+					"dark": "./resource/icons/mdx_arrow.svg"
+				}
+			},
+			{
+				"id": "mdx-readme",
+				"aliases": [
+					"MDX README"
+				],
+				"filenames": [
+					"readme.mdx"
+				],
+				"icon": {
+					"light": "./resource/icons/mdx_info_light.svg",
+					"dark": "./resource/icons/mdx_info.svg"
+				}
+			},
+			{
+				"id": "mdx-changelog",
+				"aliases": [
+					"MDX Changelog"
+				],
+				"filenames": [
+					"changelog.mdx",
+					"changes.mdx",
+					"version.mdx"
+				],
+				"icon": {
+					"light": "./resource/icons/mdx_clock_light.svg",
+					"dark": "./resource/icons/mdx_clock.svg"
+				}
+			},
+			{
+				"id": "mdx-license",
+				"aliases": [
+					"MDX License"
+				],
+				"filenames": [
+					"license.mdx",
+					"licence.mdx",
+					"copying.mdx",
+					"compiling.mdx",
+					"contributing.mdx"
+				],
+				"icon": {
+					"light": "./resource/icons/mdx_license_light.svg",
+					"dark": "./resource/icons/mdx_license.svg"
+				}
+			},
+			{
+				"id": "mdx-todo",
+				"aliases": [
+					"MDX To-do"
+				],
+				"filenames": [
+					"todo.mdx"
+				],
+				"icon": {
+					"light": "./resource/icons/mdx_todo_light.svg",
+					"dark": "./resource/icons/mdx_todo.svg"
+				}
 			}
 		],
 		"commands": [
@@ -513,16 +584,25 @@
 						"filenamePattern": "file:/**/*.markdown"
 					},
 					{
+						"filenamePattern": "file:/**/*.mdx"
+					},
+					{
 						"filenamePattern": "vscode-vfs:/**/*.md"
 					},
 					{
 						"filenamePattern": "vscode-vfs:/**/*.markdown"
 					},
 					{
+						"filenamePattern": "vscode-vfs:/**/*.mdx"
+					},
+					{
 						"filenamePattern": "vscode-remote:/**/*.md"
 					},
 					{
 						"filenamePattern": "vscode-remote:/**/*.markdown"
+					},
+					{
+						"filenamePattern": "vscode-remote:/**/*.mdx"
 					},
 					{
 						"filenamePattern": "foss-office-folder:/**/*.md"

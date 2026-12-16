@@ -487,7 +487,7 @@ The libraries behind each viewer are listed in the table in [Supported formats](
 
 - Original extension: [cweijan/vscode-office](https://github.com/cweijan/vscode-office) by Weijan Chen (MIT)
 - File icons for Parquet and eBook (`.parquet`, `.epub`): [PKief/vscode-material-icon-theme](https://github.com/PKief/vscode-material-icon-theme)
-- File icons for spreadsheet, document, `.csv`/`.tsv`, `.pdf` and Markdown formats, and the presentation icon (adapted from the document icon): [jesseweed/seti-ui](https://github.com/jesseweed/seti-ui)
+- File icons for spreadsheet, document, `.csv`/`.tsv`, `.pdf` and Markdown formats, the presentation icon (adapted from the document icon) and the MDX icons (the Markdown, info, clock, license and to-do icons in the yellow of [MDX](https://mdxjs.com/)): [jesseweed/seti-ui](https://github.com/jesseweed/seti-ui)
 - Toolbar icons of the Markdown editor and of the spreadsheet, eBook and Parquet viewers: [Codicons](https://github.com/microsoft/vscode-codicons) (CC-BY-4.0)
 - Toolbar icons of the document editor: [Material Symbols](https://github.com/google/material-design-icons) (Apache-2.0), as used by docx-editor
 - Markdown diagrams, math and exports: [Mermaid](https://github.com/mermaid-js/mermaid) (MIT), [KaTeX](https://github.com/KaTeX/KaTeX) (MIT), [highlight.js](https://github.com/highlightjs/highlight.js) (BSD-3-Clause)
