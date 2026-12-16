@@ -1,3 +1,4 @@
+import { Global } from '@/common/global';
 import { Handler } from '@/common/handler';
 import * as vscode from 'vscode';
 
@@ -19,7 +20,11 @@ export function getPresentationSidebar(): boolean {
     return vscode.workspace.getConfiguration('foss-office').get(SIDEBAR) !== false;
 }
 
-/** Sends `presentationClockFormat` and `presentationSidebar` to the viewer whenever their setting changes. */
+/**
+ * Sends `presentationClockFormat` and `presentationSidebar` to the viewer whenever their setting
+ * changes, and turns `foss-office.presentation.sidebar` off or on in the user settings when the
+ * viewer's sidebar is dragged closed (`presentationSidebarOff`) or open (`presentationSidebarOn`).
+ */
 export function bindPresentationSettings(handler: Handler) {
     const subscription = vscode.workspace.onDidChangeConfiguration((change) => {
         if (change.affectsConfiguration(`foss-office.${CLOCK_FORMAT}`)) {
@@ -30,4 +35,10 @@ export function bindPresentationSettings(handler: Handler) {
         }
     });
     handler.panel.onDidDispose(() => subscription.dispose());
+    handler.on('presentationSidebarOff', async () => {
+        await Global.updateConfig(SIDEBAR, false);
+    });
+    handler.on('presentationSidebarOn', async () => {
+        await Global.updateConfig(SIDEBAR, true);
+    });
 }

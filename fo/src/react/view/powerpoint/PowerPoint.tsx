@@ -1,4 +1,4 @@
-import { Alert, Layout } from "antd";
+import { Alert, Layout, Tooltip } from "antd";
 import { PPTXViewer } from "pptxviewjs";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { handler, useDocumentLoading } from "../../util/vscode";
@@ -18,6 +18,8 @@ const THUMB_HEIGHT = 216;
 const SIDER_WIDTH = 220;
 const SIDER_MAX_WIDTH = 480;
 const SIDER_KEY_STEP = 16;
+/** dragged narrower than this, the sidebar closes on release (foss-office.presentation.sidebar off), as VS Code's own side bar does */
+const SIDER_HIDE_WIDTH = SIDER_WIDTH / 2;
 const MIN_ZOOM = 0.5;
 const MAX_ZOOM = 4;
 const WHEEL_NAV_INTERVAL_MS = 300;
@@ -256,8 +258,15 @@ export default function PowerPoint() {
     const [dragging, setDragging] = useState(false);
     const [siderWidth, setSiderWidth] = useState(SIDER_WIDTH);
     const [resizingSider, setResizingSider] = useState(false);
+    // dragged below SIDER_HIDE_WIDTH: drawn closed, closed for good when the drag ends there
+    const [hidingSider, setHidingSider] = useState(false);
+    // the sidebar off, its edge dragged right past SIDER_HIDE_WIDTH: drawn open, open for good when the drag ends there
+    const [revealingSider, setRevealingSider] = useState(false);
+    const siderRevealRef = useRef<{ startX: number } | null>(null);
     // foss-office.presentation.sidebar: off, no slide side bar and no thumbnails drawn
     const [sidebar, setSidebar] = useState<boolean>(() => getConfigs()?.presentationSidebar !== false);
+    // shown: on, or being dragged open
+    const showSider = sidebar || revealingSider;
     const sidebarRef = useRef(sidebar);
     // the load (loadGenerationRef) whose thumbnails were drawn or are being drawn: drawn once per deck
     const thumbsGenerationRef = useRef(-1);
@@ -478,14 +487,21 @@ export default function PowerPoint() {
         handler.on('navigationReveal', (index: number) => { void selectSlide(Number(index)); });
     }, [selectSlide]);
 
-    // turned on after the deck was loaded without it: draw the thumbnails now
+    // turned on after the deck was loaded without it (or being dragged open): draw the thumbnails now
     useEffect(() => {
-        sidebarRef.current = sidebar;
+        sidebarRef.current = showSider;
         const viewer = viewerRef.current;
-        if (!sidebar || !viewer || slideCount === 0) return;
+        if (!showSider || !viewer || slideCount === 0) return;
         const generation = loadGenerationRef.current;
         void drawThumbnails(viewer, () => generation === loadGenerationRef.current).catch(() => undefined);
-    }, [sidebar, slideCount, drawThumbnails]);
+    }, [showSider, slideCount, drawThumbnails]);
+
+    /** The sidebar shown for good from its hidden edge: foss-office.presentation.sidebar turned on. */
+    const revealSider = useCallback(() => {
+        setRevealingSider(false);
+        setSidebar(true);
+        handler.emit('presentationSidebarOn');
+    }, []);
 
     useEffect(() => {
         const onResize = () => setSiderWidth(width => clampSiderWidth(width));
@@ -766,10 +782,56 @@ export default function PowerPoint() {
             {error && <Alert type="error" message={error} showIcon style={{ margin: 16 }} />}
             <Layout className={`ppt-viewer office-viewer-themed${resizingSider ? ' is-resizing-sider' : ''}`}>
                 <Layout className="ppt-body">
+                    {/* the sidebar off: its edge at the viewer's left, dragged right (or the right arrow
+                        once focused) to show it, at its narrowest at least */}
+                    {!sidebar && <Tooltip
+                        title={$t('presentation.showSidebar')}
+                        placement="right"
+                        mouseEnterDelay={0.3}
+                        open={resizingSider ? false : undefined}
+                    >
+                        <div
+                            className="ppt-sider-reveal"
+                            role="separator"
+                            aria-orientation="vertical"
+                            aria-label={$t('presentation.showSidebar')}
+                            tabIndex={0}
+                            onPointerDown={event => {
+                                if (event.button !== 0) return;
+                                event.currentTarget.setPointerCapture(event.pointerId);
+                                siderRevealRef.current = { startX: event.clientX };
+                                setResizingSider(true);
+                            }}
+                            onPointerMove={event => {
+                                const start = siderRevealRef.current;
+                                if (!start) return;
+                                const width = event.clientX - start.startX;
+                                setRevealingSider(width >= SIDER_HIDE_WIDTH);
+                                setSiderWidth(clampSiderWidth(width));
+                            }}
+                            onPointerUp={() => {
+                                siderRevealRef.current = null;
+                                setResizingSider(false);
+                                if (revealingSider) revealSider();
+                            }}
+                            onPointerCancel={() => {
+                                siderRevealRef.current = null;
+                                setResizingSider(false);
+                                setRevealingSider(false);
+                            }}
+                            onKeyDown={event => {
+                                if (event.key !== 'ArrowRight' && event.key !== 'Enter') return;
+                                event.preventDefault();
+                                event.stopPropagation();
+                                setSiderWidth(SIDER_WIDTH);
+                                revealSider();
+                            }}
+                        />
+                    </Tooltip>}
                     {/* no Cut/Copy/Paste menu on a right-click in the thumbnails: nothing there to edit */}
-                    {sidebar && <Sider
-                        width={siderWidth}
-                        className="ppt-thumbnails"
+                    {showSider && <Sider
+                        width={hidingSider ? 0 : siderWidth}
+                        className={`ppt-thumbnails${hidingSider ? ' is-hiding' : ''}`}
                         data-vscode-context='{"preventDefaultContextMenuItems": true}'
                         onContextMenu={event => event.preventDefault()}
                     >
@@ -826,15 +888,25 @@ export default function PowerPoint() {
                             }}
                             onPointerMove={event => {
                                 const start = siderResizeRef.current;
-                                if (start) setSiderWidth(clampSiderWidth(start.startWidth + event.clientX - start.startX));
+                                if (!start) return;
+                                const width = start.startWidth + event.clientX - start.startX;
+                                setHidingSider(width < SIDER_HIDE_WIDTH);
+                                setSiderWidth(clampSiderWidth(width));
                             }}
                             onPointerUp={() => {
                                 siderResizeRef.current = null;
                                 setResizingSider(false);
+                                if (!hidingSider) return;
+                                // released narrower than SIDER_HIDE_WIDTH: closed, and the setting turned off
+                                setHidingSider(false);
+                                setSiderWidth(SIDER_WIDTH);
+                                setSidebar(false);
+                                handler.emit('presentationSidebarOff');
                             }}
                             onPointerCancel={() => {
                                 siderResizeRef.current = null;
                                 setResizingSider(false);
+                                setHidingSider(false);
                             }}
                             onDoubleClick={() => setSiderWidth(SIDER_WIDTH)}
                             onKeyDown={event => {

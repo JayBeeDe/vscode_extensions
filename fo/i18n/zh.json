@@ -122,7 +122,8 @@
       "slides": "幻灯片",
       "slide": "幻灯片 {number}",
       "status": "幻灯片 {number} / {count}",
-      "loadingThumbnails": "加载中…"
+      "loadingThumbnails": "加载中…",
+      "showSidebar": "向右拖动以显示幻灯片列表"
     },
     "epub": {
       "search": "搜索",

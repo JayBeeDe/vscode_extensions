@@ -124,7 +124,8 @@
       "slides": "Diapositives",
       "slide": "Diapositive {number}",
       "status": "Diapositive {number} / {count}",
-      "loadingThumbnails": "chargement…"
+      "loadingThumbnails": "chargement…",
+      "showSidebar": "Faites glisser vers la droite pour afficher la liste des diapositives"
     },
     "epub": {
       "search": "Rechercher",

@@ -125,7 +125,8 @@
       "slides": "Слайды",
       "slide": "Слайд {number}",
       "status": "Слайд {number} / {count}",
-      "loadingThumbnails": "загрузка…"
+      "loadingThumbnails": "загрузка…",
+      "showSidebar": "Перетащите вправо, чтобы показать список слайдов"
     },
     "epub": {
       "search": "Поиск",

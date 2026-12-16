@@ -126,7 +126,8 @@
       "slides": "Slides",
       "slide": "Slide {number}",
       "status": "Slide {number} / {count}",
-      "loadingThumbnails": "loading…"
+      "loadingThumbnails": "loading…",
+      "showSidebar": "Drag to the right to show the slide list"
     },
     "epub": {
       "search": "Search",
