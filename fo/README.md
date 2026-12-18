@@ -183,7 +183,7 @@ When a file open in foss-office is changed by another program (git, a script, Li
 - **No unsaved changes**: a notification says the file changed on disk, and it is reloaded. The old version stays in view, dimmed under a spinner, until the new one is drawn.
 - **Unsaved changes**: a notification (bottom right) asks what to keep. **Keep My Changes** keeps your edits, and your next save writes them over the file (in the Markdown editor, VS Code may first say the file on disk is newer: choose **Overwrite**). **Load the New Version** shows the file from disk, and your unsaved changes are lost.
 
-Only the active tab (the one you are typing in) does this at once. A tab in the background waits until you bring it to the front, then does it once, with the latest version, however many times the file changed meanwhile.
+Only the active tab (the one you are typing in) does this at once. A tab in the background waits until you bring it to the front, then does it once, with the latest version, however many times the file changed meanwhile. A tab coming to the front also reads its file again, so a change VS Code did not report is seen then: in VS Code for the web, where a change made outside the browser is not always reported, that is when it shows.
 
 Nothing happens when the content on disk is the one shown: your own saves, a file touched without being changed, or a file changed and changed back while its tab was in the background.
 

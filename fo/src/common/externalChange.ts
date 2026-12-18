@@ -7,6 +7,8 @@ import { i18n } from './global';
  *
  * - only the active panel (the one the text cursor is in) acts; another one keeps the change pending
  *   until it becomes active, the latest change only;
+ * - a panel that becomes active reads its file again, also when no change was reported (VS Code
+ *   for the web may report none);
  * - without unsaved changes, a notification says so and the file is reloaded;
  * - with unsaved changes, the user chooses between keeping them (the next save overwrites the file)
  *   and loading the new version (losing them).
@@ -117,10 +119,16 @@ export class ExternalChangeMonitor implements vscode.Disposable {
         const key = target.uri.toString();
         if (!monitors.has(key)) monitors.set(key, new Set());
         monitors.get(key)!.add(this);
+        let wasActive = target.panel.active;
         this.subscriptions.push(target.panel.onDidChangeViewState(e => {
-            if (e.webviewPanel.active && this.pending) {
+            const active = e.webviewPanel.active;
+            if (active && !wasActive) {
+                // the tab comes to the front: the file is read again, also when no change was
+                // reported (VS Code for the web may report none)
+                this.pending = true;
                 this.schedule(0);
             }
+            wasActive = active;
         }));
     }
 
@@ -149,6 +157,12 @@ export class ExternalChangeMonitor implements vscode.Disposable {
             return;
         }
         const known = getKnownContent(target.uri);
+        if (known === undefined) {
+            // the panel is still loading the file: what it loads is what is on disk now
+            setKnownContent(target.uri, disk);
+            this.pending = false;
+            return;
+        }
         if (disk === known || disk === target.shown?.()) {
             setKnownContent(target.uri, disk);
             if (target.stale?.()) {
