@@ -126,10 +126,13 @@ export default function XmindNodeActions({ mind, editable }: Props) {
         // focus mode and refresh (another sheet) change the map without an event
         mind.bus.addListener('linkDiv', update);
         return () => {
-            mind.bus.removeListener('selectNodes', update);
-            mind.bus.removeListener('unselectNodes', update);
-            mind.bus.removeListener('operation', update);
-            mind.bus.removeListener('linkDiv', update);
+            // a map reloaded (the file changed on disk) is destroyed first: its bus is gone with its listeners
+            const { bus } = mind;
+            if (!bus) return;
+            bus.removeListener('selectNodes', update);
+            bus.removeListener('unselectNodes', update);
+            bus.removeListener('operation', update);
+            bus.removeListener('linkDiv', update);
         };
     }, [mind]);
 
