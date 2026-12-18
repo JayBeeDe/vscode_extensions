@@ -1,8 +1,8 @@
 import { AimOutlined, AlignCenterOutlined, AlignLeftOutlined, AlignRightOutlined, ExpandOutlined, MinusOutlined, PlusOutlined, SaveOutlined } from '@ant-design/icons';
-import { Alert, Layout, message } from 'antd';
+import { Alert, Layout } from 'antd';
 import MindElixir, { type MindElixirData, type MindElixirInstance } from 'mind-elixir';
 import { type ComponentType, useCallback, useEffect, useRef, useState } from 'react';
-import { beginDocumentSaving, cancelDocumentSaving, handler, onSaveRequest, useDocumentLoading } from '../../util/vscode';
+import { beginDocumentSaving, cancelDocumentSaving, handler, notify, onSaveRequest, useDocumentLoading } from '../../util/vscode';
 import { loadOfficeBuffer } from '../../util/loadOfficeContent';
 import { $t } from '../../i18n/i18nConfig.ts';
 import { observeVscodeThemeChange } from '../../util/vscodeTheme';
@@ -351,7 +351,7 @@ export default function XmindViewer() {
         } catch (e) {
             cancelDocumentSaving();
             setSaving(false);
-            message.error(e instanceof Error ? e.message : $t('xmind.failedSave'));
+            notify('error', e instanceof Error ? e.message : $t('xmind.failedSave'));
         }
     }, [saving, syncCurrentSheet]);
 
@@ -361,12 +361,9 @@ export default function XmindViewer() {
         }).on('saveDone', () => {
             setSaving(false);
             setDirty(false);
-            message.success({ duration: 1.5, content: $t('common.saved') });
-        }).on('saveFailed', (payload?: { message?: string }) => {
+        }).on('saveFailed', () => {
+            // VS Code already shows why the file could not be written
             setSaving(false);
-            if (payload?.message) {
-                message.error(payload.message);
-            }
         }).emit('init');
 
         return () => {
