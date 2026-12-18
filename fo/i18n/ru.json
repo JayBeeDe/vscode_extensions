@@ -1435,8 +1435,7 @@
       "exportCsvDesc": "Обычный текст, только первый лист",
       "exportXlsDesc": "Старый формат Excel",
       "exportOdsDesc": "Совместим с LibreOffice / WPS",
-      "autoFitColumns": "Автоподбор ширины столбцов",
-      "autoFitDone": "Ширина столбцов подобрана"
+      "autoFitColumns": "Автоподбор ширины столбцов"
     },
     "findReplace": {
       "title": "Найти",
@@ -1458,9 +1457,6 @@
       "goToCell": "Перейти к ячейке",
       "cellAddress": "Адрес ячейки",
       "cellContent": "Содержимое ячейки"
-    },
-    "message": {
-      "tip": "Подсказка"
     }
   },
   "pdf": {

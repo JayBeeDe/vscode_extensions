@@ -1424,8 +1424,7 @@
       "exportCsvDesc": "テキストのみ、最初のシートのみ",
       "exportXlsDesc": "旧形式の Excel",
       "exportOdsDesc": "LibreOffice / WPS と互換",
-      "autoFitColumns": "列の幅の自動調整",
-      "autoFitDone": "列の幅を調整しました"
+      "autoFitColumns": "列の幅の自動調整"
     },
     "findReplace": {
       "title": "検索",
@@ -1447,9 +1446,6 @@
       "goToCell": "セルへ移動",
       "cellAddress": "セル番地",
       "cellContent": "セルの内容"
-    },
-    "message": {
-      "tip": "ヒント"
     }
   },
   "pdf": {

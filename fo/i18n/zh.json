@@ -1317,8 +1317,7 @@
       "exportXlsDesc": "旧版 Excel 格式",
       "exportOdsLabel": "OpenDocument (.ods)",
       "exportOdsDesc": "兼容 LibreOffice / WPS",
-      "autoFitColumns": "自动调整列宽",
-      "autoFitDone": "已自动调整列宽"
+      "autoFitColumns": "自动调整列宽"
     },
     "findReplace": {
       "title": "查找",
@@ -1367,9 +1366,6 @@
       "goToCell": "转到单元格",
       "cellAddress": "单元格地址",
       "cellContent": "单元格内容"
-    },
-    "message": {
-      "tip": "提示"
     }
   },
   "markdown": {

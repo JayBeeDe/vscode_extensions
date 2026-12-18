@@ -1321,8 +1321,7 @@
       "exportCsvDesc": "Texto sin formato, solo la primera hoja",
       "exportXlsDesc": "Formato antiguo de Excel",
       "exportOdsDesc": "Compatible con LibreOffice / WPS",
-      "autoFitColumns": "Autoajustar el ancho de columnas",
-      "autoFitDone": "Ancho de columnas ajustado"
+      "autoFitColumns": "Autoajustar el ancho de columnas"
     },
     "findReplace": {
       "title": "Buscar",
@@ -1344,9 +1343,6 @@
       "goToCell": "Ir a la celda",
       "cellAddress": "Dirección de la celda",
       "cellContent": "Contenido de la celda"
-    },
-    "message": {
-      "tip": "Sugerencia"
     }
   },
   "markdown": {

@@ -20,7 +20,6 @@ import ModalValidation from './modal_validation';
 import ModalHyperlink from './modal_hyperlink';
 import SortFilter from './sort_filter';
 import SheetImages from './sheet_images';
-import { xtoast } from './message';
 import { t } from '../locale/locale';
 import { cssPrefix } from '../config';
 import { formulaMenuItems } from '../core/formula';
@@ -655,7 +654,7 @@ function paste(what, evt) {
   let refused = false;
   const pasted = data.paste(what, (msg) => {
     refused = true;
-    xtoast(t('message.tip'), msg);
+    this.trigger('notice', msg);
   });
   if (pasted) {
     sheetReset.call(this);
@@ -910,7 +909,7 @@ function overlayerMousedown(evt) {
         hyperlinkPress = null;
       }
       if (isAutofillEl && selector.arange && data.settings.mode !== 'read') {
-        if (data.autofill(selector.arange, 'all', msg => xtoast(t('message.tip'), msg))) {
+        if (data.autofill(selector.arange, 'all', msg => this.trigger('notice', msg))) {
           table.render();
         }
       }

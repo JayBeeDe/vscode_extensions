@@ -1339,8 +1339,7 @@
       "exportCsvDesc": "Texto simples, somente a primeira planilha",
       "exportXlsDesc": "Formato antigo do Excel",
       "exportOdsDesc": "Compatível com LibreOffice / WPS",
-      "autoFitColumns": "Ajustar a largura das colunas",
-      "autoFitDone": "Largura das colunas ajustada"
+      "autoFitColumns": "Ajustar a largura das colunas"
     },
     "findReplace": {
       "title": "Localizar",
@@ -1362,9 +1361,6 @@
       "goToCell": "Ir para a célula",
       "cellAddress": "Endereço da célula",
       "cellContent": "Conteúdo da célula"
-    },
-    "message": {
-      "tip": "Dica"
     }
   },
   "markdown": {

@@ -1455,7 +1455,7 @@ form fieldset {
   }
 }
 
-.@{css-prefix}-modal, .@{css-prefix}-toast {
+.@{css-prefix}-modal {
   font-size: 13px;
   position: fixed;
   z-index: 1001;
@@ -1471,11 +1471,7 @@ form fieldset {
   box-shadow: rgba(0, 0, 0, 0.2) 0px 2px 8px;
 }
 
-.@{css-prefix}-toast {
-  background-color: rgba(255,255,255,.85);
-}
-
-.@{css-prefix}-modal-header, .@{css-prefix}-toast-header {
+.@{css-prefix}-modal-header {
   font-weight: 600;
   background-clip: padding-box;
   background-color: rgba(255,255,255,.85);
@@ -1495,10 +1491,6 @@ form fieldset {
   }
 }
 
-.@{css-prefix}-toast-header {
-  color: @orange-color;
-}
-
 .@{css-prefix}-modal-header {
   border-bottom: @border-style;
   background: rgba(0, 0, 0, .08);
@@ -1506,9 +1498,7 @@ form fieldset {
 }
 
 .@{css-prefix}-modal-header,
-.@{css-prefix}-modal-content,
-.@{css-prefix}-toast-header,
-.@{css-prefix}-toast-content {
+.@{css-prefix}-modal-content {
   padding: .75em 1em;
 }
 

@@ -1325,8 +1325,7 @@
       "exportXlsDesc": "Legacy Excel format",
       "exportOdsLabel": "OpenDocument (.ods)",
       "exportOdsDesc": "Compatible with LibreOffice / WPS",
-      "autoFitColumns": "Auto fit columns",
-      "autoFitDone": "Columns auto-fitted"
+      "autoFitColumns": "Auto fit columns"
     },
     "findReplace": {
       "title": "Find",
@@ -1375,9 +1374,6 @@
       "goToCell": "Go to cell",
       "cellAddress": "Cell address",
       "cellContent": "Cell content"
-    },
-    "message": {
-      "tip": "Tip"
     }
   },
   "markdown": {

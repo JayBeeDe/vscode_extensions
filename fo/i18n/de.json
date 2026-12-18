@@ -1247,8 +1247,7 @@
       "exportXlsDesc": "Legacy-Excel-Format",
       "exportOdsLabel": "OpenDocument (.ods)",
       "exportOdsDesc": "Kompatibel mit LibreOffice / WPS",
-      "autoFitColumns": "Spaltenbreite automatisch anpassen",
-      "autoFitDone": "Spaltenbreiten angepasst"
+      "autoFitColumns": "Spaltenbreite automatisch anpassen"
     },
     "findReplace": {
       "title": "Suchen",
@@ -1270,9 +1269,6 @@
       "goToCell": "Gehe zu Zelle",
       "cellAddress": "Zelladresse",
       "cellContent": "Zellinhalt"
-    },
-    "message": {
-      "tip": "Hinweis"
     },
     "print": {
       "settings": "Druckeinstellungen",

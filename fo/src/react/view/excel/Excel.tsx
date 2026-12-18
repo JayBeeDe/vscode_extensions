@@ -1,6 +1,6 @@
 import { App, Button, Modal, Radio } from "antd";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { beginDocumentSaving, cancelDocumentSaving, handler, onSaveRequest, useDocumentLoading } from "../../util/vscode.ts";
+import { beginDocumentSaving, cancelDocumentSaving, confirmInVSCode, handler, notify, onSaveRequest, useDocumentLoading } from "../../util/vscode.ts";
 import { useTheme } from "../../util/theme.ts";
 import { loadOfficeBuffer } from "../../util/loadOfficeContent.ts";
 import './Excel.less';
@@ -36,7 +36,6 @@ function isCsvLikeExt(ext: string): boolean {
 }
 
 function ExcelViewer() {
-    const { message, modal } = App.useApp();
     const [loading, setLoading] = useState(true)
     useDocumentLoading(loading)
     const theme = useTheme()
@@ -84,8 +83,7 @@ function ExcelViewer() {
             spreadSheet.setSaveEnabled(true);
             handler.emit('change');
         }
-        message.success({ duration: 1.5, content: t('viewer.autoFitDone'), className: 'excel-save-success-message' });
-    }, [message]);
+    }, []);
 
     const handleSaveAs = useCallback(() => {
         setSaveAsVisible(true);
@@ -95,8 +93,8 @@ function ExcelViewer() {
     const reportSaveError = useCallback((error: unknown) => {
         const msg = error instanceof Error ? error.message : String(error);
         console.error(`Failed to save Excel file: ${msg}`);
-        message.error({ duration: 5, content: msg });
-    }, [message]);
+        notify('error', msg);
+    }, []);
 
     const handleSave = useCallback(async () => {
         const spreadSheet = spreadSheetRef.current;
@@ -114,69 +112,28 @@ function ExcelViewer() {
         // csv and tsv hold a single sheet
         const extraSheets = (ext === 'csv' || ext === 'tsv') && sheets.length > 1;
         if (ext !== 'xlsx' && ext !== 'xlsm' && ext !== 'xltx' && ext !== 'xltm' && (extraSheets || hasFormattingChanged(initialFormattingRef.current, sheets))) {
-            await new Promise<void>((resolve) => {
-                const dialog = modal.confirm({
-                    title: t('viewer.formatCannotPreserveTitle'),
-                    content: t(extraSheets ? 'viewer.onlyFirstSheetContent' : 'viewer.formatCannotPreserveContent', { format: ext.toUpperCase() }),
-                    okText: t('viewer.saveAsXlsx'),
-                    cancelText: t('button.cancel'),
-                    centered: true,
-                    getContainer: () => document.body,
-                    onOk: async () => {
-                        try {
-                            await export_xlsx(spreadSheet, 'xlsx', csvEncoding, { saveAs: true }, csvDelimiter);
-                        } catch (error) {
-                            reportSaveError(error);
-                            throw error;
-                        }
-                    },
-                    onCancel: () => { },
-                    footer: () => (
-                        <>
-                            <Button
-                                style={{ padding: '3px 12px', height: 'auto' }}
-                                onClick={() => dialog.destroy()}
-                            >
-                                {t('button.cancel')}
-                            </Button>
-                            <Button
-                                style={{ padding: '3px 12px', height: 'auto' }}
-                                onClick={() => {
-                                    void (async () => {
-                                        dialog.destroy();
-                                        try {
-                                            beginDocumentSaving();
-                                            await export_xlsx(spreadSheet, extRef.current, csvEncoding, { vbaSource: sourceBufferRef.current ?? undefined, csvFormat: csvFormatRef.current }, csvDelimiter);
-                                        } catch (error) {
-                                            cancelDocumentSaving();
-                                            reportSaveError(error);
-                                        }
-                                    })();
-                                }}
-                            >
-                                {t('viewer.saveAsOriginal')}
-                            </Button>
-                            <Button
-                                type="primary"
-                                style={{ padding: '3px 12px', height: 'auto' }}
-                                onClick={() => {
-                                    void (async () => {
-                                        try {
-                                            dialog.destroy();
-                                            await export_xlsx(spreadSheet, 'xlsx', csvEncoding, { saveAs: true }, csvDelimiter);
-                                        } catch (error) {
-                                            reportSaveError(error);
-                                        }
-                                    })();
-                                }}
-                            >
-                                {t('viewer.saveAsXlsx')}
-                            </Button>
-                        </>
-                    ),
-                    afterClose: () => resolve(),
-                });
-            });
+            const saveAsOriginal = t('viewer.saveAsOriginal');
+            const saveAsXlsx = t('viewer.saveAsXlsx');
+            const choice = await confirmInVSCode(
+                t('viewer.formatCannotPreserveTitle'),
+                [saveAsOriginal, saveAsXlsx],
+                t(extraSheets ? 'viewer.onlyFirstSheetContent' : 'viewer.formatCannotPreserveContent', { format: ext.toUpperCase() }),
+            );
+            if (choice === 0) {
+                try {
+                    beginDocumentSaving();
+                    await export_xlsx(spreadSheet, extRef.current, csvEncoding, { vbaSource: sourceBufferRef.current ?? undefined, csvFormat: csvFormatRef.current }, csvDelimiter);
+                } catch (error) {
+                    cancelDocumentSaving();
+                    reportSaveError(error);
+                }
+            } else if (choice === 1) {
+                try {
+                    await export_xlsx(spreadSheet, 'xlsx', csvEncoding, { saveAs: true }, csvDelimiter);
+                } catch (error) {
+                    reportSaveError(error);
+                }
+            }
             return;
         }
 
@@ -188,7 +145,7 @@ function ExcelViewer() {
             cancelDocumentSaving();
             reportSaveError(error);
         }
-    }, [modal, handleSaveAs, reportSaveError]);
+    }, [handleSaveAs, reportSaveError]);
 
     const confirmSaveAs = useCallback(async (fmt: string) => {
         const spreadSheet = spreadSheetRef.current;
@@ -325,11 +282,12 @@ function ExcelViewer() {
                 }
             });
             spreadSheet.onProtectedCellDblClick(() => {
-                message.info({ duration: 2, content: t('viewer.protectedCell'), className: 'excel-protected-cell-message' });
+                notify('info', t('viewer.protectedCell'));
             });
             spreadSheet.onValidationError((errMessage) => {
-                message.warning({ duration: 2, content: errMessage, className: 'excel-validation-error-message' });
+                notify('warning', errMessage);
             });
+            spreadSheet.onNotice((noticeMessage) => notify('warning', noticeMessage));
             spreadSheet.on('change', () => {
                 if (!fileReadOnly) {
                     spreadSheet.setSaveEnabled(true);
@@ -394,7 +352,7 @@ function ExcelViewer() {
             themeObserver.disconnect();
             clearTimeout(themeTimer);
         };
-    }, [message, handleSave, handleSaveAs, handleAutoFitColumns])
+    }, [handleSave, handleSaveAs, handleAutoFitColumns])
 
     return (
         <div className='excel-viewer'>
@@ -476,7 +434,7 @@ function ExcelViewer() {
 
 export default function Excel() {
     return (
-        <App className="excel-app" message={{ top: 16 }}>
+        <App className="excel-app">
             <ExcelViewer />
         </App>
     );

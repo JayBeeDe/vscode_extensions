@@ -1,20 +1,3 @@
-body:has(.excel-app) .ant-message {
-    left: auto !important;
-    right: 16px !important;
-    top: 16px !important;
-    width: auto !important;
-    transform: none !important;
-}
-
-body:has(.excel-app) .ant-message:has(.excel-protected-cell-message),
-body:has(.excel-app) .ant-message:has(.excel-validation-error-message),
-body:has(.excel-app) .ant-message:has(.excel-save-success-message) {
-    left: 50% !important;
-    right: auto !important;
-    top: 16px !important;
-    transform: translateX(-50%) !important;
-}
-
 body:has(.excel-app) {
     width: 100vw;
     height: 100vh;
@@ -1110,15 +1093,13 @@ body.office-adaptive .excel-viewer {
         }
     }
 
-    .x-spreadsheet-modal,
-    .x-spreadsheet-toast {
+    .x-spreadsheet-modal {
         color: var(--excel-widget-fg);
         background-color: var(--excel-widget-bg);
         border-color: var(--excel-border);
     }
 
-    .x-spreadsheet-modal-header,
-    .x-spreadsheet-toast-header {
+    .x-spreadsheet-modal-header {
         background-color: var(--excel-header-bg);
         border-bottom-color: var(--excel-border);
     }
@@ -1409,7 +1390,7 @@ body.office-dark {
         backdrop-filter: blur(20px);
     }
 
-    // ── Modal / toast ─────────────────────────────────────────────────────────
+    // ── Modal ─────────────────────────────────────────────────────────────
     .x-spreadsheet-modal {
         border-radius: 14px;
         border: 0.5px solid rgba(0, 0, 0, 0.1);
@@ -1428,13 +1409,6 @@ body.office-dark {
         overflow: hidden;
         font-family: var(--apple-font);
         font-weight: 600;
-    }
-
-    .x-spreadsheet-toast {
-        border-radius: 12px;
-        border: 0.5px solid rgba(0, 0, 0, 0.08);
-        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.1);
-        backdrop-filter: blur(20px);
     }
 
     // ── Bottom bar (sheet tabs) ───────────────────────────────────────────────
@@ -1536,13 +1510,6 @@ body.office-dark .excel-viewer {
         .x-spreadsheet-dropdown-content {
             z-index: 1100;
         }
-    }
-
-    .x-spreadsheet-toast {
-        border-radius: 12px;
-        border: 0.5px solid rgba(255, 255, 255, 0.08);
-        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
-        backdrop-filter: blur(20px);
     }
 
     .x-spreadsheet-item {

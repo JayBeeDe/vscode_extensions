@@ -581,6 +581,12 @@ export class Spreadsheet {
         return this;
     }
 
+    /** A paste or an autofill the sheet refused, with the reason (merged cells in the way). */
+    onNotice(cb: (message: string) => void): this {
+        this.sheet.on('notice', cb);
+        return this;
+    }
+
     findFirst(text: string, options: FindOptions = {}): FindMatch | null {
         return findFirstMatch(this.getData(), text, options, this.getActiveSheetIndex());
     }

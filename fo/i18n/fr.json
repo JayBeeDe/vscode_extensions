@@ -1343,8 +1343,7 @@
       "exportCsvDesc": "Texte brut, première feuille uniquement",
       "exportXlsDesc": "Ancien format Excel",
       "exportOdsDesc": "Compatible avec LibreOffice / WPS",
-      "autoFitColumns": "Ajuster la largeur des colonnes",
-      "autoFitDone": "Largeur des colonnes ajustée"
+      "autoFitColumns": "Ajuster la largeur des colonnes"
     },
     "findReplace": {
       "title": "Rechercher",
@@ -1366,9 +1365,6 @@
       "goToCell": "Atteindre la cellule",
       "cellAddress": "Adresse de la cellule",
       "cellContent": "Contenu de la cellule"
-    },
-    "message": {
-      "tip": "Astuce"
     }
   },
   "markdown": {
