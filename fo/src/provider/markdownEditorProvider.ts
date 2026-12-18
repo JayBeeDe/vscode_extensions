@@ -22,6 +22,7 @@ import {
 import { parseWebviewResourceUri } from '@/common/webviewUri';
 import { consumePendingMatch, openInEditor, openMarkdownAsText } from '@/service/markdown/searchReveal';
 import { ExternalChangeMonitor, getKnownContent, setKnownContent } from '@/common/externalChange';
+import { showNotification } from '@/common/notify';
 import { folderHasMarkdownReadme, folderOfView, folderViewUri, isFolder, openFolderView, openInPlaceOf, previousFolderOf } from '@/service/markdown/folderView';
 
 async function exists(uri: vscode.Uri): Promise<boolean> {
@@ -417,7 +418,7 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
             handler.emit('importedMermaid', { name, code });
         }).on('importMermaidInvalid', ({ name, error }: { name: string; error: string }) => {
             void vscode.window.showErrorMessage(i18n('markdown.mermaidInvalid', { name, error }));
-        }).on('developerTool', () => {
+        }).on('notify', showNotification).on('developerTool', () => {
             vscode.commands.executeCommand('workbench.action.toggleDevTools')
         }).on('openExternal', (url: string) => {
             if (url) {

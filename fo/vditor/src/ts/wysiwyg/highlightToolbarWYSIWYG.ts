@@ -32,7 +32,6 @@ import {
 } from "../util/selection";
 import {afterRenderEvent} from "./afterRenderEvent";
 import {updateActiveHeadingMarker} from "../util/updateActiveHeadingMarker";
-import {showToast} from "../ui/toast";
 import {codicon} from "../util/codicon";
 import {updateTableHandle} from "./tableHandle";
 import {resolveAdjacentElementFromRange} from "../util/rangeAdjacentElement";
@@ -540,10 +539,8 @@ export const genLinkRefPopover = (vditor: IVditor, linkRefElement: HTMLElement) 
     copy.setAttribute("aria-label", window.VditorI18n.copy);
     copy.className = "vditor-link-popover__button vditor-link-popover__button--copy";
     copy.innerHTML = `<span class="vditor-link-popover__button-icon">${codicon("copy")}</span>`;
-    copy.onclick = async () => {
-        if (await copyRef()) {
-            showToast(vditor, window.VditorI18n.linkRefCopied || window.VditorI18n.copied);
-        }
+    copy.onclick = () => {
+        void copyRef();
     };
 
     const remove = document.createElement("button");
@@ -720,10 +717,8 @@ export const genAPopover = (vditor: IVditor, aElement: HTMLElement) => {
     copy.setAttribute("aria-label", window.VditorI18n.copy);
     copy.className = "vditor-link-popover__button vditor-link-popover__button--copy";
     copy.innerHTML = `<span class="vditor-link-popover__button-icon">${codicon("copy")}</span>`;
-    copy.onclick = async () => {
-        if (await copyLink()) {
-            showToast(vditor, window.VditorI18n.linkCopied || window.VditorI18n.copied);
-        }
+    copy.onclick = () => {
+        void copyLink();
     };
 
     const remove = document.createElement("button");
@@ -842,10 +837,8 @@ export const genImagePopoverForElement = (vditor: IVditor, imgElement: HTMLImage
     copy.setAttribute("aria-label", window.VditorI18n.copy);
     copy.className = "vditor-link-popover__button vditor-link-popover__button--copy";
     copy.innerHTML = `<span class="vditor-link-popover__button-icon">${codicon("copy")}</span>`;
-    copy.onclick = async () => {
-        if (await copySrc()) {
-            showToast(vditor, window.VditorI18n.linkCopied || window.VditorI18n.copied);
-        }
+    copy.onclick = () => {
+        void copySrc();
     };
 
     const remove = document.createElement("button");

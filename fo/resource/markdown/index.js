@@ -365,6 +365,10 @@ async function openMarkdown(md) {
     changeEditorFontSize(size) {
       handler.emit('editorFontSize', size)
     },
+    // the editor's messages (a copy that failed) show as VS Code notifications
+    notify(text, level) {
+      handler.emit('notify', { level, text })
+    },
     input(content) {
       handler.emit("save", formatForFile(restoreWorkspaceBaseUrls(content, workspaceBaseUrl)))
     },

@@ -1,3 +1,4 @@
+import {notify} from "../ui/notify";
 import {getEditorRange, setSelectionFocus} from "../util/selection";
 import {getElement} from "./getElement";
 import {setHeaders} from "./setHeaders";
@@ -15,10 +16,8 @@ class Upload {
 }
 
 const validateFile = (vditor: IVditor, files: File[]) => {
-    vditor.tip.hide();
     const uploadFileList = [];
     let errorTip = "";
-    let uploadingStr = "";
     const lang: keyof II18n | "" = vditor.options.lang;
     const options: IOptions = vditor.options;
 
@@ -38,7 +37,6 @@ const validateFile = (vditor: IVditor, files: File[]) => {
 
         const lastIndex = file.name.lastIndexOf(".");
         const fileExt = file.name.substr(lastIndex);
-        const filename = vditor.options.upload.filename(file.name.substr(0, lastIndex)) + fileExt;
 
         if (vditor.options.upload.accept) {
             const isAccept = vditor.options.upload.accept.split(",").some((item) => {
@@ -63,11 +61,12 @@ const validateFile = (vditor: IVditor, files: File[]) => {
 
         if (validate) {
             uploadFileList.push(file);
-            uploadingStr += `<li>${filename} ${window.VditorI18n.uploading}</li>`;
         }
     }
 
-    vditor.tip.show(`<ul>${errorTip}${uploadingStr}</ul>`);
+    if (errorTip) {
+        notify(vditor, `<ul>${errorTip}</ul>`, "error");
+    }
 
     return uploadFileList;
 };
@@ -93,9 +92,7 @@ const genUploadedLabel = (responseText: string, vditor: IVditor) => {
     }
 
     if (errorTip) {
-        vditor.tip.show(errorTip);
-    } else {
-        vditor.tip.hide();
+        notify(vditor, errorTip, "error");
     }
 
     let succFileText = "";
@@ -159,7 +156,7 @@ const uploadFiles =
                 element.value = "";
             }
             if (typeof isValidate === "string") {
-                vditor.tip.show(isValidate);
+                notify(vditor, isValidate, "error");
                 return;
             }
             return;
@@ -169,7 +166,7 @@ const uploadFiles =
             if (element) {
                 element.value = "";
             }
-            vditor.tip.show("please config: options.upload.url");
+            notify(vditor, "please config: options.upload.url", "error");
             return;
         }
 
@@ -180,7 +177,7 @@ const uploadFiles =
         if (vditor.options.upload.validate) {
             const isValidate = vditor.options.upload.validate(fileList);
             if (typeof isValidate === "string") {
-                vditor.tip.show(isValidate);
+                notify(vditor, isValidate, "error");
                 return;
             }
         }
@@ -236,7 +233,7 @@ const uploadFiles =
                     if (vditor.options.upload.error) {
                         vditor.options.upload.error(xhr.responseText);
                     } else {
-                        vditor.tip.show(xhr.responseText);
+                        notify(vditor, xhr.responseText, "error");
                     }
                 }
                 if (element) {

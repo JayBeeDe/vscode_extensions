@@ -3,6 +3,7 @@ import { isCmCodeBlock, isInsideCodeMirror } from "../codeBlock/codeMirrorManage
 import { input as IRInput } from "../ir/input";
 import { processAfterRender } from "../ir/process";
 import { uploadFiles } from "../upload/index";
+import { notify } from "../ui/notify";
 import { setHeaders } from "../upload/setHeaders";
 import { afterRenderEvent } from "../wysiwyg/afterRenderEvent";
 import { input } from "../wysiwyg/input";
@@ -1612,7 +1613,7 @@ export const paste = async (vditor: IVditor, event: (ClipboardEvent | DragEvent)
                         }
                         const responseJSON = JSON.parse(responseText);
                         if (responseJSON.code !== 0) {
-                            vditor.tip.show(responseJSON.msg);
+                            notify(vditor, responseJSON.msg, "error");
                             return;
                         }
                         const original = responseJSON.data.originalURL;
@@ -1625,7 +1626,7 @@ export const paste = async (vditor: IVditor, event: (ClipboardEvent | DragEvent)
                         }
                         execAfterRender(vditor);
                     } else {
-                        vditor.tip.show(xhr.responseText);
+                        notify(vditor, xhr.responseText, "error");
                     }
                     if (vditor.options.upload.linkToImgCallback) {
                         vditor.options.upload.linkToImgCallback(xhr.responseText);

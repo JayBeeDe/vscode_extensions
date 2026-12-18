@@ -584,6 +584,9 @@ interface IOptions {
 
     /** Fired when ⌘/ctrl+wheel changes the document font size */
     changeEditorFontSize?(size: number): void;
+
+    /** Shows a message (an error, a warning) as a notification of the page that hosts the editor */
+    notify?(message: string, level: "info" | "warning" | "error"): void;
 }
 
 interface IEChart {

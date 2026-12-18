@@ -1,4 +1,4 @@
-import { showToast } from "../ui/toast";
+import { notify } from "../ui/notify";
 import { codicon } from "../util/codicon";
 import { copyText } from "./mermaidChrome";
 
@@ -38,7 +38,7 @@ export const ensureMathCopyButton = (vditor: IVditor, preview: HTMLElement, bloc
                 setTimeout(() => { icon.className = "codicon codicon-copy"; }, 1500);
             }
         }, () => {
-            showToast(vditor, window.VditorI18n.copyFailed, 1000, "error");
+            notify(vditor, window.VditorI18n.copyFailed, "error");
         });
     });
     preview.appendChild(button);

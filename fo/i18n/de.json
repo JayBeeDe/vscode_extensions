@@ -1449,8 +1449,6 @@
     "italic": "Kursiv",
     "language": "Sprache",
     "line": "Linie",
-    "linkCopied": "Link kopiert",
-    "linkRefCopied": "Text kopiert",
     "linkRef": "Linkverweis",
     "list": "Liste",
     "more": "Mehr",
@@ -1472,7 +1470,6 @@
     "update": "Aktualisieren",
     "upload": "Bild",
     "uploadError": "Fehler beim Hochladen",
-    "uploading": "wird hochgeladen...",
     "aiSave": "Speichern",
     "aiCancel": "Abbrechen",
     "aiDelete": "Löschen"

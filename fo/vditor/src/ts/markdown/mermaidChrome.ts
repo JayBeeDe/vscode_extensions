@@ -1,6 +1,6 @@
 import { shownMermaidTheme } from "../ui/setMermaidTheme";
 import { codicon } from "../util/codicon";
-import { showToast } from "../ui/toast";
+import { notify } from "../ui/notify";
 
 const MERMAID_HOST_CLASS = "vditor-mermaid-host";
 const MERMAID_CHROME_CLASS = "vditor-mermaid-chrome";
@@ -76,7 +76,7 @@ export const ensureMermaidChrome = (vditor: IVditor, mermaidElement: HTMLElement
                 setTimeout(() => { icon.className = "codicon codicon-copy"; }, 1500);
             }
         }, () => {
-            showToast(vditor, window.VditorI18n.copyFailed, 1000, "error");
+            notify(vditor, window.VditorI18n.copyFailed, "error");
         });
     });
 };
