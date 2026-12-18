@@ -43,6 +43,23 @@ The Explorer's **Navigation** section lists the pages, sheets or slides of these
 
 `markdown/Showcase.md`, or a text file, shows "The active editor has no pages, sheets or slides."
 
+## Changed on disk
+
+What every editor and viewer does when the open file is changed by another program or another VS Code window: a notification and a reload when it has no unsaved changes, a notification with a choice (**Keep My Changes** / **Load the New Version**) when it has some, only for the active tab. The file to try it with is [`markdown/Changed-On-Disk.md`](markdown/Changed-On-Disk.md); for the other viewers, a copy of one of their samples (`cp spreadsheet/comma-utf8.csv /tmp/people.csv`, then open `/tmp/people.csv`), changed with a command that fits it (`printf 'x,1\n' >> /tmp/people.csv`, or `cp` of another sample over it). Run the commands from `fo/test/`, and `git checkout markdown/Changed-On-Disk.md` afterwards.
+
+| Step | What to check |
+| ---- | ------------- |
+| Open the file, no edits; `echo "Added by a terminal." >> markdown/Changed-On-Disk.md` | A notification "Changed-On-Disk.md changed on disk and was reloaded."; the spinner over the old version, then the new line under **Appended**. |
+| The same command several times in a row, quickly | One notification and one reload, with every line. |
+| `touch markdown/Changed-On-Disk.md` | Nothing: the content did not change. |
+| Edit the file in the editor and save it (Ctrl+S) | Nothing: our own save is no external change. |
+| Edit without saving; append a line from the terminal | A notification, bottom right: **Keep My Changes** keeps the edits (the next save writes them over the file: VS Code may first say the file on disk is newer, choose **Overwrite**); **Load the New Version** shows the file from disk and drops the edits. |
+| Open another tab in front, append a line, append another one, then come back to the file | Nothing while the other tab is in front; coming back, one notification and one reload with both lines (or the notification with the choice, with unsaved edits). |
+| Change it and change it back (`cp` a copy over it, then the original back) while another tab is in front | Nothing when coming back: the content is the one shown. |
+| `cp markdown/Changed-On-Disk.md /tmp/x.md && echo "Replaced." >> /tmp/x.md && mv /tmp/x.md markdown/Changed-On-Disk.md` (a save by rename, as many editors do) | Reloaded, as for an append. |
+| The same file open in a second VS Code window: edit and save it there | The first window reloads it (it is another program for it); the second shows nothing. |
+| The same file open in two foss-office tabs of one window | Changed from a terminal: one notification, in the active tab; the other tab shows the new version when it comes to the front. |
+
 ## Regenerating
 
 ```sh

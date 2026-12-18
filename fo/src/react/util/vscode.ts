@@ -1,15 +1,22 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 
 const vscode = window['acquireVsCodeApi']?.();
 export { vscode as vscodeApi };
 const postMessage = (message) => { if (vscode) { vscode.postMessage(message) } }
 
 const events = {}
+/** how many times the file was sent (`open`): a reload is one more */
+let opens = 0;
+const openListeners = new Set<(count: number) => void>();
 function receive({ data }) {
     if (!data)
         return;
     if (events[data.type]) {
         events[data.type](data.content);
+    }
+    if (data.type === 'open') {
+        opens++;
+        openListeners.forEach(listener => listener(opens));
     }
 }
 window.addEventListener('message', receive)
@@ -71,9 +78,18 @@ export function cancelDocumentSaving() {
     handler.emit('saving', false);
 }
 
-/** Keeps the loading screen in step with a viewer's `loading` state. */
+/**
+ * Keeps the loading screen in step with a viewer's `loading` state. A reload (the file changed on
+ * disk) shows the loading screen as soon as the file arrives (loadingStatus.ts): it is told again
+ * after each `open`, since a quick load sets `loading` to true and back to false within one render.
+ */
 export function useDocumentLoading(loading: boolean) {
-    useEffect(() => setDocumentLoading(loading), [loading]);
+    const [opened, setOpened] = useState(opens);
+    useEffect(() => {
+        openListeners.add(setOpened);
+        return () => { openListeners.delete(setOpened); };
+    }, []);
+    useEffect(() => setDocumentLoading(loading), [loading, opened]);
 }
 
 export function isCompose(e) {

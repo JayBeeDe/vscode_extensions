@@ -85,6 +85,13 @@
       "readFailed": "Datei konnte nicht gelesen werden",
       "gitExited": "git wurde mit Code {code} beendet"
     },
+    "externalChange": {
+      "reloaded": "{name} wurde auf dem Datenträger geändert und neu geladen.",
+      "conflict": "{name} wurde auf dem Datenträger geändert und hat nicht gespeicherte Änderungen.",
+      "conflictDetail": "Meine Änderungen behalten: Beim nächsten Speichern überschreiben sie die Datei auf dem Datenträger. Neue Version laden: Die nicht gespeicherten Änderungen gehen verloren.",
+      "keepMine": "Meine Änderungen behalten",
+      "loadNew": "Neue Version laden"
+    },
     "parquet": {
       "rows": "Zeilen",
       "columns": "Spalten",

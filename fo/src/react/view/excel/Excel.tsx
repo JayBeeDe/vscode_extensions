@@ -355,6 +355,8 @@ function ExcelViewer() {
             const fileReadOnly = payload.readOnly === true;
             readOnlyRef.current = fileReadOnly;
             setReadOnly(fileReadOnly);
+            // a reload (the file changed on disk) shows the loading screen until the new version is drawn
+            setLoading(true);
             const generation = ++loadGeneration;
             loadOfficeBuffer(payload).then(async (buffer) => {
                 if (generation !== loadGeneration) {

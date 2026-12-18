@@ -56,6 +56,19 @@ const OVERLAY_STYLE = `
     background: color-mix(in srgb, var(--vscode-focusBorder, var(--vscode-textLink-foreground, #0e70c0)) 45%, transparent);
     color: inherit;
 }
+/* a reload (the file changed on disk): the spinner over the old version, dimmed */
+#office-loading.office-loading--refresh {
+    background: color-mix(in srgb, var(--vscode-editor-background, #1e1e1e) 55%, transparent);
+}
+#office-loading-snapshot {
+    position: fixed;
+    inset: 0;
+    z-index: 2147482999;
+    overflow: hidden;
+    margin: 0;
+    pointer-events: none;
+    background: var(--vscode-editor-background, #1e1e1e);
+}
 @keyframes office-loading-spin {
     to { transform: rotate(360deg); }
 }
@@ -119,6 +132,87 @@ function savingLabel(uri: vscode.Uri): string {
     return i18n('saving.document', { kind: documentKind(getFileSuffix(name)), name });
 }
 
+/**
+ * After the first load, the loading screen is a reload's (the file changed on disk): see-through,
+ * over the old version. A viewer that gets the file again (`open`) may clear its view at once: a
+ * still copy of it (its canvases drawn in) stays in front until the new version is drawn. First thing
+ * of the page's head, so that its message listener runs before any viewer's own.
+ */
+const REFRESH_SCRIPT = `(() => {
+    let overlay = null;
+    let shown = false;
+    let snapshot = null;
+    let expiry;
+    const removeSnapshot = () => {
+        clearTimeout(expiry);
+        const old = snapshot;
+        snapshot = null;
+        // once the new version is painted
+        if (old) requestAnimationFrame(() => requestAnimationFrame(() => old.remove()));
+    };
+    document.addEventListener('DOMContentLoaded', () => {
+        overlay = document.getElementById('office-loading');
+        if (!overlay) return;
+        new MutationObserver(() => {
+            const done = overlay.classList.contains('office-loading--done');
+            if (done) {
+                shown = true;
+                removeSnapshot();
+            } else if (shown && !overlay.classList.contains('office-loading--refresh')) {
+                // (adding a class it has would still change the attribute: this observer again, endlessly)
+                overlay.classList.add('office-loading--refresh');
+            }
+        }).observe(overlay, { attributes: true, attributeFilter: ['class'] });
+    });
+    const takeSnapshot = () => {
+        const copy = document.createElement('div');
+        copy.id = 'office-loading-snapshot';
+        copy.setAttribute('aria-hidden', 'true');
+        for (const child of Array.from(document.body.children)) {
+            if (child === overlay || child.tagName === 'SCRIPT' || child.tagName === 'STYLE' || child.id === copy.id) continue;
+            const clone = child.cloneNode(true);
+            const from = [child, ...child.querySelectorAll('*')];
+            const to = [clone, ...clone.querySelectorAll('*')];
+            from.forEach((element, i) => {
+                const target = to[i];
+                if (!target) return;
+                if (element.tagName === 'CANVAS') {
+                    try { target.getContext('2d').drawImage(element, 0, 0); } catch { }
+                } else if (element.tagName === 'IFRAME') {
+                    // not loaded twice: its size only
+                    const box = document.createElement('div');
+                    box.style.cssText = element.style.cssText;
+                    box.className = element.className;
+                    target.replaceWith(box);
+                }
+                if (element.scrollTop || element.scrollLeft) {
+                    target.dataset.officeScroll = element.scrollTop + ',' + element.scrollLeft;
+                }
+                if ('value' in element && typeof element.value === 'string' && element.tagName !== 'BUTTON') {
+                    try { target.value = element.value; } catch { }
+                }
+            });
+            copy.appendChild(clone);
+        }
+        document.body.appendChild(copy);
+        copy.querySelectorAll('[data-office-scroll]').forEach(element => {
+            const [top, left] = element.dataset.officeScroll.split(',');
+            element.scrollTop = Number(top);
+            element.scrollLeft = Number(left);
+        });
+        snapshot?.remove();
+        snapshot = copy;
+        clearTimeout(expiry);
+        expiry = setTimeout(removeSnapshot, 30000);
+    };
+    window.addEventListener('message', ({ data }) => {
+        if (!overlay || !shown || data?.type !== 'open') return;
+        try { takeSnapshot(); } catch (error) { console.error(error); }
+        overlay.classList.add('office-loading--refresh');
+        overlay.classList.remove('office-loading--done');
+    }, true);
+})();`;
+
 /** The webview's HTML with the loading screen as the first thing of its body. */
 export function withLoadingOverlay(html: string, uri: vscode.Uri): string {
     const label = escapeHtml(loadingLabel(uri));
@@ -127,7 +221,9 @@ export function withLoadingOverlay(html: string, uri: vscode.Uri): string {
         + `<div class="office-loading__spinner"></div>`
         + `<div class="office-loading__label">${label}</div>`
         + `</div>`;
-    return html.replace(/<body\b[^>]*>/i, (body) => body + overlay);
+    return html
+        .replace(/<head\b[^>]*>/i, (head) => `${head}<script>${REFRESH_SCRIPT}</script>`)
+        .replace(/<body\b[^>]*>/i, (body) => body + overlay);
 }
 
 /**

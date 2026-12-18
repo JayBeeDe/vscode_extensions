@@ -84,6 +84,13 @@
       "readFailed": "读取文件失败",
       "gitExited": "git 已退出，退出码 {code}"
     },
+    "externalChange": {
+      "reloaded": "{name} 已在磁盘上更改，并已重新加载。",
+      "conflict": "{name} 已在磁盘上更改，但它有未保存的更改。",
+      "conflictDetail": "保留我的更改：下次保存时将覆盖磁盘上的文件。加载新版本：未保存的更改将丢失。",
+      "keepMine": "保留我的更改",
+      "loadNew": "加载新版本"
+    },
     "parquet": {
       "rows": "行数",
       "columns": "列数",

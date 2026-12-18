@@ -86,6 +86,13 @@
       "readFailed": "Impossible de lire le fichier",
       "gitExited": "git s'est arrêté avec le code {code}"
     },
+    "externalChange": {
+      "reloaded": "{name} a été modifié sur le disque et a été rechargé.",
+      "conflict": "{name} a été modifié sur le disque, et il a des modifications non enregistrées.",
+      "conflictDetail": "Garder mes modifications : le prochain enregistrement les écrit par-dessus le fichier sur le disque. Charger la nouvelle version : les modifications non enregistrées sont perdues.",
+      "keepMine": "Garder mes modifications",
+      "loadNew": "Charger la nouvelle version"
+    },
     "parquet": {
       "rows": "Lignes",
       "columns": "Colonnes",

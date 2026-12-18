@@ -88,6 +88,13 @@
       "readFailed": "Failed to read file",
       "gitExited": "git exited with code {code}"
     },
+    "externalChange": {
+      "reloaded": "{name} changed on disk and was reloaded.",
+      "conflict": "{name} changed on disk, and it has unsaved changes.",
+      "conflictDetail": "Keep my changes: the next save writes them over the file on disk. Load the new version: the unsaved changes are lost.",
+      "keepMine": "Keep My Changes",
+      "loadNew": "Load the New Version"
+    },
     "parquet": {
       "rows": "Rows",
       "columns": "Columns",

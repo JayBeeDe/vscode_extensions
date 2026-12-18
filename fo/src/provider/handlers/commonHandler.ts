@@ -5,13 +5,11 @@ import { isUriReadOnly } from '@/common/fileReadOnly';
 import { Uri, workspace } from 'vscode';
 import { i18n } from '@/common/global';
 import { openInEditor } from '@/service/markdown/searchReveal';
-import { emitFileOfficeOpen, emitVirtualOfficeOpen, isVirtualUri } from '@/provider/handlers/officeContent';
+import { emitFileOfficeOpen, emitVirtualOfficeOpen, isVirtualUri, readUriBytes } from '@/provider/handlers/officeContent';
 import { OfficeDocument } from '@/provider/handlers/officeDocument';
 import { officeViewType } from '@/provider/officeViewTypes';
 import { beginDocumentSaving, endViewerSaving, trackViewerSaving } from '@/common/loadingStatus';
-
-const fileSaveTimes: Record<string, number> = {};
-const INTERNAL_SAVE_CHANGE_WINDOW_MS = 1500;
+import { ExternalChangeMonitor, fingerprint, ownWrite, setKnownContent } from '@/common/externalChange';
 
 function buildDefaultXlsxUri(uri: Uri): Uri {
     const { dir, name } = parse(uri.fsPath);
@@ -58,9 +56,13 @@ async function openLink(documentUri: Uri, link: string) {
     await vscode.env.openExternal(target);
 }
 
-export function shouldSkipFileChange(uri: Uri): boolean {
-    const lastSaveTime = fileSaveTimes[uri.toString()];
-    return !!(lastSaveTime && Date.now() - lastSaveTime < INTERNAL_SAVE_CHANGE_WINDOW_MS);
+/** The fingerprint of the file on disk, or undefined when it can't be read (deleted, moved). */
+async function diskFingerprint(uri: Uri): Promise<string | undefined> {
+    try {
+        return await fingerprint(await readUriBytes(uri));
+    } catch {
+        return undefined;
+    }
 }
 
 /** The Save As dialog's file type: its label is translated (host.saveAs.filter.<ext>). */
@@ -102,9 +104,7 @@ async function saveContentAs(document: OfficeDocument, content: Uint8Array, targ
         handler?.emit('saveFailed');
         return false;
     }
-    fileSaveTimes[target.toString()] = Date.now();
     await writeOrReport(document, target, content);
-    fileSaveTimes[target.toString()] = Date.now();
     // the document itself is not saved by a Save As
     handler?.emit("saveAsDone");
     await vscode.commands.executeCommand('vscode.openWith', target, officeViewType(target.path) ?? 'default');
@@ -118,7 +118,8 @@ async function saveContentAs(document: OfficeDocument, content: Uint8Array, targ
 async function writeOrReport(document: OfficeDocument, target: Uri, content: Uint8Array) {
     const endSaving = beginDocumentSaving(document.handler, target);
     try {
-        await workspace.fs.writeFile(target, content);
+        // this window's own write: its watcher event is no external change
+        await ownWrite(target, await fingerprint(content), () => workspace.fs.writeFile(target, content));
     } catch (error) {
         document.handler?.emit('saveFailed', { message: error instanceof Error ? error.message : String(error) });
         throw error;
@@ -139,9 +140,7 @@ async function writeDocument(document: OfficeDocument, content: Uint8Array) {
         handler?.emit('saveDone');
         return;
     }
-    fileSaveTimes[uri.toString()] = Date.now();
     await writeOrReport(document, uri, content);
-    fileSaveTimes[uri.toString()] = Date.now();
     document.dirty = false;
     handler?.emit('saveDone');
 }
@@ -156,14 +155,13 @@ export async function saveOfficeDocument(document: OfficeDocument) {
 /** Called by VS Code for File > Save As. */
 export async function saveOfficeDocumentAs(document: OfficeDocument, target: Uri) {
     const content = await document.requestContent(false);
-    fileSaveTimes[target.toString()] = Date.now();
     await writeOrReport(document, target, content);
 }
 
 export async function revertOfficeDocument(document: OfficeDocument) {
     document.dirty = false;
     document.pendingContent = undefined;
-    await document.reload?.(true);
+    await document.reload?.();
 }
 
 /** Run the save through VS Code so that it knows the document is no longer dirty. */
@@ -181,11 +179,10 @@ export function handleCommonEvent(document: OfficeDocument, handler: Handler) {
     const uri = document.uri;
     document.handler = handler;
     let restoreBackup = !!document.backupUri;
-    const send = async (force = false) => {
-        if (!force && (shouldSkipFileChange(uri) || document.dirty)) {
-            // keep unsaved edits when the file changes on disk
-            return;
-        }
+    /** Send the file to the webview, which shows its spinner over the old version until the new one is drawn. */
+    const send = async () => {
+        // what the webview shows is what is on disk now (a backup restored is unsaved changes over it)
+        const known = diskFingerprint(uri).then(value => setKnownContent(uri, value));
         document.readOnly = await isUriReadOnly(uri);
         // the panel may have been closed while awaiting
         if (handler.disposed) {
@@ -200,18 +197,36 @@ export function handleCommonEvent(document: OfficeDocument, handler: Handler) {
             void emitVirtualOfficeOpen(handler, uri);
             return;
         }
+        await known;
         await emitFileOfficeOpen(handler, uri, handler.panel.webview);
     }
     document.reload = send;
+    const monitor = new ExternalChangeMonitor({
+        uri,
+        panel: handler.panel,
+        readDisk: () => diskFingerprint(uri),
+        isDirty: () => document.dirty,
+        reload: send,
+        discardAndReload: async () => {
+            // through VS Code, so that it knows the document is no longer dirty (revertOfficeDocument)
+            try {
+                await vscode.commands.executeCommand('workbench.action.files.revert', uri);
+            } catch {
+                // reverted by hand: VS Code may still show it as modified until the next save
+            }
+            if (document.dirty) {
+                await revertOfficeDocument(document);
+            }
+        },
+    });
     trackViewerSaving(handler, uri);
     handler
         .on("editInVSCode", (full: boolean) => {
             const side = full ? vscode.ViewColumn.Active : vscode.ViewColumn.Beside;
             vscode.commands.executeCommand('vscode.openWith', uri, "default", side);
         })
-        // the skip window only filters our own writes reported by the file watcher; a new panel always loads
-        .on("init", () => { void send(true); })
-        .on("fileChange", () => { void send(); })
+        .on("init", () => { void send(); })
+        .on("fileChange", () => monitor.check())
         .on("change", () => {
             document.markDirty();
         })
@@ -244,7 +259,5 @@ export function handleCommonEvent(document: OfficeDocument, handler: Handler) {
                 void openLink(uri, url);
             }
         })
-        .on('dispose', () => {
-            delete fileSaveTimes[uri.toString()];
-        })
+        .on('dispose', () => monitor.dispose())
 }

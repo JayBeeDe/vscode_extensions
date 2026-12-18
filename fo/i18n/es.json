@@ -86,6 +86,13 @@
       "readFailed": "No se pudo leer el archivo",
       "gitExited": "git terminó con el código {code}"
     },
+    "externalChange": {
+      "reloaded": "{name} cambió en el disco y se ha recargado.",
+      "conflict": "{name} cambió en el disco y tiene cambios sin guardar.",
+      "conflictDetail": "Conservar mis cambios: el próximo guardado los escribe sobre el archivo del disco. Cargar la nueva versión: los cambios sin guardar se pierden.",
+      "keepMine": "Conservar mis cambios",
+      "loadNew": "Cargar la nueva versión"
+    },
     "parquet": {
       "rows": "Filas",
       "columns": "Columnas",

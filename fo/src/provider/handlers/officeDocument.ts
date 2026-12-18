@@ -17,8 +17,8 @@ export class OfficeDocument implements vscode.CustomDocument {
     dirty = false;
     /** content the webview saved on its own, waiting for VS Code to run the save */
     pendingContent?: Uint8Array;
-    /** send the file to the webview again; `force` reloads even with unsaved edits */
-    reload?: (force?: boolean) => Promise<void>;
+    /** send the file on disk to the webview again, over any unsaved edits */
+    reload?: () => Promise<void>;
 
     private waiter?: ContentWaiter;
     private queue: Promise<unknown> = Promise.resolve();

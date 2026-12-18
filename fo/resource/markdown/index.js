@@ -447,6 +447,25 @@ async function openMarkdown(md) {
         editor.setValue(Vditor.prepareMarkdown(content));
         editor.markSaved();
       };
+      // the file changed on disk, reloaded (src/common/externalChange.ts): the spinner over the old
+      // version until the new one is drawn
+      let reloads = 0;
+      handler.on("reload", content => {
+        const reload = ++reloads;
+        pendingUpdate = null;
+        window.setDocumentLoading(true);
+        // the spinner is painted first
+        requestAnimationFrame(() => setTimeout(() => {
+          if (reload !== reloads) return;
+          try {
+            applyUpdate(content);
+          } finally {
+            requestAnimationFrame(() => requestAnimationFrame(() => {
+              if (reload === reloads) window.setDocumentLoading(false);
+            }));
+          }
+        }, 0));
+      })
       handler.on("update", content => {
         const focusedFrontMatter = document.querySelector("[data-type='yaml-front-matter'].vditor-code-block--cm .cm-editor.cm-focused");
         if (focusedFrontMatter) {

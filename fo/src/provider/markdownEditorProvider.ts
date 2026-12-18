@@ -21,6 +21,7 @@ import {
 } from '@/service/markdown/blockScroll';
 import { parseWebviewResourceUri } from '@/common/webviewUri';
 import { consumePendingMatch, openInEditor, openMarkdownAsText } from '@/service/markdown/searchReveal';
+import { ExternalChangeMonitor, getKnownContent, setKnownContent } from '@/common/externalChange';
 import { folderHasMarkdownReadme, folderOfView, folderViewUri, isFolder, openFolderView, openInPlaceOf, previousFolderOf } from '@/service/markdown/folderView';
 
 async function exists(uri: vscode.Uri): Promise<boolean> {
@@ -256,10 +257,24 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
             // re-parsing on every keystroke (ANTLR token recognition errors in console).
             documentSyncTimer = setTimeout(() => void flushDocumentSync(), 400);
         };
+        const externalChanges = readOnly ? undefined : this.watchExternalChanges(document, handler, {
+            shown: () => content,
+            show: (text) => {
+                content = text;
+                this.updateCount(content, handler);
+                handler.emit("reload", text);
+            },
+            cancelPendingEdits: () => {
+                clearTimeout(documentSyncTimer);
+                documentSyncTimer = undefined;
+                pendingDocumentSync = undefined;
+            },
+        });
         const config = vscode.workspace.getConfiguration("foss-office.markdown");
         registerMarkdownWebview(uri, handler);
         bindTheme(handler);
         handler.panel.onDidDispose(() => {
+            externalChanges?.dispose();
             void flushDocumentSync();
             unregisterMarkdownWebview(uri, handler);
             if (this.countOwner === handler) {
@@ -289,14 +304,23 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
             this.countOwner = handler;
             this.updateCount(content, handler)
             this.countStatus.show()
-        }).on("externalUpdate", e => {
+        }).on("externalUpdate", async e => {
             // our own edits come back here with the same text; anything else (save participants
-            // trimming whitespace, other editors) is applied to the webview
+            // trimming whitespace, other editors of this window) is applied to the webview
             const updatedText = e.document.getText()?.replace(/\r/g, '');
             if (content == updatedText || appliedTexts.has(updatedText)) return;
-            content = updatedText;
+            if (externalChanges && await externalChanges.isReloadFromDisk()) {
+                // VS Code reloaded the file another program changed: shown when the panel is active
+                return;
+            }
+            // the text may have changed again meanwhile
+            const latest = document.getText().replace(/\r/g, '');
+            if (content == latest || appliedTexts.has(latest)) return;
+            content = latest;
             this.updateCount(content, handler)
-            handler.emit("update", updatedText)
+            handler.emit("update", latest)
+        }).on("fileChange", () => {
+            externalChanges?.check();
         }).on("command", (command) => {
             vscode.commands.executeCommand(command)
         }).on("searchTag", (tag: string) => {
@@ -409,6 +433,115 @@ export class MarkdownEditorProvider implements vscode.CustomTextEditorProvider {
         webview.html = withLoadingOverlay(Util.buildPath(
             indexHtml.replace("{{baseUrl}}", baseUrl), webview, contextUri
         ), uri);
+    }
+
+    /**
+     * The file changed on disk by another VS Code window or another program (externalChange.ts).
+     * VS Code owns the text document: it reloads it by itself when it has no unsaved changes, and
+     * keeps them otherwise; the webview is told only when the panel is active.
+     */
+    private watchExternalChanges(document: vscode.TextDocument, handler: Handler, view: { shown(): string; show(text: string): void; cancelPendingEdits(): void }) {
+        const uri = document.uri;
+        const normalize = (text: string) => text.replace(/\r/g, '');
+        const readDisk = async () => {
+            try {
+                return normalize(new TextDecoder().decode(await vscode.workspace.fs.readFile(uri)));
+            } catch {
+                return undefined;
+            }
+        };
+        /** The next change of the document's text, or nothing after `ms`. */
+        const nextChange = (ms: number) => new Promise<void>(resolve => {
+            const timer = setTimeout(done, ms);
+            const subscription = vscode.workspace.onDidChangeTextDocument(e => {
+                if (e.document === document && e.contentChanges.length) done();
+            });
+            function done() {
+                clearTimeout(timer);
+                subscription.dispose();
+                resolve();
+            }
+        });
+        let reloading = false;
+        /** Make the document match the disk through VS Code (it reads the file with its encoding), then show it. */
+        const revertAndShow = async () => {
+            reloading = true;
+            try {
+                // the edits not yet written to the document are dropped too
+                view.cancelPendingEdits();
+                const disk = await readDisk();
+                const changed = disk !== undefined && normalize(document.getText()) !== disk ? nextChange(2000) : undefined;
+                await vscode.commands.executeCommand('workbench.action.files.revert', uri).then(undefined, () => undefined);
+                await changed;
+                // VS Code did not reload it: the text on disk, read as UTF-8
+                view.show(!document.isDirty ? normalize(document.getText()) : disk ?? normalize(document.getText()));
+            } finally {
+                reloading = false;
+            }
+        };
+        let saving: ReturnType<typeof setTimeout> | undefined;
+        const monitor = new ExternalChangeMonitor({
+            uri,
+            panel: handler.panel,
+            readDisk,
+            shown: view.shown,
+            // VS Code reloaded the document (a change already acted on in another panel of this file)
+            stale: () => !document.isDirty && normalize(document.getText()) !== view.shown(),
+            isDirty: () => document.isDirty,
+            isSaving: () => !!saving,
+            reload: async () => {
+                // VS Code reloads a document without unsaved changes by itself: it may have done it already
+                const text = normalize(document.getText());
+                if (text !== view.shown() && !document.isDirty) {
+                    view.show(text);
+                    return;
+                }
+                await revertAndShow();
+            },
+            discardAndReload: revertAndShow,
+        });
+        const subscriptions = [
+            // a save of this window writes the file: no external change
+            vscode.workspace.onWillSaveTextDocument(e => {
+                if (e.document !== document) return;
+                clearTimeout(saving);
+                // a save that fails fires no did-save
+                saving = setTimeout(() => { saving = undefined; monitor.check(); }, 30_000);
+            }),
+            vscode.workspace.onDidSaveTextDocument(async saved => {
+                if (saved !== document) return;
+                setKnownContent(uri, await readDisk());
+                clearTimeout(saving);
+                saving = undefined;
+                monitor.check();
+            }),
+        ];
+        // what is on disk now; with a backup restored (hot exit), the document has unsaved changes over it
+        if (getKnownContent(uri) === undefined) {
+            void readDisk().then(text => {
+                if (getKnownContent(uri) === undefined) setKnownContent(uri, text);
+            });
+        }
+        return {
+            check: () => monitor.check(),
+            /**
+             * The document changed without unsaved changes: VS Code reloaded it from disk, changed by
+             * another program, or it went back to its saved text in this window (undo, revert).
+             */
+            isReloadFromDisk: async () => {
+                if (reloading) return true;
+                if (document.isDirty) return false;
+                const known = getKnownContent(uri);
+                if (known !== undefined && normalize(document.getText()) === known) return false;
+                monitor.check();
+                return true;
+            },
+            dispose: () => {
+                clearTimeout(saving);
+                subscriptions.forEach(s => s.dispose());
+                monitor.dispose();
+            },
+        };
     }
 
     private getMarkdownWebviewConfig(configuration: vscode.WorkspaceConfiguration) {

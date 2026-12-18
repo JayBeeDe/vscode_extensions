@@ -40,11 +40,15 @@ export class Handler {
         const eventEmitter = new SimpleEventEmitter();
 
         const fileWatcher = Handler.createFileWatcher(uri);
-        fileWatcher?.onDidChange(e => {
+        // a tool that writes a temporary file and renames it over this one, or a git checkout that
+        // deletes and recreates it, shows as a creation
+        const onFileEvent = (e: vscode.Uri) => {
             if (e.toString() === uri.toString()) {
                 eventEmitter.emit("fileChange", e)
             }
-        })
+        };
+        fileWatcher?.onDidChange(onFileEvent)
+        fileWatcher?.onDidCreate(onFileEvent)
 
         const changeDocumentSubscription = vscode.workspace.onDidChangeTextDocument(e => {
             if (e.document.uri.toString() === uri.toString() && e.contentChanges.length > 0) {
@@ -73,7 +77,7 @@ export class Handler {
         // watch the file's own folder, so files outside the workspace are covered too; the file
         // name is not used as a glob (it may contain [] or {}): events are filtered by uri instead
         const folder = vscode.Uri.joinPath(uri, '..');
-        return vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(folder, '*'), true, false, true);
+        return vscode.workspace.createFileSystemWatcher(new vscode.RelativePattern(folder, '*'), false, false, true);
     }
 
 }

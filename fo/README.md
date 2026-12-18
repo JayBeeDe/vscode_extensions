@@ -176,6 +176,17 @@ The page can be read, selected and copied, not changed: the text cursor shows a 
 
 From the Command Palette, **Browse Folder** shows the workspace folder, or the one you pick when there are several. With `foss-office.openMarkdownFolderViewOnStartup` on, the page also opens by itself when VS Code opens a folder with no file open (the first folder of a workspace of several).
 
+### When the file changes on disk
+
+When a file open in foss-office is changed by another program (git, a script, LibreOffice, a sync client) or by another VS Code window, every editor and viewer does the same, with no setting:
+
+- **No unsaved changes**: a notification says the file changed on disk, and it is reloaded. The old version stays in view, dimmed under a spinner, until the new one is drawn.
+- **Unsaved changes**: a notification (bottom right) asks what to keep. **Keep My Changes** keeps your edits, and your next save writes them over the file (in the Markdown editor, VS Code may first say the file on disk is newer: choose **Overwrite**). **Load the New Version** shows the file from disk, and your unsaved changes are lost.
+
+Only the active tab (the one you are typing in) does this at once. A tab in the background waits until you bring it to the front, then does it once, with the latest version, however many times the file changed meanwhile.
+
+Nothing happens when the content on disk is the one shown: your own saves, a file touched without being changed, or a file changed and changed back while its tab was in the background.
+
 ### Using VS Code's Markdown editor instead
 
 To open Markdown files in VS Code's built-in text editor instead, add this to your `settings.json`:

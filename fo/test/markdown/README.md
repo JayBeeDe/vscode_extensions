@@ -17,6 +17,7 @@ test/markdown/
 ├── Folder-Navigation.md ← browsing folders: Browse Folder, the Previous link, README fallbacks
 ├── Find.md             ← the find bar: searches written with Markdown or HTML find the text as shown
 ├── Inline-Code-Wrap.md ← inline code split over lines: no empty first line, in a table cell or a paragraph
+├── Changed-On-Disk.md ← to change from a terminal while open: reloaded, or a choice when it has unsaved changes
 ├── Folders/             ← the folders it browses
 │   ├── With README.markdown/
 │   │   ├── README.markdown
