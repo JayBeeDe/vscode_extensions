@@ -40,6 +40,36 @@ const getVscodeEvent = () => {
 }
 export const handler = getVscodeEvent();
 
+export type NotifyLevel = 'info' | 'warning' | 'error';
+
+/** Shows a message as a VS Code notification (src/common/notify.ts), not as a popup drawn in the page. */
+export function notify(level: NotifyLevel, text: string) {
+    handler.emit('notify', { level, text });
+}
+
+let confirmId = 0;
+const pendingConfirms = new Map<number, (index: number) => void>();
+
+/**
+ * Asks a question in VS Code's modal message box, the operating system's own one by default
+ * (src/common/notify.ts). Resolves to the index of the button picked, or -1 for Cancel.
+ */
+export function confirmInVSCode(text: string, buttons: string[], detail?: string): Promise<number> {
+    if (pendingConfirms.size === 0) {
+        handler.on('confirmAnswer', (answer?: { id?: number, index?: number }) => {
+            const resolve = answer?.id === undefined ? undefined : pendingConfirms.get(answer.id);
+            if (!resolve) return;
+            pendingConfirms.delete(answer.id);
+            resolve(typeof answer.index === 'number' ? answer.index : -1);
+        });
+    }
+    const id = ++confirmId;
+    return new Promise<number>((resolve) => {
+        pendingConfirms.set(id, resolve);
+        handler.emit('confirm', { id, text, detail, buttons });
+    });
+}
+
 /**
  * Answer the host's save requests (Ctrl+S, save on close, hot-exit backup). `save` must emit
  * `save` with the content; `backup` asks for the content without any dialog.

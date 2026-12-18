@@ -264,7 +264,6 @@
     "parquet": {
       "readOnly": "Solo lectura — los cambios no se guardan en disco",
       "save": "Guardar",
-      "saveSuccess": "Archivo Parquet guardado",
       "unsaved": "Cambios sin guardar",
       "invalidValue": "\"{value}\" no es un valor {type} válido",
       "failedLoad": "No se pudo cargar el archivo Parquet",

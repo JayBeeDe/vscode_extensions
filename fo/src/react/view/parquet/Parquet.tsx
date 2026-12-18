@@ -3,7 +3,7 @@ import type { ColumnsType } from 'antd/es/table';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import '@vscode/codicons/dist/codicon.css';
 import { $t } from '../../i18n/i18nConfig.ts';
-import { beginDocumentSaving, cancelDocumentSaving, handler, onSaveRequest, useDocumentLoading } from '../../util/vscode.ts';
+import { beginDocumentSaving, cancelDocumentSaving, handler, notify, onSaveRequest, useDocumentLoading } from '../../util/vscode.ts';
 import { useTheme } from '../../util/theme.ts';
 import { withShortcut } from '../../util/shortcut.ts';
 import { loadOfficeBuffer } from '../../util/loadOfficeContent.ts';
@@ -25,7 +25,6 @@ const PAGE_SIZE = getPageSize();
 type TableRow = Record<string, unknown> & { key: string };
 
 function ParquetViewer() {
-    const { message } = App.useApp();
     const [fileInfo, setFileInfo] = useState<ParquetFileInfo | null>(null);
     const [allRows, setAllRows] = useState<Record<string, unknown>[]>([]);
     const [page, setPage] = useState(0);
@@ -109,9 +108,9 @@ function ParquetViewer() {
             setSaving(false);
             const errMessage = e instanceof Error ? e.message : $t('parquet.failedSave');
             setError(errMessage);
-            message.error(errMessage);
+            notify('error', errMessage);
         }
-    }, [message]);
+    }, []);
 
     const startEdit = useCallback((rowIndex: number, column: ParquetColumnInfo, value: unknown) => {
         if (readOnlyRef.current || !rowsCompleteRef.current || column.nested || !isColumnEditable(column.type)) return;
@@ -137,7 +136,7 @@ function ParquetViewer() {
         const parsed = parseCellInput(editValue, column);
         if (!parsed.ok) {
             // a value the column's type can't hold would fail the save
-            message.error($t('parquet.invalidValue', { value: editValue.trim(), type: column.type }));
+            notify('error', $t('parquet.invalidValue', { value: editValue.trim(), type: column.type }));
             return;
         }
         const nextValue = parsed.value;
@@ -150,7 +149,7 @@ function ParquetViewer() {
         setAllRows(rows);
         cancelEdit();
         markDirty();
-    }, [cancelEdit, editValue, editingColumn, editingRow, markDirty, message]);
+    }, [cancelEdit, editValue, editingColumn, editingRow, markDirty]);
 
     const loadGenerationRef = useRef(0);
 
@@ -308,17 +307,14 @@ function ParquetViewer() {
                 setSaving(false);
                 dirtyRef.current = false;
                 setDirty(false);
-                message.success($t('parquet.saveSuccess'));
             })
-            .on('saveFailed', (payload?: { message?: string }) => {
+            .on('saveFailed', () => {
+                // VS Code already shows why the file could not be written
                 savingRef.current = false;
                 setSaving(false);
-                if (payload?.message) {
-                    message.error(payload.message);
-                }
             })
             .emit('init');
-    }, [loadParquet, message]);
+    }, [loadParquet]);
 
     const tableHeight = 'calc(100vh - 87px)';
 

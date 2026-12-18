@@ -10,6 +10,7 @@ import { OfficeDocument } from '@/provider/handlers/officeDocument';
 import { officeViewType } from '@/provider/officeViewTypes';
 import { beginDocumentSaving, endViewerSaving, trackViewerSaving } from '@/common/loadingStatus';
 import { ExternalChangeMonitor, fingerprint, ownWrite, setKnownContent } from '@/common/externalChange';
+import { askConfirmation, showNotification } from '@/common/notify';
 
 function buildDefaultXlsxUri(uri: Uri): Uri {
     const { dir, name } = parse(uri.fsPath);
@@ -259,5 +260,7 @@ export function handleCommonEvent(document: OfficeDocument, handler: Handler) {
                 void openLink(uri, url);
             }
         })
+        .on('notify', showNotification)
+        .on('confirm', (payload) => askConfirmation(handler, payload))
         .on('dispose', () => monitor.dispose())
 }
