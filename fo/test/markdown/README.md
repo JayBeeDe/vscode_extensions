@@ -13,6 +13,7 @@ test/markdown/
 ├── Popups.md           ← one sample per editor popup (front matter, links, image, HTML, footnote...)
 ├── Front-Matter-Title.md ← a front matter title: Heading 1 grayed out, the `#` heading removed on save
 ├── Saved-As-Written.md ← what Lute drops, kept on save: block IDs, reference titles, [TOC]
+├── Mermaid-Diagrams.md ← one Mermaid diagram per type
 ├── Html-In-Tables.md  ← HTML in table cells: <br>, a list, details, entities, spaces before tags
 ├── Folder-Navigation.md ← browsing folders: Browse Folder, the Previous link, README fallbacks
 ├── Find.md             ← the find bar: searches written with Markdown or HTML find the text as shown
@@ -60,6 +61,7 @@ test/markdown/
 8. Open `Find.md` in both edit modes and type each search of its table in the find bar: each finds the words it says.
 9. Open `Popups.md` in both edit modes: the toolbar's code button inserts a code block at the caret, Alt+click on it turns the selected words into inline code, and a click with the caret in inline code (such as `Alt+Enter`) removes it.
 10. Open `Inline-Code-Wrap.md` in both edit modes: each code of the table split over several lines starts with its first letters, never with a line holding only its background; narrow the window for the paragraph's codes, then save: the codes are saved as written.
+11. Open `Mermaid-Diagrams.md` in both edit modes: each diagram is drawn, without a render error; save, and check that the `mermaid` blocks are unchanged.
 
 ## File Relationships (Overview)
 
