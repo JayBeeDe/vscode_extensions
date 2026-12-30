@@ -118,13 +118,24 @@ const BASE_SETTINGS = {
 
 
 // ---- the jobs: one per screenshot and profile
-// (an entry with `stack`: one layer per profile, the last one stacking them all into its `image`)
-const jobs = config.screenshots.flatMap((shot) => shot.profiles.map((profile, i) => ({
+// (an entry with `stack`: one layer per profile, the last one stacking them all into its `image`;
+// with `files` too, one layer per file, stacked into one image per profile)
+const layerJobs = (shot, profile) => {
+    const layers = shot.files.map((_, i) => `layer-${shot.name}-${profile}-${i + 1}.png`);
+    return shot.files.map((file, i) => ({
+        ...shot, file, profile, image: layers[i], layers,
+        stackImage: `screenshot-${shot.name}-${profile}.png`, stackLabel: `${shot.name}-${profile}`, lastLayer: i === layers.length - 1,
+    }));
+};
+for (const shot of config.screenshots) if (shot.files && !shot.stack) throw new Error(`${shot.name}: \`files\` goes with \`stack\``);
+let jobs = config.screenshots.flatMap((shot) => shot.profiles.flatMap((profile, i) => shot.files ? layerJobs(shot, profile) : ({
     ...shot,
     profile,
     image: shot.stack ? `layer-${shot.name}-${profile}.png` : shot.image ?? `screenshot-${shot.name}-${profile}.png`,
     ...(shot.stack ? { layers: shot.profiles.map((p) => `layer-${shot.name}-${p}.png`), stackImage: shot.image ?? `screenshot-${shot.name}.png`, lastLayer: i === shot.profiles.length - 1 } : {}),
 }))).filter((job) => !wanted.length || wanted.includes(job.name) || wanted.includes(`${job.name}-${job.profile}`));
+// a stack of files shown by its front layer
+if (show && jobs.every((job) => job.files && job.stackLabel === jobs[0].stackLabel)) jobs = jobs.slice(-1);
 if (show && jobs.length !== 1) {
     console.error(`--show takes one screenshot, as name-profile: ${jobs.length} match`);
     process.exit(1);
@@ -264,7 +275,10 @@ async function capture(job) {
     // the sections shown under the file tree, filled by the viewer, in the Explorer's order
     for (const key of job.sections ?? []) if (!SECTIONS[key]) throw new Error(`unknown section ${key}: not in the sections of screenshots.json`);
     const shownSections = Object.keys(SECTIONS).filter((key) => job.sections?.includes(key)).map((key) => SECTIONS[key].title);
-    const hasSections = shownSections.length > 0;
+    // a section that is a webview (`content`) is alone under the file tree, sized once the steps are played
+    const webviewSection = (job.sections ?? []).map((key) => SECTIONS[key]).find((section) => section.content);
+    if (webviewSection && shownSections.length > 1) throw new Error(`${webviewSection.title}: a section with \`content\` is shown alone under the file tree`);
+    const hasSections = shownSections.length > 0 && !webviewSection;
     const profile = prepareProfile(job.profile, { ...(withSidebar && !job.folder ? { 'files.exclude': aloneInFolder(file) } : {}), ...job.settings });
     const extensionsDir = path.join(WORK, 'extensions');
     fs.mkdirSync(extensionsDir, { recursive: true });
@@ -365,7 +379,11 @@ async function capture(job) {
         await runCommands();
         // the viewer; in a new profile, the file can open before the extension is ready (in the text
         // editor): then it's closed and opened again in the same window
-        const viewerShown = () => page.waitForSelector('iframe.webview', { timeout: 20000 }).then(() => true, () => false);
+        // (a side bar section can be a webview too: the viewer's is the one over the editors)
+        const viewerShown = () => page.waitForFunction(() => {
+            const editors = document.querySelector('.part.editor')?.getBoundingClientRect();
+            return editors && [...document.querySelectorAll('iframe.webview')].some((f) => f.getBoundingClientRect().x >= editors.x - 1);
+        }, { timeout: 20000, polling: 200 }).then(() => true, () => false);
         for (let i = 0; !job.window && !(await viewerShown()); i++) {
             if (i === 2) throw new Error('the file never opened in its viewer');
             trace('no viewer: opening the file again');
@@ -377,11 +395,13 @@ async function capture(job) {
         }
         trace('viewer found, waiting for it to load');
 
-        // the frames of the viewer on screen (a closed editor's can linger)
-        const viewerFrames = async () => {
-            for (const handle of await page.$$('iframe.webview')) {
+        // the frames of a webview on screen (a closed editor's can linger): the viewer's, over the
+        // editors, or a side bar section's
+        const viewerFrames = async (part = '.part.editor') => {
+            const over = await page.evaluate((sel) => { const b = document.querySelector(sel)?.getBoundingClientRect(); return b && { left: b.left - 1, right: b.right + 1 }; }, part);
+            for (const handle of over ? await page.$$('iframe.webview') : []) {
                 const box = await handle.boundingBox();
-                if (!box || box.width === 0) continue;
+                if (!box || box.width === 0 || box.x < over.left || box.x + box.width > over.right) continue;
                 const outer = await handle.contentFrame();
                 if (!outer) return [];
                 const all = [outer];
@@ -426,6 +446,28 @@ async function capture(job) {
         trace('loaded');
 
         const partBox = (sel) => page.evaluate((sel) => { const e = document.querySelector(sel); if (!e || !e.offsetWidth || !e.offsetHeight) return null; const b = e.getBoundingClientRect(); return { x: b.x, y: b.y, width: b.width, height: b.height }; }, sel);
+        /**
+         * an element of the viewer (of a side bar section with `part`), by { selector, text }: its box
+         * in the window, or null. With `text`, the element holding that exact text
+         */
+        const viewerBox = async ({ selector, text }, part) => {
+            for (const frame of await viewerFrames(part)) {
+                try {
+                    const found = await frame.evaluate((selector, text) => {
+                        const e = [...document.querySelectorAll(selector)].find((el) => el.getBoundingClientRect().width && (text === undefined || el.textContent.trim() === text));
+                        if (!e) return null;
+                        const b = e.getBoundingClientRect();
+                        return { x: b.x, y: b.y, width: b.width, height: b.height };
+                    }, selector, text);
+                    if (!found) continue;
+                    const editors = await partBox(part ?? '.part.editor');
+                    const webview = await page.evaluate((left, right) => [...document.querySelectorAll('iframe.webview')].map((f) => f.getBoundingClientRect())
+                        .filter((b) => b.width && b.x >= left - 1 && b.right <= right + 1).map((b) => ({ x: b.x, y: b.y }))[0], editors.x, editors.x + editors.width);
+                    return { ...found, x: found.x + webview.x, y: found.y + webview.y };
+                } catch { /* a frame going away */ }
+            }
+            return null;
+        };
         /** a drag with the mouse, from one point to the other (a sash) */
         const drag = async (from, to) => {
             await page.mouse.move(from.x, from.y);
@@ -488,7 +530,8 @@ async function capture(job) {
         const [targetWidth, targetHeight] = job.window ? [job.window.width, job.window.height] : [WIDTH, HEIGHT];
         const viewerRect = () => page.evaluate((whole) => {
             if (whole) return { x: 0, y: 0, width: window.innerWidth, height: window.innerHeight };
-            const r = [...document.querySelectorAll('iframe.webview')].map((f) => f.getBoundingClientRect()).find((b) => b.width > 0 && b.height > 0);
+            const editors = document.querySelector('.part.editor').getBoundingClientRect();
+            const r = [...document.querySelectorAll('iframe.webview')].map((f) => f.getBoundingClientRect()).find((b) => b.width > 0 && b.height > 0 && b.x >= editors.x - 1);
             return r && { x: r.x, y: r.y, width: r.width, height: r.height };
         }, !!job.window);
         trace('sizing the window');
@@ -595,8 +638,12 @@ async function capture(job) {
         // from the Command Palette
         for (const step of job.steps ?? []) {
             if (step.command) await runCommand(step.command);
-            const button = { button: step.button ?? 'left' };
-            if (typeof step.click === 'string') {
+            const button = { button: step.button ?? 'left', count: step.count ?? 1 };
+            if (step.click?.selector) {
+                const target = await viewerBox(step.click);
+                if (!target) throw new Error(`step: not found in the viewer: ${JSON.stringify(step.click)}`);
+                await page.mouse.click(target.x + target.width / 2, target.y + target.height / 2, button);
+            } else if (typeof step.click === 'string') {
                 const target = await partBox(step.click);
                 if (!target) throw new Error(`step: not found in the workbench: ${step.click}`);
                 await page.mouse.click(target.x + target.width / 2, target.y + target.height / 2, button);
@@ -614,10 +661,35 @@ async function capture(job) {
             await sleep(step.wait ?? 400);
         }
         await sleep(1500);
+        if (webviewSection) {
+            // the section exactly as tall as its content, without a scrollbar, the file tree taking the rest
+            const paneBody = () => page.evaluate(() => {
+                const body = [...document.querySelectorAll('.part.sidebar .pane')].at(-1).querySelector('.pane-body').getBoundingClientRect();
+                const top = body.top - 22;
+                const sash = [...document.querySelectorAll('.part.sidebar .monaco-sash.horizontal')].map((b) => b.getBoundingClientRect())
+                    .filter((b) => b.width > 0).sort((a, b) => Math.abs(a.y - top) - Math.abs(b.y - top))[0];
+                return { height: body.height, sash: sash && { x: sash.x + sash.width / 2, y: sash.y + sash.height / 2 } };
+            });
+            let missing;
+            for (let i = 0; i < 4; i++) {
+                const content = await viewerBox({ selector: webviewSection.content }, '.part.sidebar');
+                if (!content) throw new Error(`the ${webviewSection.title} section is empty: the steps must fill it`);
+                const { height, sash } = await paneBody();
+                missing = Math.ceil(content.height) - Math.round(height);
+                if (!missing) break;
+                if (!sash) throw new Error('the sash above the section was not found');
+                await drag(sash, { x: sash.x, y: sash.y - missing });
+            }
+            trace(`${webviewSection.title}: ${missing ? `${-missing} px more than its content` : 'as tall as its content'}`);
+            for (const frame of await viewerFrames('.part.sidebar')) {
+                const scrolls = await frame.evaluate((sel) => !!document.querySelector(sel) && document.documentElement.scrollHeight > window.innerHeight, webviewSection.content).catch(() => false);
+                if (scrolls) throw new Error(`the ${webviewSection.title} section has a scrollbar`);
+            }
+        }
         // no blinking text caret, in VS Code or the viewer: it would differ from one run to the next
         // (not in the documents the viewer shows in frames of their own: a viewer can lay its
         // pages out again on any change of theirs)
-        for (const frame of [page.mainFrame(), ...(await viewerFrames()).filter((f) => f.url().startsWith('vscode-webview:'))]) {
+        for (const frame of [page.mainFrame(), ...(await viewerFrames()), ...(await viewerFrames('.part.sidebar'))].filter((f) => f === page.mainFrame() || f.url().startsWith('vscode-webview:'))) {
             try {
                 await frame.evaluate(() => {
                     const style = document.createElement('style');
@@ -752,14 +824,14 @@ async function capture(job) {
             if (!job.lastLayer) return { layer: true };
             const missing = job.layers.filter((layer) => !takenLayers.has(layer));
             if (missing.length) {
-                console.log(`${job.name}: not stacked, layers not taken in this run: ${missing.join(', ')}`);
+                console.log(`${job.stackLabel ?? job.name}: not stacked, layers not taken in this run: ${missing.join(', ')}`);
                 return { layer: true };
             }
             const stacked = path.join(OUT, job.stackImage);
             fs.writeFileSync(stacked, await stack(page, job.layers.map((layer) => path.join(OUT, layer)), job.stack));
             const current = path.join(IMAGES, job.stackImage);
             const same = fs.existsSync(current) ? await similarity(page, current, stacked) : null;
-            return { output: stacked, current, same, label: job.name };
+            return { output: stacked, current, same, label: job.stackLabel ?? job.name };
         }
         const current = path.join(IMAGES, job.image);
         // the ignored areas are the viewer's: moved by the side bar on its left

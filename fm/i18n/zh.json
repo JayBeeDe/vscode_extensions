@@ -1,0 +1,355 @@
+{
+  "host": {
+    "loading": "正在加载图表 {name}...",
+    "writeFailed": "无法将图表的更改写入其文件。",
+    "export": {
+      "svgFilter": "SVG 图片",
+      "pngFilter": "PNG 图片",
+      "saveLabel": "导出",
+      "done": "Mermaid：已导出 {file}",
+      "failed": "导出失败：{error}",
+      "imageFailed": "Mermaid 导出失败：{error}",
+      "unknownError": "未知错误"
+    }
+  },
+  "page": {
+    "toolbar": {
+      "save": "保存",
+      "savePng": "另存为 PNG",
+      "saveSvg": "另存为 SVG",
+      "undo": "撤销",
+      "redo": "恢复",
+      "pan": "平移工具",
+      "panHint": "点击并拖动以移动画布",
+      "diagramType": "图表类型",
+      "showCode": "显示代码",
+      "editInSideBar": "在侧边栏中编辑",
+      "center": "居中显示图表",
+      "zoomOut": "缩小",
+      "zoomIn": "放大",
+      "zoomLevel": "缩放比例（20% 到 400%）",
+      "zoomLevelLabel": "缩放比例（百分比）",
+      "fit": "适应视图",
+      "documentation": "Mermaid 文档"
+    },
+    "types": {
+      "flowchart": "流程图",
+      "sequence": "时序图",
+      "class": "类图",
+      "state": "状态图",
+      "er": "实体关系图",
+      "gantt": "甘特图",
+      "pie": "饼图",
+      "journey": "用户旅程图",
+      "mindmap": "思维导图",
+      "gitgraph": "Git 图",
+      "timeline": "时间线",
+      "quadrant": "象限图"
+    },
+    "canvas": {
+      "drop": "松开以添加",
+      "rendering": "正在渲染...",
+      "syntaxError": "语法错误",
+      "showError": "在代码中显示错误",
+      "addConnected": "添加相连的节点"
+    },
+    "status": {
+      "removed": "已删除 {name}",
+      "edgeNotFound": "在代码中找不到 {source}→{target}",
+      "edgeNotDeleted": "无法删除连线",
+      "edgeNotRewired": "无法重新连接 {source}→{target}",
+      "rootNotDeleted": "无法删除根节点"
+    },
+    "replace": {
+      "message": "将您的图表替换为“{type}”示例？",
+      "detail": "当前代码将被替换。您可以通过“撤销”恢复。",
+      "action": "替换"
+    },
+    "image": {
+      "tainted": "无法读取画布：{error}",
+      "failed": "无法将 SVG 转换为图片"
+    },
+    "window": {
+      "title": "编辑",
+      "delete": "删除",
+      "cancel": "取消",
+      "apply": "应用"
+    },
+    "items": {
+      "edge": {
+        "edit": "编辑连线",
+        "delete": "删除连线",
+        "removed": "已删除连线 {name}"
+      },
+      "relation": {
+        "edit": "编辑关系",
+        "delete": "删除关系",
+        "removed": "已删除关系 {name}"
+      },
+      "relationship": {
+        "edit": "编辑联系",
+        "delete": "删除联系",
+        "removed": "已删除联系 {name}"
+      },
+      "node": {
+        "edit": "编辑节点",
+        "delete": "删除节点",
+        "deleteBranch": "删除节点及其分支",
+        "removed": "已删除节点 {name}"
+      },
+      "class": {
+        "edit": "编辑类",
+        "delete": "删除类",
+        "removed": "已删除类 {name}"
+      },
+      "entity": {
+        "edit": "编辑实体",
+        "delete": "删除实体",
+        "removed": "已删除实体 {name}"
+      },
+      "subgraph": {
+        "edit": "编辑子图"
+      }
+    },
+    "menu": {
+      "edit": {
+        "edge": "编辑关系",
+        "node": "编辑节点",
+        "subgraph": "编辑子图"
+      },
+      "doubleClick": "双击",
+      "rename": "重命名",
+      "add": {
+        "rect": "添加相连的流程框",
+        "rounded": "添加相连的圆角框",
+        "circle": "添加相连的圆形",
+        "diamond": "添加相连的判断框"
+      }
+    },
+    "fields": {
+      "label": "标签（留空则清除）",
+      "name": "名称 / 标签",
+      "title": "名称 / 标题",
+      "relation": "关系类型",
+      "direction": "方向",
+      "cardinality": "基数",
+      "arrowDirection": "箭头方向",
+      "lineStyle": "线条样式",
+      "arrowhead": "箭头形状",
+      "border": "边框线",
+      "fill": "填充颜色",
+      "stroke": "边框颜色",
+      "attributes": "属性",
+      "attributeType": "类型",
+      "attributeName": "名称",
+      "addAttribute": "+ 添加属性",
+      "members": "成员（字段和方法）",
+      "memberSignature": "名称 : 类型   或   方法(参数) 返回值",
+      "addMember": "+ 添加成员",
+      "remove": "移除"
+    },
+    "options": {
+      "relation": {
+        "inheritance": "继承",
+        "composition": "组合",
+        "aggregation": "聚合",
+        "association": "关联",
+        "dependency": "依赖",
+        "realization": "实现",
+        "link": "连接"
+      },
+      "direction": {
+        "startEnd": "源 → 目标",
+        "both": "双向",
+        "none": "普通连接"
+      },
+      "arrow": {
+        "startEnd": "起点 → 终点",
+        "both": "双向 ↔",
+        "none": "无箭头（线条）"
+      },
+      "line": {
+        "solid": "实线",
+        "thick": "粗线",
+        "dotted": "虚线 / 点线"
+      },
+      "head": {
+        "arrow": "箭头",
+        "circle": "圆形",
+        "cross": "叉形"
+      },
+      "border": {
+        "default": "默认",
+        "solid": "实线",
+        "dashed": "虚线",
+        "dotted": "点线",
+        "custom": "自定义"
+      }
+    },
+    "cardinality": {
+      "oneOne": "一对一",
+      "oneMany": "一对多",
+      "manyMany": "多对多",
+      "zeroOne": "零或一",
+      "oneOrMany": "一或多",
+      "between": "{left}对{right}",
+      "ends": {
+        "one": "一",
+        "zeroOrOne": "零或一",
+        "oneOrMore": "一或多",
+        "zeroOrMore": "零或多"
+      }
+    },
+    "colors": {
+      "pick": "选择颜色",
+      "default": "默认",
+      "apply": "应用颜色",
+      "keep": "保持不变",
+      "palette": "调色板",
+      "editPalette": "在设置中编辑调色板",
+      "recent": "最近使用",
+      "noRecent": "选择或应用颜色后，会显示在此处。",
+      "picker": "颜色选择器",
+      "area": "饱和度和亮度",
+      "areaValue": "饱和度 {saturation}%，亮度 {brightness}%",
+      "hue": "色相",
+      "hex": "十六进制颜色"
+    },
+    "palette": {
+      "connectHint": "点击启用，然后在节点之间拖动以连接",
+      "addHint": "拖到画布上，或点击以追加",
+      "groups": {
+        "nodes": "节点",
+        "edges": "连线",
+        "containers": "容器",
+        "actors": "参与者",
+        "messages": "消息",
+        "blocks": "块",
+        "class": "类",
+        "relations": "关系",
+        "cardinality": "基数",
+        "states": "状态",
+        "transitions": "转换",
+        "notes": "注释",
+        "entity": "实体",
+        "structure": "结构",
+        "tasks": "任务",
+        "slices": "扇区",
+        "commits": "提交",
+        "branches": "分支",
+        "events": "事件",
+        "quadrants": "象限",
+        "points": "数据点"
+      },
+      "items": {
+        "processBox": "流程框",
+        "decision": "判断框",
+        "rounded": "圆角框",
+        "circle": "圆形",
+        "stadium": "体育场形",
+        "subroutine": "子程序",
+        "database": "数据库",
+        "hexagon": "六边形",
+        "arrow": "箭头",
+        "labeledArrow": "带标签的箭头",
+        "dashed": "虚线",
+        "thick": "粗线",
+        "subgraph": "子图",
+        "participant": "参与者",
+        "actor": "角色",
+        "messageSync": "消息（同步）",
+        "replyDashed": "回复（虚线）",
+        "activate": "激活",
+        "deactivate": "取消激活",
+        "async": "异步",
+        "note": "注释",
+        "loop": "循环",
+        "altElse": "条件分支（alt / else）",
+        "opt": "可选（opt）",
+        "parallel": "并行",
+        "classBlock": "类块",
+        "emptyClass": "空类",
+        "inheritance": "继承",
+        "composition": "组合",
+        "aggregation": "聚合",
+        "association": "关联",
+        "dependency": "依赖",
+        "realization": "实现",
+        "oneToMany": "一对多",
+        "oneToOne": "一对一",
+        "simpleState": "简单状态",
+        "composite": "复合状态",
+        "choice": "选择",
+        "startToState": "开始 → 状态",
+        "stateToEnd": "状态 → 结束",
+        "transition": "转换",
+        "labeled": "带标签",
+        "entityWithFields": "带字段的实体",
+        "emptyEntity": "空实体",
+        "manyToMany": "多对多",
+        "zeroOrOne": "零或一",
+        "oneOrMany": "一或多",
+        "title": "标题",
+        "dateFormat": "日期格式",
+        "section": "分区",
+        "task": "任务",
+        "afterPrevious": "在前一任务之后",
+        "milestone": "里程碑",
+        "critical": "关键",
+        "done": "已完成",
+        "active": "进行中",
+        "slice": "扇区",
+        "multiActor": "多个角色",
+        "rootCircle": "根节点（圆形）",
+        "topicBranch": "分支",
+        "squareNode": "方形节点",
+        "cloud": "云形",
+        "commit": "提交",
+        "commitWithId": "带 ID 的提交",
+        "taggedCommit": "带标签的提交",
+        "gitBranch": "分支",
+        "checkout": "检出",
+        "merge": "合并",
+        "event": "事件",
+        "xAxis": "X 轴",
+        "yAxis": "Y 轴",
+        "quadrantLabel": "象限标签",
+        "dataPoint": "数据点"
+      }
+    }
+  },
+  "syntax": {
+    "empty": "图表为空",
+    "unknownType": "未知的图表类型 {text}",
+    "titleBlock": "标题块：{error}",
+    "unrecognized": "无法识别的文本",
+    "unexpected": "意外的 {text}",
+    "unexpectedEnd": "意外的行尾",
+    "error": "语法错误"
+  },
+  "manifest": {
+    "commands": {
+      "open": "打开可视化编辑器"
+    },
+    "views": {
+      "item": "Mermaid 编辑器"
+    },
+    "settings": {
+      "editLocation": {
+        "description": "在何处编辑节点、关系或子图：在图表上方的窗口中，或在侧边栏的“Mermaid 编辑器”部分中。",
+        "labels": {
+          "window": "窗口",
+          "sideBar": "侧边栏"
+        },
+        "enum": {
+          "window": "在图表上方的窗口中编辑，双击即可打开。",
+          "sideBar": "在侧边栏的“Mermaid 编辑器”部分中编辑单击选中的元素。更改会即时应用。"
+        }
+      },
+      "colorPalette": {
+        "markdownDescription": "编辑元素的填充颜色或边框颜色时，**调色板**下提供的颜色，格式为 `#rgb` 或 `#rrggbb`。\n\n**提示**：调色板最多包含 10 种颜色，仅显示前 10 种。以其他格式书写的颜色会被忽略，列表为空时隐藏调色板。",
+        "patternError": "请以 #rgb 或 #rrggbb 格式填写颜色，例如 #1a73e8。"
+      }
+    }
+  }
+}

@@ -1,0 +1,42 @@
+.color-row .swatch-none {
+  font-size: 12px;
+  color: var(--ui-fg);
+  display: flex; align-items: center; gap: 5px;
+  cursor: pointer; user-select: none;
+}
+/* Default + recent color swatches shown beneath the color picker. */
+.color-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 4px;
+}
+.palette-section { display: flex; flex-direction: column; gap: 4px; }
+.palette-section:empty { display: none; }
+.color-palette-label {
+  display: flex; align-items: center; gap: 4px;
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--ui-muted);
+}
+.color-palette-label .icon-btn { min-height: 20px; padding: 0 4px; }
+.color-palette-empty {
+  font-size: 11px;
+  color: var(--ui-muted);
+  font-style: italic;
+}
+.color-swatch {
+  width: 20px; height: 20px;
+  border-radius: 6px;
+  border: 1px solid var(--ui-popup-border);
+  cursor: pointer;
+  box-sizing: border-box;
+  transition: transform 0.08s ease-out, box-shadow 0.08s ease-out;
+}
+.color-swatch:hover {
+  transform: scale(1.12);
+  box-shadow: 0 0 0 1px var(--border-active);
+}
+.color-swatch.active {
+  box-shadow: 0 0 0 2px var(--border-active);
+}

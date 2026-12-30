@@ -1,0 +1,15 @@
+gantt
+    title Release plan
+    dateFormat YYYY-MM-DD
+    axisFormat %d %b
+    excludes weekends
+
+    section Design
+        Specification       :done,    spec, 2026-01-05, 5d
+        Mock-ups            :done,    mock, after spec, 4d
+    section Build
+        Viewer              :active,  view, after mock, 10d
+        Translations        :         i18n, after view, 3d
+    section Release
+        Tests               :crit,    test, after i18n, 4d
+        Publish             :milestone, pub, after test, 0d

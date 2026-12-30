@@ -1,0 +1,41 @@
+{
+    "profiles": {
+        "light": {
+            "settings": { "workbench.colorTheme": "Default Light+" }
+        },
+        "dark": {
+            "extensions": ["../cacdhc"],
+            "settings": {
+                "workbench.colorTheme": "Custom Accentuation Color Dark High Contrast",
+                "cacdhc.accentuationColor": "#7764d9"
+            }
+        }
+    },
+    "sections": {
+        "item": { "title": "Mermaid Editor", "content": "#item" }
+    },
+    "loading": { "selector": "#loading", "done": ".loading-done" },
+    "screenshots": [
+        {
+            "name": "flowchart", "file": "test/mermaid/flowchart.mmd", "profiles": ["light", "dark"], "ready": "#output svg",
+            "settings": { "foss-mermaid.editLocation": "window" },
+            "steps": [{ "click": { "selector": "#output g.node", "text": "Office format?" }, "count": 2, "wait": 1000 }]
+        },
+        {
+            "name": "flowchart-sidebar", "file": "test/mermaid/flowchart.mmd", "profiles": ["light", "dark"], "ready": "#output svg",
+            "sections": ["item"],
+            "settings": { "foss-mermaid.editLocation": "sideBar" },
+            "steps": [
+                { "click": { "selector": "#show-code-btn" }, "wait": 2500 },
+                { "click": { "selector": "#output g.node", "text": "Office format?" }, "wait": 1500 }
+            ]
+        },
+        {
+            "name": "diagrams", "files": ["test/mermaid/mindmap.mmd", "test/mermaid/state.mmd", "test/mermaid/class.mmd", "test/mermaid/timeline.mmd"],
+            "profiles": ["light", "dark"], "ready": "iframe.webview",
+            "window": { "width": 1100, "height": 640 }, "stack": [140, 330],
+            "settings": { "window.commandCenter": true, "window.title": "${activeEditorShort}" },
+            "steps": [{ "command": "View: Toggle Primary Side Bar Visibility", "wait": 1500 }]
+        }
+    ]
+}

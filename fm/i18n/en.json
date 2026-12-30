@@ -1,0 +1,355 @@
+{
+  "host": {
+    "loading": "Loading Diagram {name}...",
+    "writeFailed": "The diagram change could not be written to its file.",
+    "export": {
+      "svgFilter": "SVG image",
+      "pngFilter": "PNG image",
+      "saveLabel": "Export",
+      "done": "Mermaid: exported {file}",
+      "failed": "Export failed: {error}",
+      "imageFailed": "Mermaid export failed: {error}",
+      "unknownError": "unknown error"
+    }
+  },
+  "page": {
+    "toolbar": {
+      "save": "Save",
+      "savePng": "Save as PNG",
+      "saveSvg": "Save as SVG",
+      "undo": "Undo",
+      "redo": "Redo",
+      "pan": "Pan tool",
+      "panHint": "click and drag to move the canvas",
+      "diagramType": "Diagram type",
+      "showCode": "Show code",
+      "editInSideBar": "Edit in the side bar",
+      "center": "Center diagram",
+      "zoomOut": "Zoom out",
+      "zoomIn": "Zoom in",
+      "zoomLevel": "Zoom level (20% to 400%)",
+      "zoomLevelLabel": "Zoom level, in percent",
+      "fit": "Fit to view",
+      "documentation": "Mermaid documentation"
+    },
+    "types": {
+      "flowchart": "Flowchart",
+      "sequence": "Sequence",
+      "class": "Class",
+      "state": "State",
+      "er": "Entity-Relationship",
+      "gantt": "Gantt",
+      "pie": "Pie chart",
+      "journey": "User journey",
+      "mindmap": "Mindmap",
+      "gitgraph": "Git graph",
+      "timeline": "Timeline",
+      "quadrant": "Quadrant"
+    },
+    "canvas": {
+      "drop": "Drop to add",
+      "rendering": "rendering...",
+      "syntaxError": "Syntax error",
+      "showError": "Show error in code",
+      "addConnected": "Add a connected node"
+    },
+    "status": {
+      "removed": "removed {name}",
+      "edgeNotFound": "couldn't locate {source}→{target} in code",
+      "edgeNotDeleted": "couldn't delete edge",
+      "edgeNotRewired": "couldn't rewire {source}→{target}",
+      "rootNotDeleted": "the root can't be deleted"
+    },
+    "replace": {
+      "message": "Replace your diagram with the {type} example?",
+      "detail": "Your current code will be replaced. You can get it back with Undo.",
+      "action": "Replace"
+    },
+    "image": {
+      "tainted": "canvas tainted: {error}",
+      "failed": "failed to rasterize SVG"
+    },
+    "window": {
+      "title": "Edit",
+      "delete": "Delete",
+      "cancel": "Cancel",
+      "apply": "Apply"
+    },
+    "items": {
+      "edge": {
+        "edit": "Edit edge",
+        "delete": "Delete edge",
+        "removed": "removed edge {name}"
+      },
+      "relation": {
+        "edit": "Edit relation",
+        "delete": "Delete relation",
+        "removed": "removed relation {name}"
+      },
+      "relationship": {
+        "edit": "Edit relationship",
+        "delete": "Delete relationship",
+        "removed": "removed relationship {name}"
+      },
+      "node": {
+        "edit": "Edit node",
+        "delete": "Delete node",
+        "deleteBranch": "Delete node and its branch",
+        "removed": "removed node {name}"
+      },
+      "class": {
+        "edit": "Edit class",
+        "delete": "Delete class",
+        "removed": "removed class {name}"
+      },
+      "entity": {
+        "edit": "Edit entity",
+        "delete": "Delete entity",
+        "removed": "removed entity {name}"
+      },
+      "subgraph": {
+        "edit": "Edit subgraph"
+      }
+    },
+    "menu": {
+      "edit": {
+        "edge": "Edit Relationship",
+        "node": "Edit Node",
+        "subgraph": "Edit Subgraph"
+      },
+      "doubleClick": "Double-click",
+      "rename": "Rename",
+      "add": {
+        "rect": "Add a connected process box",
+        "rounded": "Add a connected rounded box",
+        "circle": "Add a connected circle",
+        "diamond": "Add a connected decision"
+      }
+    },
+    "fields": {
+      "label": "Label (blank to clear)",
+      "name": "Name / label",
+      "title": "Name / title",
+      "relation": "Relation type",
+      "direction": "Direction",
+      "cardinality": "Cardinality",
+      "arrowDirection": "Arrow direction",
+      "lineStyle": "Line style",
+      "arrowhead": "Arrowhead",
+      "border": "Border line",
+      "fill": "Fill color",
+      "stroke": "Border color",
+      "attributes": "Attributes",
+      "attributeType": "type",
+      "attributeName": "name",
+      "addAttribute": "+ Add attribute",
+      "members": "Members (fields & methods)",
+      "memberSignature": "name : Type   or   method(arg) Ret",
+      "addMember": "+ Add member",
+      "remove": "Remove"
+    },
+    "options": {
+      "relation": {
+        "inheritance": "Inheritance",
+        "composition": "Composition",
+        "aggregation": "Aggregation",
+        "association": "Association",
+        "dependency": "Dependency",
+        "realization": "Realization",
+        "link": "Link"
+      },
+      "direction": {
+        "startEnd": "Source → Target",
+        "both": "Bidirectional",
+        "none": "Plain link"
+      },
+      "arrow": {
+        "startEnd": "Start → End",
+        "both": "Bidirectional ↔",
+        "none": "No arrows (line)"
+      },
+      "line": {
+        "solid": "Solid",
+        "thick": "Thick",
+        "dotted": "Dashed / Dotted"
+      },
+      "head": {
+        "arrow": "Arrow",
+        "circle": "Circle",
+        "cross": "Cross"
+      },
+      "border": {
+        "default": "Default",
+        "solid": "Solid",
+        "dashed": "Dashed",
+        "dotted": "Dotted",
+        "custom": "Custom"
+      }
+    },
+    "cardinality": {
+      "oneOne": "One to one",
+      "oneMany": "One to many",
+      "manyMany": "Many to many",
+      "zeroOne": "Zero or one",
+      "oneOrMany": "One or many",
+      "between": "{left} to {right}",
+      "ends": {
+        "one": "one",
+        "zeroOrOne": "zero or one",
+        "oneOrMore": "one or more",
+        "zeroOrMore": "zero or more"
+      }
+    },
+    "colors": {
+      "pick": "Pick a color",
+      "default": "Default",
+      "apply": "apply color",
+      "keep": "leave unchanged",
+      "palette": "Palette",
+      "editPalette": "Edit the palette in the settings",
+      "recent": "Recently used",
+      "noRecent": "Pick a color or apply one to see recents here.",
+      "picker": "Color picker",
+      "area": "Saturation and brightness",
+      "areaValue": "saturation {saturation}%, brightness {brightness}%",
+      "hue": "Hue",
+      "hex": "Hex color"
+    },
+    "palette": {
+      "connectHint": "click to arm; drag between nodes to connect",
+      "addHint": "drag onto canvas or click to append",
+      "groups": {
+        "nodes": "Nodes",
+        "edges": "Edges",
+        "containers": "Containers",
+        "actors": "Actors",
+        "messages": "Messages",
+        "blocks": "Blocks",
+        "class": "Class",
+        "relations": "Relations",
+        "cardinality": "Cardinality",
+        "states": "States",
+        "transitions": "Transitions",
+        "notes": "Notes",
+        "entity": "Entity",
+        "structure": "Structure",
+        "tasks": "Tasks",
+        "slices": "Slices",
+        "commits": "Commits",
+        "branches": "Branches",
+        "events": "Events",
+        "quadrants": "Quadrants",
+        "points": "Points"
+      },
+      "items": {
+        "processBox": "Process box",
+        "decision": "Decision",
+        "rounded": "Rounded",
+        "circle": "Circle",
+        "stadium": "Stadium",
+        "subroutine": "Subroutine",
+        "database": "Database",
+        "hexagon": "Hexagon",
+        "arrow": "Arrow",
+        "labeledArrow": "Labeled arrow",
+        "dashed": "Dashed",
+        "thick": "Thick",
+        "subgraph": "Subgraph",
+        "participant": "Participant",
+        "actor": "Actor",
+        "messageSync": "Message (sync)",
+        "replyDashed": "Reply (dashed)",
+        "activate": "Activate",
+        "deactivate": "Deactivate",
+        "async": "Async",
+        "note": "Note",
+        "loop": "Loop",
+        "altElse": "Alt / else",
+        "opt": "Opt",
+        "parallel": "Parallel",
+        "classBlock": "Class block",
+        "emptyClass": "Empty class",
+        "inheritance": "Inheritance",
+        "composition": "Composition",
+        "aggregation": "Aggregation",
+        "association": "Association",
+        "dependency": "Dependency",
+        "realization": "Realization",
+        "oneToMany": "One-to-many",
+        "oneToOne": "One-to-one",
+        "simpleState": "Simple state",
+        "composite": "Composite",
+        "choice": "Choice",
+        "startToState": "Start → state",
+        "stateToEnd": "State → end",
+        "transition": "Transition",
+        "labeled": "Labeled",
+        "entityWithFields": "Entity with fields",
+        "emptyEntity": "Empty entity",
+        "manyToMany": "Many-to-many",
+        "zeroOrOne": "Zero-or-one",
+        "oneOrMany": "One-or-many",
+        "title": "Title",
+        "dateFormat": "Date format",
+        "section": "Section",
+        "task": "Task",
+        "afterPrevious": "After previous",
+        "milestone": "Milestone",
+        "critical": "Critical",
+        "done": "Done",
+        "active": "Active",
+        "slice": "Slice",
+        "multiActor": "Multi-actor",
+        "rootCircle": "Root (circle)",
+        "topicBranch": "Branch",
+        "squareNode": "Square node",
+        "cloud": "Cloud",
+        "commit": "Commit",
+        "commitWithId": "Commit with id",
+        "taggedCommit": "Tagged commit",
+        "gitBranch": "Branch",
+        "checkout": "Checkout",
+        "merge": "Merge",
+        "event": "Event",
+        "xAxis": "X-axis",
+        "yAxis": "Y-axis",
+        "quadrantLabel": "Quadrant label",
+        "dataPoint": "Data point"
+      }
+    }
+  },
+  "syntax": {
+    "empty": "the diagram is empty",
+    "unknownType": "unknown diagram type {text}",
+    "titleBlock": "title block: {error}",
+    "unrecognized": "unrecognized text",
+    "unexpected": "unexpected {text}",
+    "unexpectedEnd": "unexpected end of line",
+    "error": "syntax error"
+  },
+  "manifest": {
+    "commands": {
+      "open": "Open Visual Editor"
+    },
+    "views": {
+      "item": "Mermaid Editor"
+    },
+    "settings": {
+      "editLocation": {
+        "description": "Where to edit a node, relationship or subgraph: in a window over the diagram, or in the Mermaid Editor section of the side bar.",
+        "labels": {
+          "window": "Window",
+          "sideBar": "Side bar"
+        },
+        "enum": {
+          "window": "In a window over the diagram, opened with a double-click.",
+          "sideBar": "In the Mermaid Editor section of the side bar, for the item selected with a click. Changes apply as you make them."
+        }
+      },
+      "colorPalette": {
+        "markdownDescription": "Colors offered under **Palette** when editing the fill or border color of an element, as `#rgb` or `#rrggbb`.\n\n**Hint:** the palette holds up to 10 colors. Only the first 10 are shown. Colors written another way are left out, and an empty list hides the palette.",
+        "patternError": "Write the color as #rgb or #rrggbb, for example #1a73e8."
+      }
+    }
+  }
+}

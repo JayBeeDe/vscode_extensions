@@ -1,0 +1,12 @@
+/* Palette: inline content of the canvas top bar, right after the diagram
+   type, wrapping around the floated tools. */
+#palette { display: inline; }
+.palette-group { display: inline; }
+.palette-group::before { content: ''; display: inline-block; vertical-align: middle; }
+.palette-item {
+  display: inline-flex;
+  margin: 2px 2px 2px 0;
+  vertical-align: middle;
+  user-select: none;
+}
+.palette-item.dragging { opacity: 0.4; }

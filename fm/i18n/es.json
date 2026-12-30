@@ -1,0 +1,350 @@
+{
+  "host": {
+    "loading": "Cargando el diagrama {name}...",
+    "writeFailed": "No se pudo escribir el cambio del diagrama en su archivo.",
+    "export": {
+      "svgFilter": "Imagen SVG",
+      "pngFilter": "Imagen PNG",
+      "saveLabel": "Exportar",
+      "done": "Mermaid: {file} exportado",
+      "failed": "Error al exportar: {error}",
+      "imageFailed": "Error al exportar el diagrama Mermaid: {error}",
+      "unknownError": "error desconocido"
+    }
+  },
+  "page": {
+    "toolbar": {
+      "save": "Guardar",
+      "savePng": "Guardar como PNG",
+      "saveSvg": "Guardar como SVG",
+      "undo": "Deshacer",
+      "redo": "Rehacer",
+      "pan": "Herramienta de desplazamiento",
+      "panHint": "haga clic y arrastre para mover el lienzo",
+      "diagramType": "Tipo de diagrama",
+      "showCode": "Mostrar código",
+      "editInSideBar": "Editar en la barra lateral",
+      "center": "Centrar el diagrama",
+      "zoomOut": "Alejar",
+      "zoomIn": "Acercar",
+      "zoomLevel": "Nivel de zoom (del 20 % al 400 %)",
+      "zoomLevelLabel": "Nivel de zoom, en porcentaje",
+      "fit": "Ajustar a la vista",
+      "documentation": "Documentación de Mermaid"
+    },
+    "types": {
+      "flowchart": "Diagrama de flujo",
+      "sequence": "Secuencia",
+      "class": "Clases",
+      "state": "Estados",
+      "er": "Entidad-relación",
+      "pie": "Gráfico circular",
+      "journey": "Recorrido del usuario",
+      "mindmap": "Mapa mental",
+      "gitgraph": "Grafo de Git",
+      "timeline": "Línea de tiempo",
+      "quadrant": "Cuadrantes"
+    },
+    "canvas": {
+      "drop": "Suelte para añadir",
+      "rendering": "dibujando...",
+      "syntaxError": "Error de sintaxis",
+      "showError": "Mostrar el error en el código",
+      "addConnected": "Añadir un nodo conectado"
+    },
+    "status": {
+      "removed": "{name}: eliminado",
+      "edgeNotFound": "no se encontró {source}→{target} en el código",
+      "edgeNotDeleted": "no se pudo eliminar la arista",
+      "edgeNotRewired": "no se pudo reconectar {source}→{target}",
+      "rootNotDeleted": "la raíz no se puede eliminar"
+    },
+    "replace": {
+      "message": "¿Reemplazar su diagrama por el ejemplo «{type}»?",
+      "detail": "Se reemplazará su código actual. Puede recuperarlo con Deshacer.",
+      "action": "Reemplazar"
+    },
+    "image": {
+      "tainted": "no se puede leer el lienzo: {error}",
+      "failed": "no se pudo convertir el SVG en imagen"
+    },
+    "window": {
+      "title": "Editar",
+      "delete": "Eliminar",
+      "cancel": "Cancelar",
+      "apply": "Aplicar"
+    },
+    "items": {
+      "edge": {
+        "edit": "Editar arista",
+        "delete": "Eliminar arista",
+        "removed": "arista {name} eliminada"
+      },
+      "relation": {
+        "edit": "Editar relación",
+        "delete": "Eliminar relación",
+        "removed": "relación {name} eliminada"
+      },
+      "relationship": {
+        "edit": "Editar relación",
+        "delete": "Eliminar relación",
+        "removed": "relación {name} eliminada"
+      },
+      "node": {
+        "edit": "Editar nodo",
+        "delete": "Eliminar nodo",
+        "deleteBranch": "Eliminar el nodo y su rama",
+        "removed": "nodo {name} eliminado"
+      },
+      "class": {
+        "edit": "Editar clase",
+        "delete": "Eliminar clase",
+        "removed": "clase {name} eliminada"
+      },
+      "entity": {
+        "edit": "Editar entidad",
+        "delete": "Eliminar entidad",
+        "removed": "entidad {name} eliminada"
+      },
+      "subgraph": {
+        "edit": "Editar subgrafo"
+      }
+    },
+    "menu": {
+      "edit": {
+        "edge": "Editar relación",
+        "node": "Editar nodo",
+        "subgraph": "Editar subgrafo"
+      },
+      "doubleClick": "Doble clic",
+      "rename": "Cambiar nombre",
+      "add": {
+        "rect": "Añadir un proceso conectado",
+        "rounded": "Añadir un cuadro redondeado conectado",
+        "circle": "Añadir un círculo conectado",
+        "diamond": "Añadir una decisión conectada"
+      }
+    },
+    "fields": {
+      "label": "Etiqueta (vacía para quitarla)",
+      "name": "Nombre / etiqueta",
+      "title": "Nombre / título",
+      "relation": "Tipo de relación",
+      "direction": "Dirección",
+      "cardinality": "Cardinalidad",
+      "arrowDirection": "Dirección de la flecha",
+      "lineStyle": "Estilo de línea",
+      "arrowhead": "Punta de flecha",
+      "border": "Línea del borde",
+      "fill": "Color de relleno",
+      "stroke": "Color del borde",
+      "attributes": "Atributos",
+      "attributeType": "tipo",
+      "attributeName": "nombre",
+      "addAttribute": "+ Añadir atributo",
+      "members": "Miembros (campos y métodos)",
+      "memberSignature": "nombre : Tipo   o   método(arg) Ret",
+      "addMember": "+ Añadir miembro",
+      "remove": "Quitar"
+    },
+    "options": {
+      "relation": {
+        "inheritance": "Herencia",
+        "composition": "Composición",
+        "aggregation": "Agregación",
+        "association": "Asociación",
+        "dependency": "Dependencia",
+        "realization": "Realización",
+        "link": "Enlace"
+      },
+      "direction": {
+        "startEnd": "Origen → Destino",
+        "both": "Bidireccional",
+        "none": "Enlace simple"
+      },
+      "arrow": {
+        "startEnd": "Inicio → Fin",
+        "both": "Bidireccional ↔",
+        "none": "Sin flechas (línea)"
+      },
+      "line": {
+        "solid": "Continua",
+        "thick": "Gruesa",
+        "dotted": "Discontinua / punteada"
+      },
+      "head": {
+        "arrow": "Flecha",
+        "circle": "Círculo",
+        "cross": "Cruz"
+      },
+      "border": {
+        "default": "Predeterminada",
+        "solid": "Continua",
+        "dashed": "Discontinua",
+        "dotted": "Punteada",
+        "custom": "Personalizada"
+      }
+    },
+    "cardinality": {
+      "oneOne": "Uno a uno",
+      "oneMany": "Uno a muchos",
+      "manyMany": "Muchos a muchos",
+      "zeroOne": "Cero o uno",
+      "oneOrMany": "Uno o muchos",
+      "between": "{left} a {right}",
+      "ends": {
+        "one": "uno",
+        "zeroOrOne": "cero o uno",
+        "oneOrMore": "uno o más",
+        "zeroOrMore": "cero o más"
+      }
+    },
+    "colors": {
+      "pick": "Elegir un color",
+      "default": "Predeterminado",
+      "apply": "aplicar color",
+      "keep": "dejar sin cambios",
+      "palette": "Paleta",
+      "editPalette": "Editar la paleta en la configuración",
+      "recent": "Usados recientemente",
+      "noRecent": "Elija o aplique un color para verlo aquí.",
+      "picker": "Selector de color",
+      "area": "Saturación y brillo",
+      "areaValue": "saturación {saturation} %, brillo {brightness} %",
+      "hue": "Tono",
+      "hex": "Color hexadecimal"
+    },
+    "palette": {
+      "connectHint": "haga clic para activar y arrastre entre nodos para conectarlos",
+      "addHint": "arrastre al lienzo o haga clic para añadir al final",
+      "groups": {
+        "nodes": "Nodos",
+        "edges": "Aristas",
+        "containers": "Contenedores",
+        "actors": "Actores",
+        "messages": "Mensajes",
+        "blocks": "Bloques",
+        "class": "Clase",
+        "relations": "Relaciones",
+        "cardinality": "Cardinalidad",
+        "states": "Estados",
+        "transitions": "Transiciones",
+        "notes": "Notas",
+        "entity": "Entidad",
+        "structure": "Estructura",
+        "tasks": "Tareas",
+        "slices": "Sectores",
+        "branches": "Ramas",
+        "events": "Eventos",
+        "quadrants": "Cuadrantes",
+        "points": "Puntos"
+      },
+      "items": {
+        "processBox": "Proceso",
+        "decision": "Decisión",
+        "rounded": "Redondeado",
+        "circle": "Círculo",
+        "stadium": "Estadio",
+        "subroutine": "Subrutina",
+        "database": "Base de datos",
+        "hexagon": "Hexágono",
+        "arrow": "Flecha",
+        "labeledArrow": "Flecha con etiqueta",
+        "dashed": "Discontinua",
+        "thick": "Gruesa",
+        "subgraph": "Subgrafo",
+        "participant": "Participante",
+        "messageSync": "Mensaje (síncrono)",
+        "replyDashed": "Respuesta (discontinua)",
+        "activate": "Activar",
+        "deactivate": "Desactivar",
+        "async": "Asíncrono",
+        "note": "Nota",
+        "loop": "Bucle",
+        "altElse": "Alternativa / si no",
+        "opt": "Opcional",
+        "parallel": "Paralelo",
+        "classBlock": "Bloque de clase",
+        "emptyClass": "Clase vacía",
+        "inheritance": "Herencia",
+        "composition": "Composición",
+        "aggregation": "Agregación",
+        "association": "Asociación",
+        "dependency": "Dependencia",
+        "realization": "Realización",
+        "oneToMany": "Uno a muchos",
+        "oneToOne": "Uno a uno",
+        "simpleState": "Estado simple",
+        "composite": "Compuesto",
+        "choice": "Elección",
+        "startToState": "Inicio → estado",
+        "stateToEnd": "Estado → fin",
+        "transition": "Transición",
+        "labeled": "Con etiqueta",
+        "entityWithFields": "Entidad con campos",
+        "emptyEntity": "Entidad vacía",
+        "manyToMany": "Muchos a muchos",
+        "zeroOrOne": "Cero o uno",
+        "oneOrMany": "Uno o muchos",
+        "title": "Título",
+        "dateFormat": "Formato de fecha",
+        "section": "Sección",
+        "task": "Tarea",
+        "afterPrevious": "Tras la anterior",
+        "milestone": "Hito",
+        "critical": "Crítica",
+        "done": "Terminada",
+        "active": "Activa",
+        "slice": "Sector",
+        "multiActor": "Varios actores",
+        "rootCircle": "Raíz (círculo)",
+        "topicBranch": "Rama",
+        "squareNode": "Nodo cuadrado",
+        "cloud": "Nube",
+        "commitWithId": "Commit con id",
+        "taggedCommit": "Commit etiquetado",
+        "gitBranch": "Rama",
+        "merge": "Fusionar",
+        "event": "Evento",
+        "xAxis": "Eje X",
+        "yAxis": "Eje Y",
+        "quadrantLabel": "Etiqueta de cuadrante",
+        "dataPoint": "Punto de datos"
+      }
+    }
+  },
+  "syntax": {
+    "empty": "el diagrama está vacío",
+    "unknownType": "tipo de diagrama desconocido {text}",
+    "titleBlock": "bloque de título: {error}",
+    "unrecognized": "texto no reconocido",
+    "unexpected": "{text} inesperado",
+    "unexpectedEnd": "fin de línea inesperado",
+    "error": "error de sintaxis"
+  },
+  "manifest": {
+    "commands": {
+      "open": "Abrir el editor visual"
+    },
+    "views": {
+      "item": "Editor de Mermaid"
+    },
+    "settings": {
+      "editLocation": {
+        "description": "Dónde editar un nodo, una relación o un subgrafo: en una ventana sobre el diagrama o en la sección Editor de Mermaid de la barra lateral.",
+        "labels": {
+          "window": "Ventana",
+          "sideBar": "Barra lateral"
+        },
+        "enum": {
+          "window": "En una ventana sobre el diagrama, que se abre con un doble clic.",
+          "sideBar": "En la sección Editor de Mermaid de la barra lateral, para el elemento seleccionado con un clic. Los cambios se aplican a medida que los hace."
+        }
+      },
+      "colorPalette": {
+        "markdownDescription": "Colores que se ofrecen en **Paleta** al editar el color de relleno o del borde de un elemento, como `#rgb` o `#rrggbb`.\n\n**Nota:** la paleta admite hasta 10 colores. Solo se muestran los 10 primeros. Los colores escritos de otra forma se omiten, y una lista vacía oculta la paleta.",
+        "patternError": "Escriba el color como #rgb o #rrggbb, por ejemplo #1a73e8."
+      }
+    }
+  }
+}

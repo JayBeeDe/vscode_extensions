@@ -6,6 +6,7 @@ on:
       - ci
     tags:
       - "cacdhc_v*"
+      - "fm_v*"
       - "fo_v*"
       - "gvo_v*"
 jobs:

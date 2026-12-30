@@ -1,0 +1,13 @@
+{
+	"compilerOptions": {
+		"module": "ESNext",
+		"moduleResolution": "bundler",
+		"target": "es2022",
+		"lib": ["es2022", "DOM", "DOM.Iterable"],
+		"types": ["vscode"],
+		"strict": false,
+		"noEmit": true,
+		"skipLibCheck": true
+	},
+	"include": ["src"]
+}

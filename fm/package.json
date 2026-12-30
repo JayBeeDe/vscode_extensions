@@ -1,0 +1,192 @@
+{
+  "name": "foss-mermaid",
+  "publisher": "JayBeeDe",
+  "displayName": "foss-mermaid: Visual Editor for Mermaid Diagrams (.mmd)",
+  "description": "WYSIWYG, drag-and-drop visual editor for AI-friendly Mermaid diagrams — what you see is what you get. For architects and developers — build, edit, and save flowcharts, sequence, class, ER, and state diagrams as .mmd files. Fully offline (Mermaid 11.15.0 bundled), no network calls, no telemetry.",
+  "license": "GPL-3.0-or-later",
+  "icon": "icon.png",
+  "galleryBanner": {
+    "color": "#E2B2C1",
+    "theme": "dark"
+  },
+  "categories": [
+    "Visualization",
+    "Programming Languages",
+    "Other"
+  ],
+  "keywords": [
+    "mermaid",
+    "mermaid-js",
+    "diagram",
+    "diagrams",
+    "visual editor",
+    "wysiwyg",
+    "offline",
+    "privacy",
+    "no-telemetry",
+    "self-contained",
+    "air-gapped",
+    "flowchart",
+    "sequence diagram",
+    "class diagram",
+    "state diagram",
+    "er diagram",
+    "entity relationship",
+    "gantt",
+    "mindmap",
+    "architecture diagram",
+    "software architecture",
+    "system design",
+    "documentation",
+    "mmd",
+    "xmind",
+    "foss",
+    "open-source"
+  ],
+  "homepage": "https://github.com/JayBeeDe/vscode_extensions/tree/main/fm#readme",
+  "bugs": {
+    "url": "https://github.com/JayBeeDe/vscode_extensions/issues"
+  },
+  "qna": "marketplace",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JayBeeDe/vscode_extensions.git",
+    "directory": "fm"
+  },
+  "version": "0.0.0",
+  "engines": {
+    "vscode": "^1.74.0"
+  },
+  "main": "./out/extension.js",
+  "browser": "./out/extension.js",
+  "files": [
+    "CHANGELOG.md",
+    "LICENSE",
+    "README.md",
+    "icon.png",
+    "out",
+    "package.nls*.json",
+    "resource"
+  ],
+  "scripts": {
+    "build": "node ../.claude/skills/translations/scripts/translations.mjs --nls && node build.mjs",
+    "lint": "tsc",
+    "i18n:check": "node ../.claude/skills/translations/scripts/translations.mjs",
+    "screenshots": "node ../.claude/skills/screenshots/scripts/screenshots.mjs",
+    "prepackage": "npm install",
+    "vscode:prepublish": "npm run build",
+    "package": "vsce package --no-dependencies --baseContentUrl https://github.com/JayBeeDe/vscode_extensions/blob/main/fm --baseImagesUrl https://raw.githubusercontent.com/JayBeeDe/vscode_extensions/refs/heads/main/fm",
+    "desktop": "npm run prepackage && npm run build && code --wait --extensionDevelopmentPath=${PWD} \"${INIT_CWD:-$PWD}\"",
+    "web": "npm run prepackage && npm run build && npx @vscode/test-web --extensionDevelopmentPath=. --open-devtools \"${INIT_CWD:-$PWD}\""
+  },
+  "devDependencies": {
+    "@types/node": "^26.1.0",
+    "@types/vscode": "~1.74.0",
+    "esbuild": "^0.28.1",
+    "less": "^4.2.0",
+    "mermaid": "11.15.0",
+    "typescript": "^5.9.0"
+  },
+  "capabilities": {
+    "virtualWorkspaces": true
+  },
+  "activationEvents": [
+    "onLanguage:mermaid"
+  ],
+  "contributes": {
+    "languages": [
+      {
+        "id": "mermaid",
+        "aliases": [
+          "Mermaid",
+          "mermaid"
+        ],
+        "extensions": [
+          ".mmd",
+          ".mermaid"
+        ],
+        "icon": {
+          "light": "./resource/icons/mmd_light.svg",
+          "dark": "./resource/icons/mmd.svg"
+        }
+      }
+    ],
+    "commands": [
+      {
+        "command": "foss-mermaid.open",
+        "title": "%commands.open%",
+        "category": "foss-mermaid"
+      }
+    ],
+    "views": {
+      "explorer": [
+        {
+          "id": "foss-mermaid.item",
+          "type": "webview",
+          "name": "%views.item%",
+          "when": "config.foss-mermaid.editLocation == 'sideBar'"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "foss-mermaid",
+      "properties": {
+        "foss-mermaid.editLocation": {
+          "type": "string",
+          "enum": [
+            "window",
+            "sideBar"
+          ],
+          "enumItemLabels": [
+            "%settings.editLocation.labels.window%",
+            "%settings.editLocation.labels.sideBar%"
+          ],
+          "enumDescriptions": [
+            "%settings.editLocation.enum.window%",
+            "%settings.editLocation.enum.sideBar%"
+          ],
+          "default": "window",
+          "description": "%settings.editLocation.description%"
+        },
+        "foss-mermaid.colorPalette": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+            "patternErrorMessage": "%settings.colorPalette.patternError%"
+          },
+          "maxItems": 10,
+          "default": [
+            "#cfe3ff",
+            "#4285f4",
+            "#d1f0d3",
+            "#34a853",
+            "#ffc107",
+            "#fcc5c5",
+            "#ef5350",
+            "#9c27b0",
+            "#9e9e9e",
+            "#000000"
+          ],
+          "markdownDescription": "%settings.colorPalette.markdownDescription%"
+        }
+      }
+    },
+    "customEditors": [
+      {
+        "viewType": "foss-mermaid.mmdEditor",
+        "displayName": "foss-mermaid",
+        "selector": [
+          {
+            "filenamePattern": "*.mmd"
+          },
+          {
+            "filenamePattern": "*.mermaid"
+          }
+        ],
+        "priority": "default",
+        "when": "focusedView != workbench.panel.markers.view"
+      }
+    ]
+  }
+}

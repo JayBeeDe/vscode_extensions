@@ -1,0 +1,85 @@
+/* Per-node overlay group rendered at the END of the SVG so the "+"
+   button + picker always sit on the top z-index, never obscured by
+   neighbouring nodes. Each child of the overlay corresponds to one
+   node and is positioned in SVG-root coords. */
+.mv-node-overlay { pointer-events: none; }
+
+/* "+" button, in the accent color. Hidden by default; visibility is JS-driven via
+   a .mv-active class (grace-timed in attachPlusButtons) so it
+   doesn't depend on g.node:hover — which would break because the
+   overlay element lives outside the node's subtree. */
+.node-plus-btn {
+  opacity: 0;
+  transition: opacity 0.12s ease-out;
+  pointer-events: none;
+  cursor: pointer;
+}
+.node-plus-btn.mv-active,
+.node-plus-btn.strip-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.node-plus-btn .plus-bg {
+  fill: var(--ui-accent);
+  stroke: #ffffff;
+  stroke-width: 2;
+  filter: drop-shadow(0 1px 2px rgba(0,0,0,0.22));
+  transition: fill 0.1s ease-out, transform 0.1s ease-out;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.node-plus-btn:hover .plus-bg,
+.node-plus-btn.strip-open .plus-bg {
+  fill: color-mix(in srgb, var(--ui-accent) 85%, black);
+  transform: scale(1.08);
+}
+.node-plus-btn .plus-glyph {
+  stroke: var(--ui-on-accent);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+/* Invisible "bridge" rect — the cursor crosses it on its way from the
+   node body to the button, and its mouseenter fires the button's show
+   handler so visibility stays continuous. pointer-events:all because
+   the fill is fully transparent. */
+.node-plus-btn .plus-bridge {
+  fill: rgba(0, 0, 0, 0);
+  pointer-events: all;
+}
+
+/* Picker strip: same JS visibility model as the "+" button. */
+.node-altshapes-group {
+  opacity: 0;
+  transition: opacity 0.12s ease-out;
+  pointer-events: none;
+}
+.node-altshapes-group.mv-active,
+.node-altshapes-group.strip-open {
+  opacity: 1;
+  pointer-events: auto;
+}
+.node-altshapes-group .alt-bg {
+  fill: var(--ui-popup-bg);
+  stroke: var(--ui-popup-border);
+  stroke-width: 1;
+  filter: drop-shadow(0 2px 4px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.2)));
+}
+.node-altshapes-group .alt-cell { cursor: pointer; }
+.node-altshapes-group .alt-cell-bg { fill: transparent; }
+.node-altshapes-group .alt-cell:hover .alt-cell-bg { fill: var(--ui-hover); }
+.node-altshapes-group .alt-icon {
+  fill: none;
+  stroke: var(--ui-fg);
+  stroke-width: 1.5;
+}
+.node-altshapes-group .alt-cell:hover .alt-icon { stroke: var(--ui-accent); }
+
+/* Floating overlay for the temporary edge-drag arrow */
+.edge-drag-overlay {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1000;
+}
+.edge-drag-overlay svg { width: 100%; height: 100%; }

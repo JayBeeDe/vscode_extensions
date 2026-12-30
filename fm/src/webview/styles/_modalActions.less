@@ -1,0 +1,30 @@
+.modal-actions {
+  flex: none;
+  padding: 10px 16px;
+  border-top: 1px solid var(--ui-popup-border);
+  display: flex; justify-content: flex-end; gap: 8px;
+}
+.modal-actions .icon-btn {
+  padding: 0 14px;
+  font-size: 13px;
+  border: 1px solid var(--ui-popup-border);
+}
+.modal-actions .icon-btn:hover { color: var(--ui-fg); }
+.modal-actions .icon-btn:focus-visible { outline-offset: 1px; }
+.modal-actions .modal-primary, .modal-actions .modal-primary:hover {
+  background: var(--ui-accent);
+  border-color: var(--ui-accent);
+  color: var(--ui-on-accent);
+}
+.modal-actions .modal-primary:hover {
+  background: color-mix(in srgb, var(--ui-accent) 85%, black);
+  border-color: color-mix(in srgb, var(--ui-accent) 85%, black);
+}
+.modal-actions .modal-danger, .modal-actions .modal-danger:hover {
+  margin-right: auto;
+  color: var(--ui-danger);
+}
+.modal-actions .modal-danger:hover {
+  background: color-mix(in srgb, var(--ui-danger) 14%, transparent);
+  border-color: var(--ui-danger);
+}

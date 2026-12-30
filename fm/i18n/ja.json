@@ -1,0 +1,355 @@
+{
+  "host": {
+    "loading": "図 {name} を読み込んでいます...",
+    "writeFailed": "図の変更をファイルに書き込めませんでした。",
+    "export": {
+      "svgFilter": "SVG 画像",
+      "pngFilter": "PNG 画像",
+      "saveLabel": "エクスポート",
+      "done": "Mermaid: {file} をエクスポートしました",
+      "failed": "エクスポートに失敗しました: {error}",
+      "imageFailed": "Mermaid のエクスポートに失敗しました: {error}",
+      "unknownError": "不明なエラー"
+    }
+  },
+  "page": {
+    "toolbar": {
+      "save": "保存",
+      "savePng": "PNG として保存",
+      "saveSvg": "SVG として保存",
+      "undo": "元に戻す",
+      "redo": "やり直し",
+      "pan": "移動ツール",
+      "panHint": "クリックしてドラッグするとキャンバスが移動します",
+      "diagramType": "図の種類",
+      "showCode": "コードを表示",
+      "editInSideBar": "サイドバーで編集",
+      "center": "図を中央に表示",
+      "zoomOut": "縮小",
+      "zoomIn": "拡大",
+      "zoomLevel": "ズーム倍率 (20%～400%)",
+      "zoomLevelLabel": "ズーム倍率 (パーセント)",
+      "fit": "画面に合わせる",
+      "documentation": "Mermaid のドキュメント"
+    },
+    "types": {
+      "flowchart": "フローチャート",
+      "sequence": "シーケンス図",
+      "class": "クラス図",
+      "state": "状態遷移図",
+      "er": "ER 図",
+      "gantt": "ガント チャート",
+      "pie": "円グラフ",
+      "journey": "ユーザー ジャーニー",
+      "mindmap": "マインドマップ",
+      "gitgraph": "Git グラフ",
+      "timeline": "タイムライン",
+      "quadrant": "四象限図"
+    },
+    "canvas": {
+      "drop": "ドロップして追加",
+      "rendering": "描画しています...",
+      "syntaxError": "構文エラー",
+      "showError": "コード内のエラーを表示",
+      "addConnected": "接続されたノードを追加"
+    },
+    "status": {
+      "removed": "{name} を削除しました",
+      "edgeNotFound": "コード内に {source}→{target} が見つかりません",
+      "edgeNotDeleted": "エッジを削除できませんでした",
+      "edgeNotRewired": "{source}→{target} をつなぎ直せませんでした",
+      "rootNotDeleted": "ルートは削除できません"
+    },
+    "replace": {
+      "message": "現在の図を「{type}」のサンプルに置き換えますか？",
+      "detail": "現在のコードは置き換えられます。「元に戻す」で復元できます。",
+      "action": "置き換える"
+    },
+    "image": {
+      "tainted": "キャンバスを読み取れません: {error}",
+      "failed": "SVG を画像に変換できませんでした"
+    },
+    "window": {
+      "title": "編集",
+      "delete": "削除",
+      "cancel": "キャンセル",
+      "apply": "適用"
+    },
+    "items": {
+      "edge": {
+        "edit": "エッジを編集",
+        "delete": "エッジを削除",
+        "removed": "エッジ {name} を削除しました"
+      },
+      "relation": {
+        "edit": "関係を編集",
+        "delete": "関係を削除",
+        "removed": "関係 {name} を削除しました"
+      },
+      "relationship": {
+        "edit": "リレーションシップを編集",
+        "delete": "リレーションシップを削除",
+        "removed": "リレーションシップ {name} を削除しました"
+      },
+      "node": {
+        "edit": "ノードを編集",
+        "delete": "ノードを削除",
+        "deleteBranch": "ノードとその枝を削除",
+        "removed": "ノード {name} を削除しました"
+      },
+      "class": {
+        "edit": "クラスを編集",
+        "delete": "クラスを削除",
+        "removed": "クラス {name} を削除しました"
+      },
+      "entity": {
+        "edit": "エンティティを編集",
+        "delete": "エンティティを削除",
+        "removed": "エンティティ {name} を削除しました"
+      },
+      "subgraph": {
+        "edit": "サブグラフを編集"
+      }
+    },
+    "menu": {
+      "edit": {
+        "edge": "関係を編集",
+        "node": "ノードを編集",
+        "subgraph": "サブグラフを編集"
+      },
+      "doubleClick": "ダブルクリック",
+      "rename": "名前の変更",
+      "add": {
+        "rect": "接続された処理ボックスを追加",
+        "rounded": "接続された角丸ボックスを追加",
+        "circle": "接続された円を追加",
+        "diamond": "接続された判断を追加"
+      }
+    },
+    "fields": {
+      "label": "ラベル (空にすると消去)",
+      "name": "名前 / ラベル",
+      "title": "名前 / タイトル",
+      "relation": "関係の種類",
+      "direction": "方向",
+      "cardinality": "多重度",
+      "arrowDirection": "矢印の方向",
+      "lineStyle": "線のスタイル",
+      "arrowhead": "矢印の先端",
+      "border": "枠線",
+      "fill": "塗りつぶしの色",
+      "stroke": "枠線の色",
+      "attributes": "属性",
+      "attributeType": "型",
+      "attributeName": "名前",
+      "addAttribute": "+ 属性を追加",
+      "members": "メンバー (フィールドとメソッド)",
+      "memberSignature": "名前 : 型   または   メソッド(引数) 戻り値",
+      "addMember": "+ メンバーを追加",
+      "remove": "削除"
+    },
+    "options": {
+      "relation": {
+        "inheritance": "継承",
+        "composition": "コンポジション",
+        "aggregation": "集約",
+        "association": "関連",
+        "dependency": "依存",
+        "realization": "実現",
+        "link": "リンク"
+      },
+      "direction": {
+        "startEnd": "始点 → 終点",
+        "both": "双方向",
+        "none": "単純なリンク"
+      },
+      "arrow": {
+        "startEnd": "始点 → 終点",
+        "both": "双方向 ↔",
+        "none": "矢印なし (線)"
+      },
+      "line": {
+        "solid": "実線",
+        "thick": "太線",
+        "dotted": "破線 / 点線"
+      },
+      "head": {
+        "arrow": "矢印",
+        "circle": "円",
+        "cross": "バツ印"
+      },
+      "border": {
+        "default": "既定",
+        "solid": "実線",
+        "dashed": "破線",
+        "dotted": "点線",
+        "custom": "カスタム"
+      }
+    },
+    "cardinality": {
+      "oneOne": "1 対 1",
+      "oneMany": "1 対多",
+      "manyMany": "多対多",
+      "zeroOne": "0 または 1",
+      "oneOrMany": "1 以上",
+      "between": "{left} 対 {right}",
+      "ends": {
+        "one": "1",
+        "zeroOrOne": "0 または 1",
+        "oneOrMore": "1 以上",
+        "zeroOrMore": "0 以上"
+      }
+    },
+    "colors": {
+      "pick": "色を選択",
+      "default": "既定",
+      "apply": "色を適用",
+      "keep": "変更しない",
+      "palette": "パレット",
+      "editPalette": "設定でパレットを編集",
+      "recent": "最近使用した色",
+      "noRecent": "色を選択または適用すると、ここに表示されます。",
+      "picker": "カラー ピッカー",
+      "area": "彩度と明度",
+      "areaValue": "彩度 {saturation}%、明度 {brightness}%",
+      "hue": "色相",
+      "hex": "16 進数の色"
+    },
+    "palette": {
+      "connectHint": "クリックで有効にし、ノード間をドラッグして接続",
+      "addHint": "キャンバスにドラッグするか、クリックして末尾に追加",
+      "groups": {
+        "nodes": "ノード",
+        "edges": "エッジ",
+        "containers": "コンテナー",
+        "actors": "アクター",
+        "messages": "メッセージ",
+        "blocks": "ブロック",
+        "class": "クラス",
+        "relations": "関係",
+        "cardinality": "多重度",
+        "states": "状態",
+        "transitions": "遷移",
+        "notes": "ノート",
+        "entity": "エンティティ",
+        "structure": "構造",
+        "tasks": "タスク",
+        "slices": "区分",
+        "commits": "コミット",
+        "branches": "ブランチ",
+        "events": "イベント",
+        "quadrants": "象限",
+        "points": "点"
+      },
+      "items": {
+        "processBox": "処理ボックス",
+        "decision": "判断",
+        "rounded": "角丸",
+        "circle": "円",
+        "stadium": "スタジアム形",
+        "subroutine": "サブルーチン",
+        "database": "データベース",
+        "hexagon": "六角形",
+        "arrow": "矢印",
+        "labeledArrow": "ラベル付き矢印",
+        "dashed": "破線",
+        "thick": "太線",
+        "subgraph": "サブグラフ",
+        "participant": "参加者",
+        "actor": "アクター",
+        "messageSync": "メッセージ (同期)",
+        "replyDashed": "応答 (破線)",
+        "activate": "アクティブ化",
+        "deactivate": "非アクティブ化",
+        "async": "非同期",
+        "note": "ノート",
+        "loop": "ループ",
+        "altElse": "条件分岐 (alt / else)",
+        "opt": "オプション (opt)",
+        "parallel": "並列",
+        "classBlock": "クラス ブロック",
+        "emptyClass": "空のクラス",
+        "inheritance": "継承",
+        "composition": "コンポジション",
+        "aggregation": "集約",
+        "association": "関連",
+        "dependency": "依存",
+        "realization": "実現",
+        "oneToMany": "1 対多",
+        "oneToOne": "1 対 1",
+        "simpleState": "単純状態",
+        "composite": "複合状態",
+        "choice": "選択",
+        "startToState": "開始 → 状態",
+        "stateToEnd": "状態 → 終了",
+        "transition": "遷移",
+        "labeled": "ラベル付き",
+        "entityWithFields": "フィールド付きエンティティ",
+        "emptyEntity": "空のエンティティ",
+        "manyToMany": "多対多",
+        "zeroOrOne": "0 または 1",
+        "oneOrMany": "1 以上",
+        "title": "タイトル",
+        "dateFormat": "日付の形式",
+        "section": "セクション",
+        "task": "タスク",
+        "afterPrevious": "前のタスクの後",
+        "milestone": "マイルストーン",
+        "critical": "クリティカル",
+        "done": "完了",
+        "active": "進行中",
+        "slice": "区分",
+        "multiActor": "複数のアクター",
+        "rootCircle": "ルート (円)",
+        "topicBranch": "枝",
+        "squareNode": "四角いノード",
+        "cloud": "雲",
+        "commit": "コミット",
+        "commitWithId": "ID 付きコミット",
+        "taggedCommit": "タグ付きコミット",
+        "gitBranch": "ブランチ",
+        "checkout": "チェックアウト",
+        "merge": "マージ",
+        "event": "イベント",
+        "xAxis": "X 軸",
+        "yAxis": "Y 軸",
+        "quadrantLabel": "象限のラベル",
+        "dataPoint": "データ ポイント"
+      }
+    }
+  },
+  "syntax": {
+    "empty": "図が空です",
+    "unknownType": "不明な図の種類 {text}",
+    "titleBlock": "タイトル ブロック: {error}",
+    "unrecognized": "認識できないテキスト",
+    "unexpected": "予期しない {text}",
+    "unexpectedEnd": "予期しない行末",
+    "error": "構文エラー"
+  },
+  "manifest": {
+    "commands": {
+      "open": "ビジュアル エディターを開く"
+    },
+    "views": {
+      "item": "Mermaid エディター"
+    },
+    "settings": {
+      "editLocation": {
+        "description": "ノード、関係、サブグラフを編集する場所: 図の上に開くウィンドウ、またはサイドバーの「Mermaid エディター」セクション。",
+        "labels": {
+          "window": "ウィンドウ",
+          "sideBar": "サイドバー"
+        },
+        "enum": {
+          "window": "ダブルクリックで図の上に開くウィンドウで編集します。",
+          "sideBar": "サイドバーの「Mermaid エディター」セクションで、クリックで選択した要素を編集します。変更はその場で適用されます。"
+        }
+      },
+      "colorPalette": {
+        "markdownDescription": "要素の塗りつぶしの色や枠線の色を編集するときに **パレット** に表示される色 (`#rgb` または `#rrggbb` 形式)。\n\n**ヒント:** パレットに表示できるのは 10 色までで、先頭の 10 色だけが表示されます。ほかの形式で書かれた色は無視され、リストが空の場合、パレットは表示されません。",
+        "patternError": "色は #rgb または #rrggbb の形式で入力してください (例: #1a73e8)。"
+      }
+    }
+  }
+}

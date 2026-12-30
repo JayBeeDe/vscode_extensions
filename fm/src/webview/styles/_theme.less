@@ -1,0 +1,140 @@
+:root {
+  --bg: #ffffff;
+  --bg-secondary: #f5f4ef;
+  --bg-tertiary: #ebebe5;
+  --bg-danger: #fcebeb;
+  --bg-info: #e6f1fb;
+  --text-primary: #1a1a18;
+  --text-secondary: #5f5e5a;
+  --text-tertiary: #888780;
+  --text-danger: #a32d2d;
+  --text-info: #0c447c;
+  --border: rgba(0, 0, 0, 0.12);
+  --border-hover: rgba(0, 0, 0, 0.25);
+  --border-active: rgba(23, 95, 165, 0.6);
+  --radius-md: 8px;
+  --radius-lg: 12px;
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif;
+  --font-mono: "SF Mono", Menlo, Monaco, Consolas, "Courier New", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1f1f1d;
+    --bg-secondary: #2c2c2a;
+    --bg-tertiary: #161614;
+    --bg-danger: #501313;
+    --bg-info: #042c53;
+    --text-primary: #f5f4ef;
+    --text-secondary: #b4b2a9;
+    --text-tertiary: #888780;
+    --text-danger: #f09595;
+    --text-info: #85b7eb;
+    --border: rgba(255, 255, 255, 0.15);
+    --border-hover: rgba(255, 255, 255, 0.3);
+    --border-active: rgba(133, 183, 235, 0.6);
+  }
+}
+/* Inside VS Code (its webview puts a vscode-* class on <body>), the accent,
+   the field and panel lines and the text selection follow the color theme,
+   as in the fo extension: the accent is focusBorder, else the link color. */
+body[class*="vscode-"] {
+  --accent: var(--vscode-focusBorder, var(--vscode-textLink-foreground, #0e70c0));
+  --text-info: var(--accent);
+  --border-active: var(--accent);
+  --bg-info: color-mix(in srgb, var(--accent) 18%, var(--bg));
+  --border: var(--vscode-panel-border, rgba(128, 128, 128, 0.35));
+}
+body[class*="vscode-"] ::selection {
+  background: color-mix(in srgb, var(--accent) 40%, transparent);
+}
+body[class*="vscode-"] select:hover { border-color: var(--accent); }
+body[class*="vscode-"] :is(select, input[type="text"], textarea):focus {
+  outline: none;
+  border-color: var(--accent);
+}
+/* The open dropdown list: themed where the webview supports styling it. */
+@supports (appearance: base-select) {
+  body[class*="vscode-"] select,
+  body[class*="vscode-"] ::picker(select) { appearance: base-select; }
+  body[class*="vscode-"] ::picker(select) {
+    background: var(--ui-popup-bg);
+    color: var(--ui-fg);
+    border: 1px solid var(--ui-popup-border);
+    border-radius: 6px;
+    padding: 4px;
+    box-shadow: 0 4px 12px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.2));
+  }
+  body[class*="vscode-"] option { padding: 4px 8px; border-radius: 4px; }
+  body[class*="vscode-"] option::checkmark { color: var(--ui-accent); }
+  body[class*="vscode-"] option:checked {
+    background: color-mix(in srgb, var(--ui-accent) 18%, transparent);
+  }
+  body[class*="vscode-"] option:is(:hover, :focus-visible) {
+    background: var(--ui-accent);
+    color: var(--ui-on-accent);
+    outline: none;
+  }
+  body[class*="vscode-"] option:is(:hover, :focus-visible)::checkmark { color: inherit; }
+}
+* { box-sizing: border-box; }
+html, body {
+  height: 100%; margin: 0; padding: 0;
+  background: var(--bg-tertiary);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
+  font-size: 14px;
+}
+.app { height: 100vh; display: flex; flex-direction: column; }
+/* The toolbar looks like that of the fo extension's xmind viewer, the edit
+   dialog and the other popups like those of its document viewer. By default (page outside VS Code)
+   they use the page's own colors. */
+body {
+  --ui-bg: var(--bg);
+  --ui-border: var(--border);
+  --ui-fg: var(--text-primary);
+  --ui-muted: var(--text-tertiary);
+  --ui-hover: var(--bg-secondary);
+  --ui-accent: var(--accent, var(--text-info));
+  --ui-input-bg: var(--bg);
+  --ui-input-fg: var(--text-primary);
+  --ui-input-border: var(--border);
+  --ui-popup-bg: var(--bg);
+  --ui-popup-border: var(--border);
+  --ui-on-accent: var(--vscode-button-foreground, #ffffff);
+  --ui-danger: var(--vscode-errorForeground, var(--text-danger));
+  --ui-fade: rgba(255, 255, 255, 0.7);   /* over the page, behind the edit dialog */
+}
+@media (prefers-color-scheme: dark) { body { --ui-fade: rgba(0, 0, 0, 0.7); } }
+/* All in VS Code: neutral grays in a light theme... */
+body[class*="vscode-"] :is(.canvas-pane > .pane-header, .canvas-wrap, .modal-backdrop, .side-bar) {
+  --ui-bg: #fafafa;
+  --ui-border: #d9d9d9;
+  --ui-fg: #333333;
+  --ui-muted: #666666;
+  --ui-hover: rgba(0, 0, 0, 0.04);
+  --ui-input-bg: #ffffff;
+  --ui-input-fg: #333333;
+  --ui-input-border: #d9d9d9;
+  --ui-popup-bg: #ffffff;
+  --ui-popup-border: #d9d9d9;
+  --ui-fade: rgba(255, 255, 255, 0.7);
+}
+/* ...and the colors of its title bar, tabs and fields in a dark one. */
+body:is(.vscode-dark, .vscode-high-contrast:not(.vscode-high-contrast-light)) :is(.canvas-pane > .pane-header, .canvas-wrap, .modal-backdrop, .side-bar) {
+  --ui-bg: var(--vscode-titleBar-activeBackground, var(--vscode-editorWidget-background, #2d2d2d));
+  --ui-border: var(--vscode-panel-border, var(--vscode-widget-border, #3c3c3c));
+  --ui-fg: var(--vscode-foreground, #cccccc);
+  --ui-muted: var(--vscode-descriptionForeground, rgba(204, 204, 204, 0.7));
+  --ui-hover: var(--vscode-toolbar-hoverBackground, rgba(90, 93, 94, 0.31));
+  --ui-input-bg: var(--vscode-input-background, #3c3c3c);
+  --ui-input-fg: var(--vscode-input-foreground, #cccccc);
+  --ui-input-border: var(--vscode-input-border, var(--vscode-widget-border, #3c3c3c));
+  --ui-popup-bg: var(--vscode-editorGroupHeader-tabsBackground, var(--vscode-sideBar-background, var(--vscode-editor-background, #1e1e1e)));
+  --ui-popup-border: var(--vscode-editorWidget-border, var(--vscode-panel-border, #3c3c3c));
+  --ui-fade: rgba(0, 0, 0, 0.7);
+}
+/* The drawing area too has the colors of the xmind viewer's map. */
+body[class*="vscode-"] .canvas-pane { background: #f6f6f6; }
+body:is(.vscode-dark, .vscode-high-contrast:not(.vscode-high-contrast-light)) .canvas-pane {
+  background: var(--vscode-editor-background, #1e1e1e);
+}

@@ -1,0 +1,33 @@
+.workspace {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  /* Explicit single row sized to fill the flex height — without this the
+     implicit row sizes to content (~200px), the right-col gets no
+     definite height, and its 1fr canvas track collapses to 0px. */
+  grid-template-rows: minmax(0, 1fr);
+  gap: 0;
+  min-height: 0;
+  position: relative;
+}
+.right-col {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+
+.pane {
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-height: 0;
+}
+.pane-header {
+  padding: 10px 14px;
+  border-bottom: 0.5px solid var(--border);
+  font-size: 12px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+}

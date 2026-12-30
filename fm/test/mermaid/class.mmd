@@ -1,0 +1,29 @@
+classDiagram
+    direction LR
+    class Viewer {
+        <<abstract>>
+        +String viewType
+        +open(uri) Document
+        +save() void
+    }
+    class MarkdownViewer {
+        +String theme
+        +toggleSource() void
+    }
+    class SpreadsheetViewer {
+        -int activeSheet
+        +addSheet(name) Sheet
+    }
+    class Document {
+        +Uri uri
+        +bool dirty
+    }
+    class Sheet {
+        +String name
+        +int rows
+    }
+    Viewer <|-- MarkdownViewer
+    Viewer <|-- SpreadsheetViewer
+    Viewer "1" --> "*" Document : opens
+    SpreadsheetViewer *-- "1..*" Sheet
+    Document ..> Viewer : notifies

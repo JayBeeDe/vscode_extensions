@@ -1,0 +1,78 @@
+/* Highlight a target node during drag (flowchart only) */
+.node-target-highlight rect,
+.node-target-highlight polygon,
+.node-target-highlight circle,
+.node-target-highlight ellipse,
+.node-target-highlight path,
+rect.node-target-highlight,
+line.node-target-highlight {
+  stroke: var(--border-active) !important;
+  stroke-width: 3px !important;
+}
+
+/* The item selected with a click */
+.item-selected { filter: drop-shadow(0 0 1px var(--ui-accent)) drop-shadow(0 0 3px var(--ui-accent)); }
+path.item-selected { filter: none; stroke: var(--ui-accent) !important; stroke-width: 3px !important; }
+
+/* Highlight the subgraph that will receive a dropped block */
+.cluster-drop-highlight rect {
+  stroke: var(--border-active) !important;
+  stroke-width: 2.5px !important;
+  fill: var(--bg-info) !important;
+  fill-opacity: 0.5 !important;
+}
+
+/* Graph node interactivity: pointer cursor everywhere it's clickable so
+   it's obvious the user can act on the object (dbl-click to edit, drag to
+   connect, hover + Delete to remove). Applies to all node/edge diagrams. */
+.graph-mode g.node,
+.graph-mode g.node *,
+.graph-mode g.statediagram-state,
+.graph-mode g.statediagram-state *,
+.graph-mode g.classGroup,
+.graph-mode g.classGroup *,
+.graph-mode g.er.entityBox,
+.graph-mode g.er.entityBox * { cursor: pointer; }
+/* Edge / relation lines show a pointer too. */
+.graph-mode .edgePaths path,
+.graph-mode g.edgePath path,
+.graph-mode path.relation,
+.graph-mode path.transition,
+.graph-mode path.relationshipLine { cursor: pointer; }
+/* Edge labels are also clickable. */
+.graph-mode .edgeLabel,
+.graph-mode .edgeLabel *,
+.graph-mode .relationshipLabel,
+.graph-mode .relationshipLabel * { cursor: pointer; }
+/* An actor is drawn with thin lines: its whole box takes the mouse. */
+.actor-man { pointer-events: bounding-box; }
+/* When the pan tool is active, grab cursor wins over node/edge cursors */
+.canvas-wrap.hand-tool .actor-top,
+.canvas-wrap.hand-tool .actor-bottom,
+.canvas-wrap.hand-tool .actor-line,
+.canvas-wrap.hand-tool g.node,
+.canvas-wrap.hand-tool g.node *,
+.canvas-wrap.hand-tool .edgePaths path,
+.canvas-wrap.hand-tool g.edgePath path,
+.canvas-wrap.hand-tool path.relation,
+.canvas-wrap.hand-tool path.transition,
+.canvas-wrap.hand-tool path.relationshipLine,
+.canvas-wrap.hand-tool .edgeLabel,
+.canvas-wrap.hand-tool .edgeLabel * { cursor: grab !important; }
+.canvas-wrap.hand-tool.panning g.node,
+.canvas-wrap.hand-tool.panning g.node *,
+.canvas-wrap.hand-tool.panning .edgePaths path,
+.canvas-wrap.hand-tool.panning g.edgePath path,
+.canvas-wrap.hand-tool.panning path.relation,
+.canvas-wrap.hand-tool.panning path.transition,
+.canvas-wrap.hand-tool.panning path.relationshipLine,
+.canvas-wrap.hand-tool.panning .edgeLabel,
+.canvas-wrap.hand-tool.panning .edgeLabel * { cursor: grabbing !important; }
+.graph-mode g.node:hover rect,
+.graph-mode g.node:hover polygon,
+.graph-mode g.node:hover circle,
+.graph-mode g.node:hover ellipse,
+.graph-mode g.node:hover path {
+  stroke: var(--border-active) !important;
+  stroke-width: 2px !important;
+}

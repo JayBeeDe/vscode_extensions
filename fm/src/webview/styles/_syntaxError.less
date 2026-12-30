@@ -1,0 +1,32 @@
+/* Watermark shown on the empty canvas when Mermaid rejects the code. */
+.syntax-error {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  pointer-events: none;
+}
+.syntax-error[hidden] { display: none; }
+.syntax-error svg {
+  width: min(160px, 40%);
+  height: auto;
+  max-height: 50%;
+  color: var(--vscode-editorError-foreground, var(--text-danger));
+  opacity: 0.2;
+}
+.syntax-error button {
+  pointer-events: auto;
+  padding: 2px 4px;
+  border: none;
+  background: none;
+  color: var(--accent, var(--text-info));
+  font: inherit;
+  font-size: 18px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.syntax-error button:hover { text-decoration: underline; }
+.syntax-error button:focus-visible { outline: 1px solid var(--vscode-focusBorder, currentColor); }

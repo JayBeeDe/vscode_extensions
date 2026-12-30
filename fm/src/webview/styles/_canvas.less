@@ -1,0 +1,74 @@
+/* Canvas */
+/* Over the canvas, not in the toolbar: its changing text would otherwise
+   make the palette rewrap on every render. */
+#status { position: absolute; top: 8px; left: 14px; z-index: 1; pointer-events: none; }
+.canvas-wrap {
+  flex: 1;
+  position: relative;
+  overflow: auto;
+  background:
+    radial-gradient(circle, var(--border) 1px, transparent 1px) 0 0 / 20px 20px;
+}
+@media (prefers-color-scheme: dark) {
+  .canvas-wrap {
+    background:
+      radial-gradient(circle, rgba(255,255,255,0.06) 1px, transparent 1px) 0 0 / 20px 20px;
+  }
+}
+/* A light VS Code theme on a dark system. */
+body:is(.vscode-light, .vscode-high-contrast-light) .canvas-wrap {
+  background:
+    radial-gradient(circle, var(--border) 1px, transparent 1px) 0 0 / 20px 20px;
+}
+.canvas-wrap { overflow: hidden; }
+.canvas-inner {
+  position: absolute;
+  top: 0; left: 0;
+  transform-origin: 0 0;
+  transition: transform 0.1s ease-out;
+}
+/* During an active drag we kill the transition so each frame paints
+   immediately instead of chasing a 100ms ease (the main jank source),
+   and hint the compositor to keep this element on its own GPU layer. */
+.canvas-inner.dragging {
+  transition: none;
+  will-change: transform;
+}
+.canvas-inner > svg {
+  /* the "+" button and shape picker can be wider than the diagram */
+  overflow: visible;
+}
+.canvas-inner svg {
+  display: block;
+  /* render at intrinsic size; scaling is done by the wrapper transform */
+  max-width: none;
+  height: auto;
+}
+.canvas-wrap.grabbing { cursor: grab; }
+.canvas-wrap.grabbing.panning { cursor: grabbing; }
+.canvas-wrap.hand-tool { cursor: grab; }
+.canvas-wrap.hand-tool.panning { cursor: grabbing; }
+.canvas-wrap.drag-over {
+  background-color: var(--bg-info);
+  box-shadow: inset 0 0 0 2px var(--border-active);
+}
+.canvas-wrap.drag-over::after {
+  content: attr(data-drop-hint);
+  position: absolute;
+  top: 12px; right: 16px;
+  background: var(--ui-popup-bg);
+  color: var(--ui-fg);
+  padding: 4px 10px;
+  border: 1px solid var(--ui-accent);
+  border-radius: 6px;
+  box-shadow: 0 4px 12px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.2));
+  font-family: var(--vscode-font-family, var(--font-sans));
+  font-size: 12px;
+  pointer-events: none;
+}
+.empty-canvas {
+  color: var(--text-tertiary);
+  font-size: 13px;
+  text-align: center;
+  padding: 40px;
+}

@@ -1,0 +1,13 @@
+/* The same fields in VS Code's side bar, see buildSideBarHtml in extension.js. */
+html:has(> .side-page), .side-page { background: transparent; }
+.side-bar { color: var(--ui-fg); font-family: var(--vscode-font-family, var(--font-sans)); font-size: 13px; }
+.side-bar .modal-title { padding: 10px 16px 0; border-bottom: none; overflow-wrap: anywhere; }
+.side-bar .modal-body { overflow: visible; }
+.side-bar .modal-actions { padding-top: 0; border-top: none; justify-content: flex-start; }
+.side-bar .modal-actions[hidden] { display: none; }
+.side-bar .modal-actions .modal-danger { margin: 0; }
+.side-bar .swatch-none { cursor: default; }
+.side-bar .color-input.unset { background: transparent !important; border-style: dashed; }
+.side-bar .flist-row { flex-wrap: wrap; }
+.side-bar .flist-row .f-type, .side-bar .flist-row .f-name { flex: 1 1 70px; }
+.side-bar .flist-row .f-vis { flex: 1 1 74px; }

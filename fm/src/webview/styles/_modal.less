@@ -1,0 +1,63 @@
+/* Edit modal */
+.modal-backdrop {
+  position: fixed; inset: 0;
+  background: var(--ui-fade);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 99999;
+}
+.modal-backdrop[hidden] { display: none; }
+.modal {
+  background: var(--ui-popup-bg);
+  color: var(--ui-fg);
+  border: 1px solid var(--ui-popup-border);
+  border-radius: 8px;
+  width: 544px;   /* two columns of 10 swatches */
+  max-width: calc(100vw - 32px);
+  /* In a small window the fields scroll, between the title and the buttons. */
+  max-height: calc(100vh - 32px);
+  display: flex; flex-direction: column;
+  box-shadow: 0 10px 24px var(--vscode-widget-shadow, rgba(0, 0, 0, 0.2));
+  overflow: hidden;
+  font-family: var(--vscode-font-family, var(--font-sans));
+  font-size: 13px;
+}
+.modal-title {
+  flex: none;
+  padding: 10px 16px;
+  font-weight: 600;
+  border-bottom: 1px solid var(--ui-popup-border);
+}
+.modal-body {
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-color: var(--vscode-scrollbarSlider-background, var(--ui-muted)) transparent;
+  padding: 14px 16px;
+  display: flex; flex-direction: column; gap: 12px;
+}
+.modal-field { flex: none; display: flex; flex-direction: column; gap: 4px; }
+.modal-field label { font-size: 12px; color: var(--ui-muted); }
+.modal-field input[type="text"],
+.modal-field textarea,
+.modal-field select,
+.color-popup .color-hex {
+  background: var(--ui-input-bg);
+  color: var(--ui-input-fg);
+  border: 1px solid var(--ui-input-border);
+  border-radius: 6px;
+  padding: 5px 8px;
+  font-size: 13px;
+  font-family: inherit;
+  width: 100%;
+  box-sizing: border-box;
+}
+.modal-field textarea {
+  line-height: 1.4;
+  resize: vertical;
+  min-height: 30px;
+  max-height: 160px;
+  overflow: auto;
+}
+.modal-field input[type="text"]:focus,
+.modal-field textarea:focus,
+.modal-field select:focus,
+.color-popup .color-hex:focus { outline: none; border-color: var(--ui-accent); }

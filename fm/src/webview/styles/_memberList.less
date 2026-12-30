@@ -1,0 +1,34 @@
+/* Dynamic add/remove member list (ER attributes & class members) */
+.flist { display: flex; flex-direction: column; gap: 6px; }
+.flist-row { display: flex; gap: 6px; align-items: center; }
+.flist-row input[type="text"],
+.flist-row select { min-width: 0; font-size: 12px; }
+.flist-row .f-type { flex: 0 0 100px; }
+.flist-row .f-vis  { flex: 0 0 116px; }
+.flist-row .f-name { flex: 1 1 auto; }
+.flist-del, .flist-add {
+  background: none;
+  color: var(--ui-fg);
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-family: inherit;
+}
+.flist-del {
+  flex: 0 0 auto;
+  width: 28px; height: 28px;
+  font-size: 14px; line-height: 1;
+  display: flex; align-items: center; justify-content: center;
+}
+.flist-del:hover { color: var(--ui-danger); background: var(--ui-hover); }
+.flist-add {
+  align-self: flex-start;
+  min-height: 28px;
+  padding: 0 8px;
+  font-size: 12px;
+}
+.flist-add:hover { color: var(--ui-accent); background: var(--ui-hover); }
+.flist-del:focus-visible, .flist-add:focus-visible {
+  outline: 1px solid var(--ui-accent);
+  outline-offset: -1px;
+}

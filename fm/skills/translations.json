@@ -1,0 +1,125 @@
+{
+    "manifest": "manifest",
+    "sameInEveryLanguage": [],
+    "usage": {
+        "host": {
+            "files": [
+                "src"
+            ],
+            "exclude": [
+                "src/webview",
+                "src/i18n"
+            ],
+            "calls": [
+                "\\bi18n\\(\\s*['\"]([^'\"]+)['\"]"
+            ]
+        },
+        "page": {
+            "note": "$t(…); {{toolbar.save}} in the HTML of the pages; the palette's keys, written in diagramTypes.ts and shapePicker.ts and given to $t later; prefixes: $t(`items.${kind}.edit`)",
+            "files": [
+                "src/webview"
+            ],
+            "calls": [
+                "\\$t\\(\\s*['\"]([^'\"]+)['\"]",
+                "\\{\\{(\\w+\\.[\\w.]+)\\}\\}",
+                "['\"](palette\\.[\\w.]+)['\"]",
+                "['\"](cardinality\\.ends\\.\\w+)['\"]"
+            ],
+            "prefixes": [
+                "\\$t\\(\\s*`([^`$]+)\\$\\{"
+            ]
+        },
+        "syntax": {
+            "note": "the errors, described by the extension host and by the diagram page",
+            "files": [
+                "src/common"
+            ],
+            "calls": [
+                "\\btranslate\\(\\s*['\"]syntax\\.([^'\"]+)['\"]"
+            ]
+        }
+    },
+    "hardCoded": {
+        "note": "user-visible text written in the code or the pages instead of a key; what is written in a diagram (its starters and snippets) stays in English",
+        "files": [
+            {
+                "files": [
+                    "src"
+                ],
+                "exclude": [
+                    "src/i18n"
+                ],
+                "ext": "\\.(ts|html)$"
+            }
+        ],
+        "patterns": [
+            "\\.(?:title|placeholder|textContent|innerText)\\s*=\\s*{literal}",
+            "setAttribute\\(\\s*['\"](?:title|aria-label|aria-valuetext|placeholder|alt)['\"]\\s*,\\s*{literal}",
+            "show(?:Information|Warning|Error)Message\\(\\s*{literal}",
+            "setStatusBarMessage\\(\\s*{literal}",
+            "_vsxFlashStatus\\(\\s*{literal}",
+            "\\b(?:title|label|placeHolder|placeholder|prompt|openLabel|saveLabel|deleteLabel):\\s*(?!'(?:palette\\.|<)){literal}",
+            "\\s(?:title|aria-label|placeholder|alt)=\"(?!\\{\\{)(?<text>[^\"]*[A-Za-z]{2}[^\"]*)\"",
+            "<(?:button|option|div|span|label)\\b[^>]*>(?<text>[A-Za-z][^<{]+)<"
+        ]
+    },
+    "exclude": {
+        "de": [
+            "page.types.er",
+            "page.types.gantt",
+            "page.types.mindmap",
+            "page.options.relation.aggregation",
+            "page.colors.palette",
+            "page.palette.groups.commits",
+            "page.palette.groups.branches",
+            "page.palette.items.parallel",
+            "page.palette.items.aggregation",
+            "page.palette.items.commit",
+            "page.palette.items.gitBranch",
+            "page.palette.items.checkout",
+            "page.palette.items.merge"
+        ],
+        "es": [
+            "page.types.gantt",
+            "page.palette.groups.commits",
+            "page.palette.items.actor",
+            "page.palette.items.commit",
+            "page.palette.items.checkout"
+        ],
+        "fr": [
+            "page.types.gantt",
+            "page.fields.attributeType",
+            "page.options.relation.composition",
+            "page.options.relation.association",
+            "page.colors.palette",
+            "page.palette.groups.messages",
+            "page.palette.groups.relations",
+            "page.palette.groups.transitions",
+            "page.palette.groups.notes",
+            "page.palette.groups.structure",
+            "page.palette.groups.commits",
+            "page.palette.groups.branches",
+            "page.palette.groups.quadrants",
+            "page.palette.groups.points",
+            "page.palette.items.participant",
+            "page.palette.items.note",
+            "page.palette.items.composition",
+            "page.palette.items.association",
+            "page.palette.items.composite",
+            "page.palette.items.transition",
+            "page.palette.items.section",
+            "page.palette.items.active",
+            "page.palette.items.commit",
+            "page.palette.items.checkout"
+        ],
+        "pt": [
+            "page.types.gantt",
+            "page.palette.groups.commits",
+            "page.palette.groups.branches",
+            "page.palette.items.commit",
+            "page.palette.items.gitBranch",
+            "page.palette.items.checkout",
+            "page.palette.items.merge"
+        ]
+    }
+}
